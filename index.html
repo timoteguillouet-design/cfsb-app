@@ -510,7 +510,7 @@ h1,h2,h3,h4,.wt,.qzt,.mbn,.tag,summary,b,strong,.btn,button,label{text-wrap:bala
 <canvas id="confetti"></canvas>
 <div class="pm" id="pm" role="dialog" aria-modal="true"><div id="pmc"></div></div>
 <div class="celeb shr" id="shr" role="dialog" aria-modal="true" aria-labelledby="shT"><div><h2 id="shT">Partager ma perf</h2><p id="shWait">Création de ta carte…</p><img id="shImg" class="cimg" alt="Carte de ton score"><button class="btn" id="shNat">📲 Story, WhatsApp, Messages…</button><p id="shNo" class="shno" hidden>Sur ton téléphone, ce bouton ouvre directement Instagram, WhatsApp, Messages… Ici, enregistre l’image puis partage-la.</p><div class="row" style="margin-top:8px"><button class="ghost" id="shSave">⬇️ Enregistrer</button><button class="ghost" id="shCopy">📋 Copier</button></div><button class="ghost" id="shClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
-<div class="celeb" id="celeb" role="dialog" aria-modal="true"><div><h2 id="cT"></h2><p id="cM"></p><img id="cImg" class="cimg" alt="Carte story de ton PR" hidden><button class="btn" id="cSh" hidden>📸 Partager en story</button><button class="ghost" id="cOk" style="width:100%;margin-top:8px">Fermer</button></div></div>
+<div class="celeb" id="celeb" role="dialog" aria-modal="true"><div><h2 id="cT"></h2><p id="cM"></p><img id="cImg" class="cimg" alt="" hidden><button class="btn" id="cSh" hidden>📸 Partager en story</button><button class="ghost" id="cOk" style="width:100%;margin-top:8px">Fermer</button></div></div>
 </div>
 <script src="config.js"></script><script src="supabase.js"></script><script>
 {
@@ -693,7 +693,7 @@ function goalView(){const u=sessUser();return`<form class="card" id="goalF"><spa
 function homeExtras(){const u=sessUser(),c=weekCount(TODAY),q=QUOTES[(h=>{h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return((h^(h>>>16))>>>0)%QUOTES.length})(Math.floor(pd(TODAY)/864e5))];
  return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="tag" style="margin:0">Ma semaine</span><b style="font-size:15px">${c>=u.goal?'Objectif atteint, bravo !':`${c} / ${u.goal} séances`}</b></div><div class="goal">${Array.from({length:u.goal},(_,i)=>`<i class="${i<c?'ok':''}"></i>`).join('')}</div>
  <p style="margin:12px 0 0;font-size:15px;font-style:italic;color:var(--mute)">« ${esc(q[0])} » <span style="font-style:normal;font-weight:600">${esc(q[1])}</span></p></div>`}
-function celebrate(t,m,pr){$('cT').textContent=t;$('cM').textContent=m;$('cSh').hidden=!pr;$('cImg').hidden=true;$('cSh').dataset.pr=pr||'';delete $('cSh').dataset.url;$('cSh').textContent='📸 Partager en story';$('celeb').classList.add('on');$('cOk').focus();
+function celebrate(t,m,pr,val){$('cT').textContent=t;$('cM').textContent=m;$('cSh').hidden=!pr;$('cImg').hidden=true;$('cImg').removeAttribute('src');$('cSh').dataset.pr=pr||'';$('cSh').dataset.val=val||'';delete $('cSh').dataset.url;$('cSh').textContent='📸 Partager en story';$('celeb').classList.add('on');$('cOk').focus();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const col=['#e5202e','#ffffff','#2b8fd6','#111111','#ffd23f'];
  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*6,c:col[Math.floor(Math.random()*5)]}));
@@ -2507,7 +2507,7 @@ document.getElementById('shSave').onclick=()=>{const src=document.getElementById
 document.getElementById('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shrTxt);toast('Texte copié')}catch(e){toast(shrTxt)}};
 thApply();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thApply)}catch(e){}
 $('socBtn').onclick=()=>{S.tab='soc';profile=false;render();scrollTo(0,0)};
-async function storyPNG(pr){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function storyPNG(pr,val){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  try{await Promise.all([document.fonts.load('800 200px "Barlow Condensed"'),document.fonts.load('600 60px Barlow')])}catch(e){}
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16305e');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle='#e1261c';x.fillRect(0,0,W,22);x.fillRect(0,H-22,W,22);
@@ -2515,14 +2515,15 @@ async function storyPNG(pr){const W=1080,H=1920,c=document.createElement('canvas
  const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=LOGO});
  if(logo){const lw=360,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,170,lw,lh)}
  x.textAlign='center';x.fillStyle='#e1261c';x.font='800 150px "Barlow Condensed"';x.fillText('NOUVEAU PR !',W/2,820);
- x.fillStyle='#fff';let fs=110;x.font=`800 ${fs}px "Barlow Condensed"`;const t=String(pr).toUpperCase();while(x.measureText(t).width>W-140&&fs>50){fs-=6;x.font=`800 ${fs}px "Barlow Condensed"`}x.fillText(t,W/2,1000);
- x.font='600 60px Barlow';x.fillStyle='#cfd8e8';x.fillText(dn(S.session),W/2,1160);
- x.font='500 44px Barlow';x.fillText(pd(TODAY).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),W/2,1235);
+ x.fillStyle='#fff';let fs=110;x.font=`800 ${fs}px "Barlow Condensed"`;const t=String(pr).toUpperCase();while(x.measureText(t).width>W-140&&fs>50){fs-=6;x.font=`800 ${fs}px "Barlow Condensed"`}x.fillText(t,W/2,val?940:1000);
+ if(val){let vs=170;x.font=`800 ${vs}px "Barlow Condensed"`;const vt=String(val).toUpperCase();while(x.measureText(vt).width>W-120&&vs>60){vs-=8;x.font=`800 ${vs}px "Barlow Condensed"`}x.fillStyle='#ffd24a';x.fillText(vt,W/2,1120);x.fillStyle='#fff'}
+ x.font='600 60px Barlow';x.fillStyle='#cfd8e8';x.fillText(dn(S.session),W/2,val?1250:1160);
+ x.font='500 44px Barlow';x.fillText(pd(TODAY).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),W/2,val?1325:1235);
  x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);
  return c}
 $('cSh').onclick=async()=>{const b=$('cSh'),pr=b.dataset.pr;if(!pr)return;
  if(b.dataset.url){const a=document.createElement('a');a.href=b.dataset.url;a.download='PR CFSB.png';document.body.appendChild(a);a.click();a.remove();return}
- b.textContent='Création de la carte…';const c=await storyPNG(pr);const url=c.toDataURL('image/png');$('cImg').src=url;$('cImg').hidden=false;
+ b.textContent='Création de la carte…';const c=await storyPNG(pr,b.dataset.val);const url=c.toDataURL('image/png');$('cImg').src=url;$('cImg').hidden=false;
  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'PR CFSB.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){b.textContent='📸 Partager en story';await navigator.share({files:[f],title:'Nouveau PR'});return}}catch(e){}
  b.dataset.url=url;b.textContent='⬇️ Enregistrer l’image';toast('Appui long sur l’image pour l’enregistrer ou la partager')};
 
@@ -3154,11 +3155,11 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
  else if(f.id==='scoreF'){const w=S.wods[S.date],v=$('sv').value.trim();if(!valid(w.type,v)){toast(w.type==='emoji'?'Choisis un émoji':'Format attendu : '+PH[w.type]);return}
   const div=(f.querySelector('#rxSeg .on')||{dataset:{rx:'rx'}}).dataset.rx,sex=sessUser().sexe||'H',note=$('sn').value.trim(),fo=f.querySelector('#feelSeg .on'),feel=fo?+fo.dataset.feel:null;let s=S.scores.find(x=>x.date===S.date&&(x.uid===S.session||(!x.uid&&x.name===S.me)));const before=weekCount(S.date),bN0=sessN();
   if(s)Object.assign(s,{val:v,div,sex,note,feel});else S.scores.push({id:'s'+Date.now(),uid:S.session,date:S.date,name:S.me,val:v,div,sex,note,feel,bumps:[],com:[]});
-  const sc=S.scores.find(x=>x.date===S.date&&x.uid===S.session);let prMsg=null;
+  const sc=S.scores.find(x=>x.date===S.date&&x.uid===S.session);let prMsg=null,prVal='';
   if(w.link&&sc){const P=PRS();
-   if(w.link.k==='lift'){const kg=parseFloat(String(v).replace(',','.'));const before=rm(w.link.mv,w.link.r);P[w.link.mv]=(P[w.link.mv]||[]).filter(x=>x.sid!==sc.id);P[w.link.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:w.link.r,kg}]});if(kg>0&&rm(w.link.mv,w.link.r)>(before||0)&&before)prMsg=w.link.mv+' ('+w.link.r+' RM)'}
-   else{const k=w.link.n,t=w.link.s,old=wkBest(k,t);P[k]=(P[k]||[]).filter(x=>x.sid!==sc.id);P[k].push({d:S.date,v:t==='load'?String(v).replace(',','.'):v,rx:div==='rx',note,ts:Date.now(),sid:sc.id});const nb=wkBest(k,t);if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx)prMsg=w.link.name}}
-  scoreOpen=false;render();{const bB=badgeCrossed(bN0);if(bB){celebrate('Badge '+bB[1]+' débloqué !',bB[4]+(prMsg?' Et en prime, nouveau PR sur '+prMsg+'.':''),prMsg||null);return}}if(prMsg){celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prMsg),prMsg);return}const g=sessUser().goal,after=weekCount(S.date);
+   if(w.link.k==='lift'){const kg=parseFloat(String(v).replace(',','.'));const before=rm(w.link.mv,w.link.r);P[w.link.mv]=(P[w.link.mv]||[]).filter(x=>x.sid!==sc.id);P[w.link.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:w.link.r,kg}]});if(kg>0&&rm(w.link.mv,w.link.r)>(before||0)&&before){prMsg=w.link.mv+' ('+w.link.r+' RM)';prVal=kg+' kg'}}
+   else{const k=w.link.n,t=w.link.s,old=wkBest(k,t);P[k]=(P[k]||[]).filter(x=>x.sid!==sc.id);P[k].push({d:S.date,v:t==='load'?String(v).replace(',','.'):v,rx:div==='rx',note,ts:Date.now(),sid:sc.id});const nb=wkBest(k,t);if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx){prMsg=w.link.name;prVal=String(v)+(t==='load'?' kg':'')+(div==='rx'?' · RX':'')}}}
+  scoreOpen=false;render();{const bB=badgeCrossed(bN0);if(bB){celebrate('Badge '+bB[1]+' débloqué !',bB[4]+(prMsg?' Et en prime, nouveau PR sur '+prMsg+'.':''),prMsg||null,prVal);return}}if(prMsg){celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prMsg),prMsg,prVal);return}const g=sessUser().goal,after=weekCount(S.date);
   if(before<g&&after>=g)celebrate('Objectif atteint !',pick(GOAL_MSG).replace('{n}',g));else toast((g>after?`Score enregistré · ${after}/${g} cette semaine`:'Score enregistré')+(w.link?' · ajouté à tes PR':''))}
  else if(f.dataset.cf){const i=f.querySelector('input'),v=i.value.trim();if(!v)return;{const sc=S.scores.find(x=>x.id===f.dataset.cf);sc.com.push({u:S.session,n:S.me,t:v});cmNotify(sc,v)}render();const n=V.querySelector('[data-cf] input');n&&n.focus()}
  else if(f.id==='manF'){const M=MAN(prSel),pk=v=>parseFloat(String(v).replace(',','.'));let bad=false;
@@ -3167,7 +3168,7 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
  else if(f.id==='wkF'){const it=WK[wkSel.c][wkSel.i],k=wkKey(wkSel.c,it),t=it.s;let v=$('wv').value.trim();
   if(t==='other'?!v:!valid(t,v)){toast('Format attendu : '+(t==='other'?'un score':PH[t]));return}if(t==='load'||t==='dist')v=v.replace(',','.');
   const rx=f.querySelector('#wkRx .on').dataset.rx==='1',old=wkBest(k,t);(PRS()[k]=PRS()[k]||[]).push({d:$('wd').value||TODAY,v,rx,note:$('wn').value.trim(),ts:Date.now()});const nb=wkBest(k,t);render();
-  if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx)celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',wkName(wkSel.c,it)),wkName(wkSel.c,it));else toast('Score enregistré')}
+  if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx)celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',wkName(wkSel.c,it)),wkName(wkSel.c,it),String(v)+(t==='load'?' kg':'')+(rx?' · RX':''));else toast('Score enregistré')}
  else if(f.id==='skF'){if(!telOk())return;const e=S.events.find(x=>x.id===f.dataset.ev),f2=f.querySelector('#skF2 .on');S.seeks.push({id:'k'+Date.now(),ev:e.id,uid:S.session,level:(f.querySelector('#skL .on')||{dataset:{rx:(evLevels(e)[0]||'')}}).dataset.rx,format:f2?f2.dataset.rx:'',msg:$('skm').value.trim(),ts:Date.now(),team:null,asks:[]});evForm=null;render();toast('Ta recherche est en ligne')}
  else if(f.id==='aoF'){S.aotm={mois:$('aom').value.trim(),uid:$('aou').value,txt:$('aot').value.trim(),img:aoImg||(S.aotm&&S.aotm.img)||''};if(!S.aotm.uid&&!S.aotm.img){toast('Choisis un athlète ou une photo');return}aoEdit=false;aoImg=null;render();toast('Athlète du mois publié')}
  else if(f.id==='paF'){const o={ig:$('pig').value.trim(),offOn:$('pof').checked,offre:$('po').value.trim(),offCond:$('poc').value.trim(),desc:$('pds').value.trim(),n:$('pn').value.trim(),cat:$('pc').value.trim(),rdv:$('pr').value.trim(),tel:$('pt').value.trim(),site:$('ps').value.trim(),adr:$('pa').value.trim()};const fin=()=>{if(paEdit==='new'){S.partners.push({id:'p'+Date.now(),logo:'',...o});SL.pa=S.partners.length-1}else Object.assign(S.partners.find(x=>x.id===paEdit),o);paEdit=null;render();toast('Partenaire enregistré')};const rd=(f,k,cb)=>{if(!f)return cb();const r=new FileReader();r.onload=()=>{o[k]=r.result;cb()};r.readAsDataURL(f)};rd($('pl').files[0],'logo',()=>rd($('pph').files[0],'photo',()=>rd($('pbl').files[0],'blogo',fin)))}
@@ -3184,7 +3185,7 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
   else{syncRows();if(LF.rows.some(r=>!(pk(r.kg)>0))){toast('Entre la charge de chaque série');return}sets=LF.rows.map(r=>({r:r.r,kg:pk(r.kg)}))}
   const before=RMS.map(n=>rm(prSel,n));(PRS()[prSel]=PRS()[prSel]||[]).push({d:LF.d||TODAY,ts:Date.now(),sets});const imp=RMS.filter((n,i)=>before[i]&&rm(prSel,n)>before[i]);
   LF.kg='';LF.rows.forEach(r=>r.kg='');render();
-  if(imp.length)celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prSel+' ('+imp.map(n=>n+' RM').join(', ')+')'),prSel+' · '+imp.map(n=>n+' RM').join(', '));else toast(before.every(b=>!b)?'Premier lift enregistré':'Lift enregistré')}
+  if(imp.length)celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prSel+' ('+imp.map(n=>n+' RM').join(', ')+')'),prSel,(()=>{const n=Math.max(...imp);return imp.length===1?n+' RM : '+rm(prSel,n)+' kg':rm(prSel,n)+' kg × '+n+' reps'})());else toast(before.every(b=>!b)?'Premier lift enregistré':'Lift enregistré')}
  else if(f.id==='contactF'){const u=sessUser(),sub=$('cs').value.trim(),body=$('cb').value.trim();if(!sub||!body){toast('Remplis le sujet et le message');return}
   lastMail={to:BOX_MAIL,from:`${u.prenom} ${u.nom} <${u.email}>`,subject:`[App CFSB] ${sub}`,body:`Message de : ${u.prenom} ${u.nom}\nAdresse mail : ${u.email}\n\n${body}`};
   (S.msgs=S.msgs||[]).push({uid:u.id,date:TODAY,...lastMail});if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL)CL.sendMail({subject:lastMail.subject,body:lastMail.body,replyTo:u.email||''});render();toast('Message envoyé à la box')}
