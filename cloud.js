@@ -161,13 +161,20 @@
         const { error } = await sb.rpc('doc_patch', { p_col: p.doc.col, p_id: p.doc.id, p_field: p.f, p_add: p.add, p_remove: p.rem });
         if (error) { failed = true; console.warn('patch', error); }
       }
-      if (ups.length) {
-        for (let i = 0; i < ups.length; i += 200) {
-          const chunk = ups.slice(i, i + 200);
-          const { error } = await sb.from('docs').upsert(chunk.map(d => ({ col: d.col, id: d.id, owner: d.owner, data: d.data })), { onConflict: 'col,id' });
-          if (error) { failed = true; console.warn('upsert', error); }
-          else chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data)));
-        }
+      // Documents déjà en base : mise à jour ; nouveaux : insertion
+      // (un upsert exigerait aussi le droit d'insérer, refusé par exemple pour un profil de membre)
+      const news = ups.filter(d => !CL.snap.has(key(d.col, d.id)));
+      const olds = ups.filter(d => CL.snap.has(key(d.col, d.id)));
+      for (let i = 0; i < news.length; i += 200) {
+        const chunk = news.slice(i, i + 200);
+        const { error } = await sb.from('docs').insert(chunk.map(d => ({ col: d.col, id: d.id, owner: d.owner, data: d.data })));
+        if (error) { failed = true; console.warn('insert', error); }
+        else chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data)));
+      }
+      for (const d of olds) {
+        const { error } = await sb.from('docs').update({ data: d.data }).eq('col', d.col).eq('id', d.id);
+        if (error) { failed = true; console.warn('update', error); }
+        else CL.snap.set(key(d.col, d.id), J(d.data));
       }
       for (const d of dels) {
         const { error } = await sb.from('docs').delete().eq('col', d.col).eq('id', d.id);
@@ -213,7 +220,15 @@
   CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
   CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
 
+  const LAST = 'cfsb-last';
+  function touch() { try { localStorage.setItem(LAST, String(Date.now())); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && CL.user) touch(); });
   async function start(session) {
+    try {
+      const last = +localStorage.getItem(LAST) || 0;
+      if (session && last && Date.now() - last > 30 * 864e5) { await sb.auth.signOut(); session = null; toast('Ça faisait longtemps ! Reconnecte-toi avec ton mail'); }
+    } catch (e) {}
+    if (session) touch();
     CL.user = session ? session.user : null;
     if (!CL.user) { CL.loading = false; CL.ready = false; CFSB.S.session = null; rerender(); return; }
     CL.loading = true; rerender();
