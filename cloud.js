@@ -92,7 +92,8 @@
   function rerender() {
     const a = document.activeElement;
     const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio';
-    if (typing || CFSB.scoreOpen) { CL.pending = true; return; }
+    const busy = document.getElementById('mrun') || document.getElementById('trun');   // séance de mobilité ou chrono en cours
+    if (typing || busy || CFSB.scoreOpen) { CL.pending = true; return; }
     CL.pending = false;
     try { render(); } catch (e) { console.error(e); }
   }
@@ -107,6 +108,7 @@
       else {
         const j = J(row.data);
         if (CL.snap.get(k) === j) return;           // c'est mon propre envoi
+        if (row.updated_by && row.updated_by === uid()) return;   // écho de ma propre modif (déjà à jour ici)
         CL.snap.set(k, j); apply(row.col, row.id, clone(row.data), false);
       }
       rerender();
