@@ -2526,12 +2526,7 @@ $('cSh').onclick=async()=>{const b=$('cSh'),pr=b.dataset.pr;if(!pr)return;
 const BOX_MAIL='crossfitsamarobriva@gmail.com';let lastMail=null;
 function contactView(){const u=sessUser();
  if(lastMail)return`<div class="card"><span class="tag">Message envoyé</span><h2>La box a bien reçu ton message</h2>
- <div class="mail" style="white-space:pre-wrap"><small style="color:var(--mute)">Aperçu du mail reçu</small>
-<b>À :</b> ${esc(lastMail.to)}
-<b>Répondre à :</b> ${esc(lastMail.from)}
-<b>Objet :</b> ${esc(lastMail.subject)}
-
-${esc(lastMail.body)}</div><button class="ghost" id="newMsg" style="width:100%;margin-top:10px">Écrire un autre message</button></div>`;
+ <button class="ghost" id="newMsg" style="width:100%;margin-top:10px">Écrire un autre message</button></div>`;
  return`<form class="card" id="contactF"><h2>Écrire à la box</h2><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Ton message arrive directement dans la boîte mail de CFSB, avec ton nom et ton adresse pour qu'on puisse te répondre.</p>
  <label for="cs">Sujet</label><input id="cs" required maxlength="100" placeholder="ex. Absence au WOD de 17h">
  <label for="cb">Message</label><textarea id="cb" required maxlength="3000" style="min-height:140px" placeholder="Ton message…"></textarea>
@@ -2545,12 +2540,7 @@ function injView(){const j=injOf(S.session);return`<div class="card" id="injC"><
 function injCoach(){const L=S.inj.filter(j=>j.active).sort((a,b)=>b.ts-a.ts);if(!L.length)return'';return`<div class="card wide" style="border-left:4px solid var(--red)"><h2>Blessures signalées · ${L.length}</h2><p style="margin:4px 0 0;color:var(--mute);font-size:14px">Visible uniquement par les coachs.</p>
  ${L.map(j=>`<div class="seek"><div class="who" data-prof="${j.uid}">${av(j.uid,36)}<div><b>${esc(dn(j.uid))}</b>${j.seen?'':' <span class="rx" style="background:var(--red)">NOUVEAU</span>'}<br><small style="color:var(--mute)">${esc(j.zone)} · ${pd(j.date).toLocaleDateString('fr-FR')}</small></div></div><p>${esc(j.desc)}</p>${j.seen?'':`<button class="ghost" data-injseen="${j.id}" style="min-height:36px">Marquer comme vu</button>`}</div>`).join('')}</div>`}
 let lastRef=null;
-function referView(){if(lastRef)return`<div class="card wide"><span class="tag" style="display:block">Parrainage envoyé</span><h1 class="wt">Merci pour ton ami(e) !</h1><p style="margin:6px 0 0">La box le ou la recontacte très vite pour sa séance d'essai.</p>
- <div class="mail" style="white-space:pre-wrap"><small style="color:var(--mute)">Aperçu du mail reçu par la box</small>
-<b>À :</b> ${esc(lastRef.to)}
-<b>Objet :</b> ${esc(lastRef.subject)}
-
-${esc(lastRef.body)}</div><button class="ghost" id="refNew" style="width:100%;margin-top:10px">Parrainer quelqu'un d'autre</button></div>`;
+function referView(){if(lastRef)return`<div class="card wide"><span class="tag" style="display:block">Parrainage envoyé</span><h1 class="wt">Merci pour ton ami(e) !</h1><p style="margin:6px 0 0">La box le ou la recontacte très vite pour sa séance d'essai.</p><button class="ghost" id="refNew" style="width:100%;margin-top:10px">Parrainer quelqu'un d'autre</button></div>`;
  return`<div class="refban wide"><h1 class="wt" style="margin-top:14px;color:#fff">Invite un ami à découvrir CFSB</h1><p>Donne-nous ses coordonnées : la box le contacte pour lui offrir une séance d'essai.</p></div>
  <form class="card wide" id="refF"><h2>Ton filleul ou ta filleule</h2><div class="row"><div><label for="rp">Prénom</label><input id="rp" required autocomplete="off"></div><div><label for="rn">Nom</label><input id="rn" required autocomplete="off"></div></div>
  <label for="re">Adresse mail</label><input id="re" type="email" required autocomplete="off"><label for="rt">Téléphone</label><input id="rt" type="tel" inputmode="tel" required placeholder="06 12 34 56 78" autocomplete="off">
@@ -3193,12 +3183,12 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
   if(imp.length)celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prSel+' ('+imp.map(n=>n+' RM').join(', ')+')'),prSel+' · '+imp.map(n=>n+' RM').join(', '));else toast(before.every(b=>!b)?'Premier lift enregistré':'Lift enregistré')}
  else if(f.id==='contactF'){const u=sessUser(),sub=$('cs').value.trim(),body=$('cb').value.trim();if(!sub||!body){toast('Remplis le sujet et le message');return}
   lastMail={to:BOX_MAIL,from:`${u.prenom} ${u.nom} <${u.email}>`,subject:`[App CFSB] ${sub}`,body:`Message de : ${u.prenom} ${u.nom}\nAdresse mail : ${u.email}\n\n${body}`};
-  (S.msgs=S.msgs||[]).push({uid:u.id,date:TODAY,...lastMail});render();toast('Message envoyé à la box')}
+  (S.msgs=S.msgs||[]).push({uid:u.id,date:TODAY,...lastMail});if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL)CL.sendMail({subject:lastMail.subject,body:lastMail.body,replyTo:u.email||''});render();toast('Message envoyé à la box')}
  else if(f.id==='injF'){const desc=$('id2').value.trim();if(!desc){toast('Décris rapidement ta douleur');return}if(!$('icons').checked){toast('Coche la case de consentement pour envoyer');return}S.inj.push({id:'j'+Date.now(),uid:S.session,zone:$('iz').value,desc,date:TODAY,ts:Date.now(),active:true,seen:false,consentAt:new Date().toISOString()});render();toast('Les coachs sont prévenus')}
  else if(f.id==='refF'){const u=sessUser(),o={p:$('rp').value.trim(),n:$('rn').value.trim(),e:$('re').value.trim(),t:$('rt').value.trim(),m:$('rm').value.trim()};
   if(!o.p||!o.n||!/^\S+@\S+\.\S+$/.test(o.e)||o.t.replace(/\D/g,'').length<10){toast('Prénom, nom, mail et téléphone valides requis');return}if(!$('rc').checked){toast('Confirme que ton ami(e) est d\'accord');return}
   lastRef={to:BOX_MAIL,from:`${u.prenom} ${u.nom} <${u.email}>`,subject:`[App CFSB] Parrainage : ${o.p} ${o.n}`,body:`Parrain : ${u.prenom} ${u.nom} (${u.email})\n\nFilleul :\n${o.p} ${o.n}\nMail : ${o.e}\nTéléphone : ${o.t}${o.m?'\n\nMessage du parrain :\n'+o.m:''}`};
-  (S.msgs=S.msgs||[]).push({uid:u.id,date:TODAY,...lastRef});render();toast('Merci ! La box va contacter ton ami(e)')}
+  (S.msgs=S.msgs||[]).push({uid:u.id,date:TODAY,...lastRef});if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL)CL.sendMail({subject:lastRef.subject,body:lastRef.body,replyTo:u.email||''});render();toast('Merci ! La box va contacter ton ami(e)')}
  else if(f.id==='logF'){const o={type:$('lt').value,title:$('ltt').value.trim(),dur:parseInt($('ldu').value)||'',txt:$('ltx').value.trim(),rpe:+V.querySelector('#rsN .on').dataset.n};
   if(!o.title){toast('Donne un titre à ta séance');return}
   const before=weekCount(S.date),g=sessUser().goal;

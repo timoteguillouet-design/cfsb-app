@@ -217,6 +217,11 @@
     if (id === uid()) { await sb.auth.signOut(); CL.user = null; CL.ready = false; }
     return true;
   };
+  CL.sendMail = async m => {
+    const id = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const { error } = await sb.from('docs').insert({ col: 'mail', id, owner: uid(), data: { ...m, at: new Date().toISOString() } });
+    if (error) { console.warn('mail', error); toast('Envoi impossible pour le moment, réessaie plus tard'); }
+  };
   CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
   CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
 
