@@ -1,0 +1,1 @@
+{ "cleanUrls": true, "headers": [ { "source": "/(.*)\\.(jpg|png|webp)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ] } ] }

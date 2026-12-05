@@ -1,0 +1,258 @@
+/* CFSB · synchronisation Supabase
+   L'appli garde son état S en mémoire ; ce fichier le charge depuis la base,
+   envoie chaque modification et reçoit en direct celles des autres membres. */
+(function () {
+  const cfg = window.CFSB_CONFIG || {};
+  if (!cfg.url || !cfg.key || !window.supabase) return;
+  const sb = window.supabase.createClient(cfg.url, cfg.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'cfsb-auth' }
+  });
+
+  // Collections synchronisées : type, et à qui appartient chaque élément
+  const ARR = {
+    members: d => d.id, scores: d => d.uid, seeks: d => d.uid, logs: d => d.uid, inj: d => d.uid,
+    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), events: null, partners: null
+  };
+  const MAP = { wods: null, prs: k => k, bw: k => k };
+  const CFG = ['links', 'aotm', 'pvVid'];
+  const PROT = { scores: ['com', 'bumps'], seeks: ['asks'] };
+  const STAFF_COLS = ['wods', 'events', 'partners', 'cfg'];
+
+  const CL = {
+    sb, loading: true, user: null, snap: new Map(), timer: null, busy: false, again: false, ready: false,
+    joinErr: null
+  };
+  window.CL = CL;
+
+  const J = x => JSON.stringify(x === undefined ? null : x);
+  const key = (c, i) => c + '\u0001' + i;
+  const clone = x => (x == null ? x : JSON.parse(JSON.stringify(x)));
+  const strip = (col, d) => {
+    if (!d || typeof d !== 'object') return d;
+    if (col === 'members') { const o = { ...d }; delete o.email; return o; }
+    return d;
+  };
+  const uid = () => (CL.user ? CL.user.id : null);
+  const me = () => (CFSB.S.members || []).find(m => m.id === uid());
+  const role = () => (me() || {}).role || 'athlete';
+  const isStaff = () => ['coach', 'admin'].includes(role());
+
+  // État S -> liste de documents
+  function build() {
+    const out = new Map();
+    const put = (col, id, owner, data) => { if (id == null || id === '') return; out.set(key(col, String(id)), { col, id: String(id), owner, data: strip(col, data) }); };
+    for (const [col, own] of Object.entries(ARR)) {
+      (CFSB.S[col] || []).forEach(d => { if (d && d.id != null) put(col, d.id, own ? (own(d) || uid()) : null, d); });
+    }
+    for (const [col, own] of Object.entries(MAP)) {
+      Object.entries(CFSB.S[col] || {}).forEach(([k, d]) => put(col, k, own ? own(k) : null, d));
+    }
+    CFG.forEach(k => { if (CFSB.S[k] !== undefined) put('cfg', k, null, { v: CFSB.S[k] }); });
+    return out;
+  }
+
+  // Ai-je le droit d'écrire ce document ?
+  function canWrite(doc) {
+    if (doc.col === 'members') return doc.id === uid() || role() === 'admin';
+    if (STAFF_COLS.includes(doc.col)) return isStaff();
+    return doc.owner === uid() || isStaff();
+  }
+
+  // Document reçu -> état S
+  function apply(col, id, data, del) {
+    if (ARR[col] !== undefined) {
+      const A = CFSB.S[col] = CFSB.S[col] || [];
+      const i = A.findIndex(x => String(x.id) === id);
+      if (del) { if (i >= 0) A.splice(i, 1); }
+      else if (i >= 0) A[i] = data; else A.push(data);
+    } else if (MAP[col] !== undefined) {
+      CFSB.S[col] = CFSB.S[col] || {};
+      if (del) delete CFSB.S[col][id]; else CFSB.S[col][id] = data;
+    } else if (col === 'cfg' && CFG.includes(id)) {
+      if (del) delete CFSB.S[id]; else CFSB.S[id] = data ? data.v : null;
+    }
+  }
+
+  async function loadAll() {
+    const rows = []; let from = 0;
+    for (;;) {
+      const { data, error } = await sb.from('docs').select('col,id,data').order('col').order('id').range(from, from + 999);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 1000) break;
+      from += 1000;
+    }
+    Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
+    Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
+    CL.snap.clear();
+    rows.forEach(r => { apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
+    CFSB.S.events = CFSB.S.events || []; CFSB.S.partners = CFSB.S.partners || [];
+  }
+
+  function rerender() {
+    const a = document.activeElement;
+    const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio';
+    if (typing || CFSB.scoreOpen) { CL.pending = true; return; }
+    CL.pending = false;
+    try { render(); } catch (e) { console.error(e); }
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (CL.pending) rerender(); }, 250));
+
+  function listen() {
+    sb.channel('docs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
+      const row = p.eventType === 'DELETE' ? p.old : p.new;
+      if (!row || !row.col) return;
+      const k = key(row.col, row.id);
+      if (p.eventType === 'DELETE') { CL.snap.delete(k); apply(row.col, row.id, null, true); }
+      else {
+        const j = J(row.data);
+        if (CL.snap.get(k) === j) return;           // c'est mon propre envoi
+        CL.snap.set(k, j); apply(row.col, row.id, clone(row.data), false);
+      }
+      rerender();
+    }).subscribe();
+  }
+
+  // Envoi des modifications locales
+  CL.push = function () {
+    if (!CL.ready) return;
+    clearTimeout(CL.timer);
+    CL.timer = setTimeout(flush, 350);
+  };
+
+  async function flush() {
+    if (!CL.ready) return;
+    if (CL.busy) { CL.again = true; return; }
+    CL.busy = true;
+    try {
+      const cur = build(), ups = [], dels = [], patches = [];
+      for (const [k, doc] of cur) {
+        const was = CL.snap.get(k), now = J(doc.data);
+        if (was === now) continue;
+        const prot = PROT[doc.col];
+        if (was && prot) {
+          const old = JSON.parse(was) || {};
+          prot.forEach(f => {
+            const a = (old[f] || []).map(J), b = (doc.data[f] || []).map(J);
+            const add = b.filter(x => !a.includes(x)).map(x => JSON.parse(x));
+            const rem = a.filter(x => !b.includes(x)).map(x => JSON.parse(x));
+            if (add.length || rem.length) patches.push({ doc, f, add, rem });
+          });
+          const o2 = { ...old }, n2 = { ...doc.data };
+          prot.forEach(f => { delete o2[f]; delete n2[f]; });
+          if (J(o2) !== J(n2) && canWrite(doc)) ups.push(doc);
+          else if (!patches.some(p => p.doc === doc)) CL.snap.set(k, now);
+          continue;
+        }
+        if (canWrite(doc)) ups.push(doc);
+      }
+      for (const k of CL.snap.keys()) {
+        if (cur.has(k)) continue;
+        const [col, id] = k.split('\u0001');
+        if (col === 'members') continue;            // suppression de compte : fonction dédiée
+        const fake = { col, id, owner: null };
+        const old = JSON.parse(CL.snap.get(k)) || {};
+        const own = ARR[col] ? ARR[col](old) : MAP[col] ? MAP[col](id) : null;
+        fake.owner = own;
+        if (canWrite(fake)) dels.push({ col, id, k });
+      }
+      let failed = false;
+      for (const p of patches) {
+        const { error } = await sb.rpc('doc_patch', { p_col: p.doc.col, p_id: p.doc.id, p_field: p.f, p_add: p.add, p_remove: p.rem });
+        if (error) { failed = true; console.warn('patch', error); }
+      }
+      if (ups.length) {
+        for (let i = 0; i < ups.length; i += 200) {
+          const chunk = ups.slice(i, i + 200);
+          const { error } = await sb.from('docs').upsert(chunk.map(d => ({ col: d.col, id: d.id, owner: d.owner, data: d.data })), { onConflict: 'col,id' });
+          if (error) { failed = true; console.warn('upsert', error); }
+          else chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data)));
+        }
+      }
+      for (const d of dels) {
+        const { error } = await sb.from('docs').delete().eq('col', d.col).eq('id', d.id);
+        if (error) { failed = true; console.warn('delete', error); } else CL.snap.delete(d.k);
+      }
+      if (patches.length) await refreshDocs(patches.map(p => p.doc));
+      if (failed) { toast('Synchro incomplète, on recharge les données'); await loadAll(); rerender(); }
+    } catch (e) {
+      console.warn(e);
+      toast('Connexion perdue : tes modifs partiront dès le retour du réseau');
+    } finally {
+      CL.busy = false;
+      if (CL.again) { CL.again = false; flush(); }
+    }
+  }
+
+  async function refreshDocs(docs) {
+    for (const d of docs) {
+      const { data } = await sb.from('docs').select('data').eq('col', d.col).eq('id', d.id).maybeSingle();
+      if (data) { CL.snap.set(key(d.col, d.id), J(data.data)); apply(d.col, d.id, data.data, false); }
+    }
+    rerender();
+  }
+  window.addEventListener('online', () => CL.push());
+
+  // ----- Connexion par code reçu par mail -----
+  CL.checkCode = async code => { const { data, error } = await sb.rpc('check_box_code', { p_code: code }); return !error && data === true; };
+  CL.sendCode = async (email, create) => {
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: !!create } });
+    return error;
+  };
+  CL.verify = async (email, token) => {
+    const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    return error || (data && data.session ? null : { message: 'no_session' });
+  };
+  CL.signOut = async () => { CL.ready = false; await sb.auth.signOut(); CFSB.S.session = null; CL.user = null; render(); };
+  CL.deleteMember = async id => {
+    const { error } = await sb.rpc('delete_member', { p_uid: id });
+    if (error) { toast('Suppression impossible : ' + error.message); return false; }
+    if (id === uid()) { await sb.auth.signOut(); CL.user = null; CL.ready = false; }
+    return true;
+  };
+  CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
+  CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
+
+  async function start(session) {
+    CL.user = session ? session.user : null;
+    if (!CL.user) { CL.loading = false; CL.ready = false; CFSB.S.session = null; rerender(); return; }
+    CL.loading = true; rerender();
+    try {
+      await loadAll();
+      if (!CFSB.S.members.find(m => m.id === uid())) {
+        let j = null; try { j = JSON.parse(localStorage.getItem('cfsbJoin') || 'null'); } catch (e) {}
+        if (!j) { CL.loading = false; await sb.auth.signOut(); CL.user = null; CFSB.S.session = null; rerender(); toast('Aucun compte CFSB avec ce mail : choisis « Nouveau membre »'); return; }
+        const { error } = await sb.rpc('join_box', { p_code: j.code, p_profile: j.profile });
+        if (error) { CL.loading = false; await sb.auth.signOut(); CL.user = null; CFSB.S.session = null; rerender(); toast(error.message.includes('bad_code') ? 'Code de la box incorrect' : 'Inscription impossible, réessaie'); return; }
+        localStorage.removeItem('cfsbJoin');
+        await loadAll();
+      }
+      const m = me(); if (m && CL.user.email) m.email = CL.user.email;
+      CFSB.S.session = uid();
+      if (isStaff()) { try { CFSB.S.code = await CL.getCode(); } catch (e) {} }
+      // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
+      const SD = window.CFSB_SEED;
+      if (role() === 'admin' && SD && !CFSB.S.events.length && !CFSB.S.partners.length && !Object.keys(CFSB.S.wods).length) {
+        CFSB.S.events = SD.events.map(e => ({ ...e }));
+        CFSB.S.partners = SD.partners.map(x => ({ ...x }));
+        CFSB.S.wods = SD.wods;
+        CL.ready = true; CL.push();
+      }
+      CL.ready = true; CL.loading = false;
+      if (!CL.live) { CL.live = true; listen(); }
+      rerender();
+    } catch (e) {
+      console.warn(e); CL.loading = false;
+      toast('Impossible de joindre la box, vérifie ta connexion');
+      rerender();
+    }
+  }
+
+  let started = false;
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'TOKEN_REFRESHED') return;
+    if (ev === 'SIGNED_IN' && started && CL.user && session && session.user.id === CL.user.id) return;
+    started = true;
+    setTimeout(() => start(session), 0);
+  });
+})();
