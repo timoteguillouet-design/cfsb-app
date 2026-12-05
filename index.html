@@ -1702,7 +1702,7 @@ const HOLD=new Set(['Position 90/90','Couch stretch','Pigeon','Fente basse','Fen
 function holdDur(e,min){if(min<=8)return 60;const L3=HOLD3.has(e.n);if(!L3&&!HOLD.has(e.n))return 60;if(e.u)return min>=22?120:90;return min>=22&&L3?180:120}
 const fmtD=d=>d%60?Math.floor(d/60)+' min '+(d%60)+' s':d/60+' min';
 function pickPlan(zones,min,seed,flt,mode){// zones : [[zone,poids]], durée en minutes
- const r=rng(seed),slots=[];zones.forEach(([z,w])=>{for(let i=0;i<w;i++)slots.push(z)});
+ const r=rng(seed),slots=[];{const tw=zones.reduce((t,[,w])=>t+w,0),cur=zones.map(()=>0);for(let i=0;i<tw;i++){zones.forEach(([,w],j)=>cur[j]+=w);let m=0;cur.forEach((c,j)=>{if(c>cur[m])m=j});slots.push(zones[m][0]);cur[m]-=tw}}
  const used=new Set(),out=[],T=min*60;let tot=0,k=0,guard=0;
  while(guard++<600){const left=T-tot;if(left<MOBT+50)break;const z=slots[k++%slots.length];const ok=e=>!flt||flt(e);let C=LIB.filter(e=>e.z.includes(z)&&!used.has(e.id)&&ok(e));if(!C.length)C=LIB.filter(e=>!used.has(e.id)&&ok(e));const pool=C.length?C:LIB.filter(e=>e.z.includes(z));const e=pool[Math.floor(r()*pool.length)];
   let d=mode==='act'?60:holdDur(e,min);if(mode==='rec'&&min>8&&d===60)d=exType(e)==='mass'?(e.u?60:90):(e.u?90:120);const n=e.u?2:1;if(n*(d+MOBT)>left+20)d=60;if(n*(d+MOBT)>left+20){used.add(e.id);if(used.size>=LIB.length)break;continue}used.add(e.id);
@@ -1712,7 +1712,7 @@ function mobData(){const m=sessUser();if(!m)return{tests:[]};m.mob=m.mob||{tests
 let MZ='hanc',MD=15,MB=null,mbTick=null,mSub='',MT=null;// MT : test en cours {k,res}
 const MOBW=60,MOBT=10;const slotsFor=m=>Math.max(3,Math.round(m*60/(MOBW+MOBT)));
 function progSessions(p){const S2=[];for(let w=0;w<p.weeks;w++)for(let s=0;s<p.per;s++)S2.push({w:w+1,s:s+1,k:w*p.per+s});return S2}
-function progZones(sc){const z=Object.entries(sc).filter(([,v])=>v<100).sort((a,b)=>a[1]-b[1]).slice(0,3);if(!z.length)return[['hanc',1],['epau',1],['thor',1]];return z.map(([k],i)=>[k,[3,2,1][i]])}
+function progZones(sc){const z=Object.entries(sc).filter(([,v])=>v<100).sort((a,b)=>a[1]-b[1]).slice(0,3);if(!z.length)return[['hanc',1],['epau',1],['thor',1]];return z.map(([k],i)=>[k,[6,3,1][i]])}
 function daysSince(d){return Math.floor((pd(TODAY)-pd(d))/864e5)}
 const MOBTIER=[[200,'Légende de la mobilité','#1b1f2a','#e6c24a'],[100,'Maître zen','#1b1f2a','#8a93a6'],[50,'Élastique','#d01f26','#ff9aa0'],[25,'Souple comme un chat','#6d35b8','#c7a6f2'],[5,'Assidu','#14937f','#7fe0cf'],[0,'Débutant','#8a93a6','#d6dbe4']];
 let BIC=0;
@@ -1763,7 +1763,7 @@ const SESS={quo:['Quotidien','À la maison','s_quo.jpg',null,'Un mélange d’é
  rec:['Récupération','Après l’entraînement','s_rec.jpg',e=>['passif','mass'].includes(exType(e)),'Des postures tenues et du massage pour faire redescendre et gagner en souplesse.']};
 let MK='quo',LQ='',LBF={t:'',q:'',z:''},LOPEN=null;
 function sessZones(){const D=mobData(),l=D.tests[D.tests.length-1];if(l){const z=progZones(l.sc);if(z.length>=2)return z}return Object.keys(MZN).filter(z=>z!=='cou').map(z=>[z,1])}
-function sessPlan(k,min){return pickPlan(sessZones(),k==='act'?Math.min(min,15):min,k.length*13+min+Number(TODAY.replace(/-/g,'')),SESS[k][3],k)}
+function sessPlan(k,min){return pickPlan(sessZones(),k==='act'?Math.min(min,15):min,Math.floor(Math.random()*1e9),SESS[k][3],k)}
 function ring(v,sz,col){const r=42,C=2*Math.PI*r;return`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" class="mring2"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgb(127 127 127/.22)" stroke-width="8"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col||'#3ddc97'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" transform="rotate(-90 50 50)"/></svg>`}
 let MSI=null;
 function mobDash(){const D=mobData(),T=D.tests,sec=D.secs||0,h=Math.floor(sec/3600);
