@@ -2791,12 +2791,14 @@ function linksView(){return `<form class="card wide" id="lkF"><h2>Liens des grou
  <label for="lwa">Lien d'invitation du groupe WhatsApp</label><input id="lwa" type="url" value="${esc(S.links.wa)}" placeholder="https://chat.whatsapp.com/…"><button class="btn">Enregistrer les liens</button></form>`}
 async function cloudGate(f){const em=$('ge').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Adresse mail invalide');return}
  const b=f.querySelector('.btn');b.disabled=true;try{
- if(gateMode==='login'){localStorage.removeItem('cfsbJoin');const e=await CL.sendCode(em,false);if(e){toast(/signups|not allowed|not found/i.test(e.message)?'Aucun compte avec ce mail : choisis « Nouveau membre »':'Envoi impossible : réessaie dans une minute');return}otp={email:em,prenom:'',isNew:false};render();return}
+ if(gateMode==='login'){localStorage.removeItem('cfsbJoin');const e=await CL.sendCode(em,false);if(e){if(/signups|not allowed|not found/i.test(e.message)){toast('Aucun compte avec ce mail : choisis « Nouveau membre »');return}if(otpWait(e)){otp={email:em,prenom:'',isNew:false};render();return}toast(otpErr(e));return}otp={email:em,prenom:'',isNew:false};render();return}
  const code=$('gc').value.trim();if(!dobRead('gb')){toast('Indique ta date de naissance complète');return}if(ageAt(dobRead('gb'),TODAY)<15){toast('L’appli CFSB est réservée aux 15 ans et plus');return}if(!$('gcgu').checked){toast('Accepte les conditions pour créer ton compte');return}
  if(!await CL.checkCode(code)){toast('Code de la box incorrect');return}
  const profile={prenom:$('gp').value.trim(),nom:$('gn').value.trim(),sexe:f.querySelector('#sexSeg .on').dataset.rx,naiss:dobRead('gb'),joined:TODAY,cguAt:new Date().toISOString()};
  localStorage.setItem('cfsbJoin',JSON.stringify({code,profile}));
- const e=await CL.sendCode(em,true);if(e){toast('Envoi impossible : réessaie dans une minute');return}otp={email:em,prenom:profile.prenom,isNew:true};render()}finally{b.disabled=false}}
+ const e=await CL.sendCode(em,true);if(e){if(otpWait(e)){otp={email:em,prenom:profile.prenom,isNew:true};render();return}toast(otpErr(e));return}otp={email:em,prenom:profile.prenom,isNew:true};render()}finally{b.disabled=false}}
+function otpWait(e){const m=/after (\d+) second/i.exec(e.message||'');if(!m)return false;setTimeout(()=>toast('Un code t’a déjà été envoyé il y a moins d’une minute : regarde ta boîte mail (et les spams). Nouveau code possible dans '+m[1]+' s.'),300);return true}
+function otpErr(e){const c=e.code||'',m=e.message||'';if(c==='over_email_send_rate_limit'||/rate limit/i.test(m))return'Trop de codes envoyés en peu de temps. Réessaie dans quelques minutes.';if(/invalid.*email|email.*invalid/i.test(m))return'Adresse mail invalide';if(e.status>=500||/sending/i.test(m))return'Le service d’envoi de mail ne répond pas. Réessaie dans un instant.';return'Envoi impossible : '+m}
 async function cloudOtp(){const v=$('oc').value.trim();if(!v){return}const e=await CL.verify(otp.email,v);if(e){toast('Code incorrect ou expiré');return}otp=null;S.tab='lb';S.date=TODAY;CL.loading=true;render()}
 function sendOtp(o){otp={...o,code:String(Math.floor(100000+Math.random()*900000)),exp:Date.now()+600000};render()}
 function membersView(){
