@@ -600,6 +600,24 @@ html{background:#0f1b33;overscroll-behavior-y:none}body{min-height:100dvh;oversc
 .ciin{display:grid;gap:12px}.ciin>div{display:flex;gap:14px;align-items:center}.ciin span{flex:none;width:46px;height:46px;border-radius:14px;background:#f6efdc;display:grid;place-items:center;font-size:24px}.ciin b{display:block;font-size:16px}.ciin small{color:var(--mute);font-size:14px}
 .cicta{text-align:center;border-radius:16px;font-weight:800;text-decoration:none;color:#fff!important;background:linear-gradient(90deg,#e1261c,#b3161c)!important;box-shadow:0 12px 24px -10px rgb(225 38 28/.6);display:block!important;width:100%!important;box-sizing:border-box;margin:6px 0 0!important;padding:17px!important;font-size:19px!important}
 .cid{margin:14px 4px 20px;color:var(--mute);font-size:12px;line-height:1.45;text-align:center}
+.th{position:relative;overflow:hidden;isolation:isolate;border:0!important;color:#fff;padding:18px 18px 22px!important;border-radius:22px!important;box-shadow:0 18px 32px -16px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 255 255/.25),inset 0 0 0 1px rgb(255 255 255/.08)!important}
+.th h1,.th .wt{color:#fff!important;font:800 clamp(30px,8.6vw,40px)/1 'Barlow Condensed',sans-serif!important;text-transform:uppercase;letter-spacing:.01em;margin:14px 0 0!important;text-shadow:0 2px 10px rgb(0 0 0/.25);max-width:88%}
+.th p{color:rgb(255 255 255/.9)!important;position:relative}
+.th .qm{background:rgb(255 255 255/.22)!important;color:#fff!important;border-color:rgb(255 255 255/.4)!important}
+.thw{position:absolute;right:-24px;bottom:-44px;font-size:170px;line-height:1;opacity:.18;transform:rotate(-14deg);z-index:-1;pointer-events:none;filter:saturate(1.4)}
+.thr{display:flex;align-items:center;gap:10px}.thi{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:29px;background:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 8px 16px -8px rgb(0 0 0/.45);backdrop-filter:blur(6px)}
+.thn{font:800 16px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.95;text-shadow:0 1px 6px rgb(0 0 0/.2)}
+.th .fddots{position:relative}
+.th.th-nu{background:linear-gradient(135deg,#25a36a 0%,#1d8f4e 45%,#136b39 100%)!important}
+.th.th-fd{background:linear-gradient(135deg,#ef3b33 0%,#c41c22 45%,#7d0f14 100%)!important}
+.th.th-tm{background:linear-gradient(135deg,#2a3d66 0%,#16264a 55%,#0b1530 100%)!important}
+.th.th-qz{background:linear-gradient(135deg,#7b5cf0 0%,#5b3fd0 45%,#3b2a9a 100%)!important}
+.th.th-gy{background:linear-gradient(135deg,#f08a24 0%,#dd6b12 45%,#b04f08 100%)!important}
+.th.th-mo{background:linear-gradient(135deg,#1bb39a 0%,#14937f 45%,#0b6b5c 100%)!important}
+.th.th-pv{background:linear-gradient(135deg,#e0a21b 0%,#c48410 45%,#8f5d06 100%)!important}
+.th.th-er{background:linear-gradient(135deg,#1fa6d6 0%,#1586b4 45%,#0d5f82 100%)!important}
+.th.th-mi{background:linear-gradient(135deg,#d6479a 0%,#b8307f 45%,#8a1f5e 100%)!important}
+.th.th-gl{background:linear-gradient(135deg,#2c6fd6 0%,#1f5fbf 45%,#123f86 100%)!important}
 .cfsp{width:34px;height:34px;margin:6px auto 0;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:cfsp .8s linear infinite}@keyframes cfsp{to{transform:rotate(360deg)}}
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
@@ -1507,7 +1525,7 @@ function quizView(){
   <div class="card"><button class="btn" data-qz="share">📲 Partager mon résultat</button><button class="ghost" data-qz="go" style="width:100%;margin-top:10px">Rejouer avec d’autres questions</button></div>
   <div class="card"><h2>Tes réponses</h2>${QZS.q.map((x,k)=>{const q=QZ[x.i],a=QZS.ans[k];return`<details class="qzr${a.ok?' ok':''}"><summary><span>${a.ok?'✅':'❌'}</span> ${esc(q[1])}</summary><div>${a.ok?'':`<p style="margin:0 0 4px">Ta réponse : ${esc(q[2][a.c])}</p>`}<p style="margin:0 0 4px"><b>Bonne réponse : ${esc(q[2][q[3]])}</b></p><p style="margin:0;color:var(--mute)">${esc(q[4])}</p></div></details>`}).join('')}</div>`}
  const x=QZS.q[QZS.k],q=QZ[x.i],a=QZS.ans[QZS.k],sc=QZS.ans.filter(z=>z.ok).length;
- return`<button class="backb" data-qz="quit">‹ Quitter le quiz</button>${QZS.k===0&&!a?`<div class="qzintro"><b>🧠 Quiz culture CrossFit · 20 questions</b><span>Histoire, glossaire, nutrition et technique. Les questions changent à chaque partie${qzBest()!=null?` · Ton record : ${qzBest()}/20`:''}.</span></div>`:''}<div class="card qzq"><div class="qzbar"><i style="width:${(QZS.k+(a?1:0))/20*100}%"></i></div><div class="qzmeta"><span>Question ${QZS.k+1}/20</span><span class="tag">${QZC[q[0]]}</span></div><h2 class="qzt">${esc(q[1])}</h2>
+ return`<button class="backb" data-qz="quit">‹ Quitter le quiz</button>${QZS.k===0&&!a?`<div class="card wide th th-qz">${thx("🧠","Quiz")}<h1 class="wt">Culture CrossFit</h1><p style="margin:4px 0 0;font-size:15px">20 questions, une note sur 20.</p></div><div class="qzintro"><b>🧠 Quiz culture CrossFit · 20 questions</b><span>Histoire, glossaire, nutrition et technique. Les questions changent à chaque partie${qzBest()!=null?` · Ton record : ${qzBest()}/20`:''}.</span></div>`:''}<div class="card qzq"><div class="qzbar"><i style="width:${(QZS.k+(a?1:0))/20*100}%"></i></div><div class="qzmeta"><span>Question ${QZS.k+1}/20</span><span class="tag">${QZC[q[0]]}</span></div><h2 class="qzt">${esc(q[1])}</h2>
  <div class="qzo">${x.o.map(c=>{let cl='';if(a){if(c===q[3])cl=' ok';else if(c===a.c)cl=' ko'}return`<button class="qzb${cl}" data-qa="${c}"${a?' disabled':''}>${esc(q[2][c])}</button>`}).join('')}</div>
  ${a?`<div class="qzx ${a.ok?'ok':'ko'}"><b>${a.ok?'Bonne réponse !':'Raté…'}</b> ${esc(q[4])}</div><button class="btn" data-qz="next">${QZS.k<19?'Question suivante':'Voir ma note'}</button>`:''}
  <p style="margin:12px 0 0;color:var(--mute);font-size:14px">Score actuel : ${sc} bonne${sc>1?'s':''} réponse${sc>1?'s':''}</p></div>`}
@@ -1550,7 +1568,7 @@ function ergEq(){const r=+ERG.run||0;const v=(k,u)=>`<div><b>${Math.round(r*k)}<
  return`<div class="ergq">${v(1,'m de course')}${v(1.25,'m de rameur')}${v(1.25,'m de SkiErg')}${v(2.5,'m de BikeErg')}<div><b>${Math.round(r/20)} / ${Math.round(r*.75/20)}</b><span>cal rameur (H / F)</span></div><div><b>${Math.round(r*.75/20)} / ${Math.round(r*.6/20)}</b><span>cal Assault ou Echo Bike (H / F)</span></div></div>`}
 function convRes(){const v=parseFloat(String(ERG.v).replace(',','.'));if(isNaN(v))return'';const C={lb:[v*0.4536,'kg',1],in:[v*2.54,'cm',0],ft:[v*0.3048,'m',2],mi:[v*1.609,'km',2],kgl:[v/0.4536,'lb',0]};const[r,u,dg]=C[ERG.u];return`= <b>${r.toFixed(dg).replace('.',',')} ${u}</b>`}
 function ergoView(){const sel=k=>`<button class="${ERG.m===k?'on':''}" data-erm="${k}">${ERGM[k][0]}</button>`;
- return`<div class="card wide erghero"><span class="tag" style="color:#bff3ff">Cardio</span><h1 class="wt" style="color:#fff">Allures ergos & conversions</h1><p style="margin:4px 0 0;color:#d8f4ff">Allures, objectifs, conversions. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#d8f4ff">Calcule ton allure au rameur, au bike ou au ski, prépare un objectif et convertis les WODs américains (lb, miles, calories).</p></div>
+ return`<div class="card wide erghero th th-er">${thx("🚣","Allures")}<h1 class="wt" style="color:#fff">Ergos & conversions</h1><p style="margin:4px 0 0;color:#d8f4ff">Allures, objectifs, conversions. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#d8f4ff">Calcule ton allure au rameur, au bike ou au ski, prépare un objectif et convertis les WODs américains (lb, miles, calories).</p></div>
  <div class="card"><h2>Calcul d’allure</h2><div class="seg">${['row','ski','bike','run'].map(sel).join('')}</div>
  <div class="ergin"><div><label for="erd">Distance (m)</label><input id="erd" data-erg="d" type="number" inputmode="numeric" value="${ERG.d}"></div><div><label for="ert">Temps (min:s)</label><input id="ert" data-erg="t" inputmode="numeric" value="${esc(ERG.t)}" placeholder="8:00"></div></div>
  <div id="ergres">${ergRes()}</div>${ERG.m==='bike'?'<p class="mnote" style="margin:8px 0 0">Le BikeErg affiche l’allure au km par défaut.</p>':''}</div>
@@ -1584,7 +1602,7 @@ function gymView(){const G=gymDone();
   <div class="card"><p style="margin:0 0 6px;color:var(--mute);font-size:14px">Coche une étape quand tu la réussis proprement, devant un coach si possible. Passe à la suivante seulement quand la précédente est solide.</p>
   ${g[3].map(([t,c],i)=>`<label class="gys${D[i]?' ok':''}${i===nx?' nx':''}"><input type="checkbox" data-gs="${i}"${D[i]?' checked':''}><span class="gyn">${i+1}</span><span><b>${esc(t)}</b>${c?`<small>${esc(c)}</small>`:''}${i===nx?'<em>Ta prochaine étape</em>':''}</span></label>`).join('')}</div>
   <p class="mnote">Douleur ou doute sur la technique : demande à un coach avant de passer à l’étape suivante.</p>`}
- return`<div class="card wide gyhero"><span class="tag" style="color:#ffe1b3">Gymnastique</span><h1 class="wt" style="color:#fff">Progressions</h1><p style="margin:4px 0 0;color:#ffeed6">Choisis un mouvement, regarde où tu en es et vise l’étape suivante.</p></div>
+ return`<div class="card wide gyhero th th-gy">${thx("🤸","Gym")}<h1 class="wt" style="color:#fff">Progressions</h1><p style="margin:4px 0 0;color:#ffeed6">Choisis un mouvement, regarde où tu en es et vise l’étape suivante.</p></div>
  <div class="gygrid">${GYM.map(g=>{const D=G[g[0]]||[],n=D.filter(Boolean).length;return`<button class="gyi card" data-gy="${g[0]}"><img class="gyim" src="gym/${g[0]}.jpg?v=5" alt="" loading="lazy"><b>${esc(g[1])}</b><span class="gybar sm"><i style="width:${n/g[3].length*100}%"></i></span><small>${n===g[3].length?'Maîtrisé ✅':n+'/'+g[3].length+' étapes'}</small></button>`}).join('')}</div>`}
 
 
@@ -1937,7 +1955,7 @@ function mobView(){
   <h2 style="margin-top:16px">Durée</h2><div class="seg">${[8,15,22].map(m=>`<button class="${MD===m?'on':''}" data-md="${m}">${m} min</button>`).join('')}</div><button class="btn" data-mb="free" style="margin-top:16px">▶ Lancer la routine</button></div>
   <div class="card"><h2>Au programme</h2>${P.map(x=>`<div class="ssrow">${xThumb(x.n)?`<img src="${xThumb(x.n)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${x.s||''}</small></span><em class="mdur${x.d>60?' long':''}">${fmtD(x.d)}</em></div>`).join('')}</div>`}
  const card=(k,img,t,s,attr)=>`<button class="mcar" ${attr} style="background-image:linear-gradient(180deg,rgb(0 0 0/0) 40%,rgb(0 0 0/.75)),url(mob/${img})"><b>${t}</b><small>${s}</small></button>`;
- return`<div class="mhello"><h1 class="wt">Mobilité</h1><p>Salut ${esc(S.me||'')}, on bouge ?</p></div>
+ return`<div class="card wide th th-mo">${thx("🙆","Mobilité")}<h1 class="wt">${S.me?'Salut '+esc(S.me)+', on bouge ?':'On bouge ?'}</h1><p style="margin:4px 0 0;font-size:15px">Test, routines et séances guidées.</p></div>
  <div class="mcars">${card('quo','s_quo.jpg','Quotidien','À la maison','data-mk="quo"')}${card('act','s_act.jpg','Activation','Avant l’entraînement','data-mk="act"')}${card('rec','s_rec.jpg','Récupération','Après l’entraînement','data-mk="rec"')}${card('lib','s_lib.jpg','Bibliothèque',LIB.length+' exercices','data-msub="lib"')}${card('zon','s_zon.jpg','Par zone','Choisis la partie du corps','data-msub="free"')}</div>
  ${mobDash()}
  ${mobChart()}
@@ -2005,7 +2023,7 @@ function mindData(){const m=sessUser();if(!m)return{box:[],cues:''};m.mind=m.min
 function mindView(){
  if(BR)return`<div class="trun brun" id="brun"><p class="mbz">${esc(BRE[BR.k][0])}</p><div class="brc"><i id="brci"></i><span id="brph"></span></div><div id="brt" class="mbt" style="font-size:40px;line-height:1.1"></div><p id="brl" class="mbc"></p><div class="mbbtn"><button class="ghost" data-br="stop" id="brstop">Arrêter</button></div></div>`;
  const M=mindData(),bd=BRD!=null?BRD:BRE[BRK][3];
- return`<div class="card wide mihero"><span class="tag" style="color:#ffd7f0">Mental</span><h1 class="wt" style="color:#fff">Préparation mentale</h1><p style="margin:4px 0 0;color:#ffe6f6">Peur, stress, concentration. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#ffe6f6">Gère la peur avant un lift ou un box jump, et le stress avant une compétition.</p></div>
+ return`<div class="card wide mihero th th-mi">${thx("🎯","Mindset")}<h1 class="wt" style="color:#fff">Préparation mentale</h1><p style="margin:4px 0 0;color:#ffe6f6">Peur, stress, concentration. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#ffe6f6">Gère la peur avant un lift ou un box jump, et le stress avant une compétition.</p></div>
  <div class="card" style="margin-bottom:16px"><h2>🌬️ Respiration guidée</h2><div class="seg" style="flex-wrap:wrap;margin-top:14px">${Object.entries(BRE).map(([k,v])=>`<button class="${BRK===k?'on':''}" data-brk="${k}">${v[0]}</button>`).join('')}</div><p style="margin:10px 0">${esc(BRE[BRK][1])}</p>
  <label>Durée</label><div class="seg">${[1,3,5].map(n=>`<button class="${bd===n?'on':''}" data-brd="${n}">${n} min</button>`).join('')}</div><button class="btn" data-br="go" style="margin-top:12px">▶ Commencer</button></div>
  <div class="card"><details class="mis"${mindSec==='lift'?' open':''}><summary><b>🏋️ Avant un lift lourd</b><small>La routine en 6 étapes pour ne plus te faire peur</small></summary><div>${LIFT.map(([e,t,x])=>`<div class="mist"><span>${e}</span><div><b>${t}</b><p>${x}</p></div></div>`).join('')}</div></details></div>
@@ -2104,7 +2122,7 @@ function prevView(){if(PVS)return PVS.end?`<button class="backb" data-pvq="1">�
   <div class="card"><h2>Les exercices</h2>${z[3].map(([n,dos,c,w])=>`<details class="ness"><summary class="lbs">${xThumb(n)?`<img class="lbt" src="${xThumb(n)}" alt="" loading="lazy">`:''}<span style="flex:1">${esc(n)}${w?' <small class="pvw">échauffement</small>':''}</span><small style="color:var(--mute);white-space:nowrap">${esc(dos)}</small></summary><div>${esc(c)}${pvInfo(n)}${pvVid(n)}</div></details>`).join('')}</div>
   <div class="card"><h2>Quand les faire ?</h2><ul class="spb"><li><b>Avant l’entraînement</b> : l’échauffement (${W.length} exercices), 2 à 3 fois par semaine.</li><li><b>En renfo</b> : la séance complète 2 fois par semaine, sur une séance légère ou un jour de repos.</li><li><b>Avec une gêne légère</b> : en douceur, si la douleur reste faible (voir ci-dessous).</li></ul></div>
   ${painCard()}`}
- return`<div class="card wide pvhero"><span class="tag" style="color:#ffe0a8">Santé</span><h1 class="wt" style="color:#fff">Prévention & renfo</h1><p style="margin:4px 0 0;color:#fff1d6">Protège tes articulations. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#fff1d6">Des exercices simples pour tes épaules, ton dos, tes hanches et tes genoux. À faire en échauffement ou pour te renforcer.</p></div>
+ return`<div class="card wide pvhero th th-pv">${thx("🛡️","Renfo")}<h1 class="wt" style="color:#fff">Prévention & renfo</h1><p style="margin:4px 0 0;color:#fff1d6">Protège tes articulations. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#fff1d6">Des exercices simples pour tes épaules, ton dos, tes hanches et tes genoux. À faire en échauffement ou pour te renforcer.</p></div>
  <div class="card"><button class="btn" data-pvr="all">▶ Échauffement prévention complet · ${pvAll().length} exercices</button><p class="mnote" style="margin:8px 0 0">Les exercices clés de toutes les zones, idéal avant un WOD.</p></div>
  <div class="gygrid">${Object.entries(PREV).map(([k,v])=>`<button class="gyi card" data-pvz="${k}"><span class="gye">${bodyIcon(k,50)}</span><b>${esc(v[0])}</b><small>${v[3].length} exercices</small></button>`).join('')}</div>
  ${painCard()}`}
@@ -2311,7 +2329,7 @@ function fdSvg(k,c){
   return`<svg viewBox="0 0 ${W} ${H+4}" class="fdsv fdpyr2" role="img" aria-label="Pyramide : nutrition, conditionnement métabolique, gymnastique, haltérophilie, sport">${L.map(([t,e,c],i)=>{const y0=i*bh,y1=(i+1)*bh,a=hw(y0),b=hw(y1),fs=i===0?11:i===3?11.5:13.5,ty=i===0?y1-9:(y0+y1)/2+5;return`<path d="M${cx-a} ${y0+(i?1.5:0)} L${cx+a} ${y0+(i?1.5:0)} L${cx+b} ${y1-1.5} L${cx-b} ${y1-1.5}Z" fill="${c}"/><text x="${cx}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" font-family="Barlow,sans-serif">${t}</text>`}).join('')}</svg><p class="fdsm" style="text-align:center">De la base vers le sommet : chaque étage s’appuie sur celui du dessous.</p>`}
  return''}
 function fondView(){const n=FD.length,i=Math.max(0,Math.min(fdI,n-1)),f=FD[i];
- return`<div class="card wide fdhero"><span class="tag" style="color:#ffd3d0">Bien débuter</span><h1 class="wt" style="color:#fff">Les fondamentaux</h1><p style="margin:4px 0 0;color:#ffe3e1">Comprendre le CrossFit en ${n} étapes de 1 minute.</p>
+ return`<div class="card wide fdhero th th-fd">${thx("📘","Les fondamentaux")}<h1 class="wt" style="color:#fff">Bien débuter</h1><p style="margin:4px 0 0;color:#ffe3e1">Comprendre le CrossFit en ${n} étapes de 1 minute.</p>
  <div class="fddots">${FD.map((x,j)=>`<button data-fd="${j}" class="${j===i?'on':j<i?'ok':''}" aria-label="Étape ${j+1}"></button>`).join('')}</div></div>
  <div class="card fdc" id="fdr" style="--fc:${f.c}"><div class="fdtop"><span class="fde" aria-hidden="true">${f.e}</span><small>${i+1} / ${n}</small></div><h2>${f.t}</h2><p class="fdp">${f.p}</p>
  ${f.sv?fdSvg(f.sv,f.c):''}
@@ -2327,6 +2345,7 @@ function fondView(){const n=FD.length,i=Math.max(0,Math.min(fdI,n-1)),f=FD[i];
 function fdGo(j){fdI=Math.max(0,Math.min(+j,FD.length-1));render();const h=document.querySelector('.fdhero');if(h)scrollTo({top:0,behavior:'smooth'})}
 {let x0=null,y0=0;document.addEventListener('touchstart',e=>{if(!e.target.closest('#fdr'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)fdGo(fdI+(dx<0?1:-1))},{passive:true})}
+function thx(e,n){return`<span class="thw" aria-hidden="true">${e}</span><div class="thr"><span class="thi" aria-hidden="true">${e}</span><b class="thn">${n}</b></div>`}
 function toolsView(){return`<div class="tools2"><button data-e="🥗" class="calcb nub" data-go="nutri"><span class="cbi" aria-hidden="true">🥗</span><span><b>Nutrition</b><small>${nutriOk()?'Conseil de la semaine, repères chiffrés':'🔒 Se débloque après 3 mois à la box'}</small></span><span aria-hidden="true" style="font-size:24px;margin-left:auto">›</span></button>
  <button data-e="📘" class="calcb fdt" data-go="fond"><span class="cbi" aria-hidden="true">📘</span><span><b>Les<br>fondamentaux</b><small>Comprendre le CrossFit pour bien débuter</small></span><span aria-hidden="true" style="font-size:24px;margin-left:auto">›</span></button>
  <button data-e="⏱️" class="calcb tmb wide" data-go="timer"><span class="cbi" aria-hidden="true">⏱️</span><span><b>Timers</b><small>For Time, AMRAP, EMOM, Tabata…${TM?' · <b style="color:#fff">en cours</b>':''}</small></span><span aria-hidden="true" style="font-size:24px;margin-left:auto">›</span></button>
@@ -2342,7 +2361,7 @@ function timerView(){const c=TC,num=(id,l,v,mn,mx,st=1)=>`<div><label for="${id}
  emom:num('every','Toutes les (secondes)',c.every,10,600,5)+num('rounds','Nombre de rounds',c.rounds,1,99),tabata:num('work','Effort (s)',c.work,5,300)+num('rest','Repos (s)',c.rest,0,300)+num('trounds','Rounds',c.trounds,1,50),
  interval:num('iwork','Effort (s)',c.iwork,5,3600,5)+num('irest','Repos (s)',c.irest,0,3600,5)+num('irounds','Rounds',c.irounds,1,99),fgb:num('fgbR','Rounds',c.fgbR,1,10),deathby:num('dbMax','Minutes max',c.dbMax,1,60)}[c.type];
  const segs=tSegs(c),tot=segs.reduce((a,x)=>a+x.d,0);
- return`<div class="card wide"><span class="tag" style="display:block;margin-top:10px">Timers</span><h1 class="wt">Choisis ton format</h1><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Choisis, règle, lance. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden>Avant chaque départ : décompte de 10 s, bips 3-2-1 puis GO. Le timer continue si tu changes d’onglet.</p></div>
+ return`<div class="card wide th th-tm">${thx("⏱️","Timers")}<h1 class="wt">Choisis ton format</h1><p style="margin:4px 0 0;font-size:15px">Choisis, règle, lance. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden>Avant chaque départ : décompte de 10 s, bips 3-2-1 puis GO. Le timer continue si tu changes d’onglet.</p></div>
  <div class="tgrid wide">${Object.entries(TT).map(([k,[n,d]])=>`<button data-tt="${k}" class="${c.type===k?'on':''}"><b>${n.toUpperCase()}</b><small>${d}</small></button>`).join('')}</div>
  <div class="card wide"><h2>${TT[c.type][0].toUpperCase()}</h2><div class="tcfg" style="margin-top:10px">${cfg}</div>
  ${c.type==='fgb'?`<p style="margin:10px 0 0;color:var(--mute);font-size:15px">Stations : ${FGB.join(' · ')}. 1 min de repos entre les rounds.</p>`:''}
@@ -2579,9 +2598,9 @@ const GLOSS=[
 ['Fist bump','Le check de poing après un WOD (et dans l’appli).'],
 ['Rhabdo','Rhabdomyolyse : lésion musculaire grave liée à un effort excessif. On écoute son corps et on hydrate.']]]];
 function glossView(){const n=GLOSS.reduce((a,g)=>a+g[1].length,0);
- return`<div class="card wide"><span class="tag" style="display:block;margin-top:12px">Outil</span><h1 class="wt">Glossaire CrossFit</h1>
- <p style="margin:4px 0 0;color:var(--mute);font-size:15px">${n} termes expliqués simplement. Touche un mouvement en bleu pour voir sa démo vidéo.</p>
- <label for="gq" class="sr">Chercher un terme</label><input id="gq" type="search" placeholder="AMRAP, kipping, RX…" style="margin-top:10px">
+ return`<div class="card wide th th-gl">${thx("📖","Glossaire")}<h1 class="wt">Le vocabulaire CrossFit</h1>
+ <p style="margin:4px 0 0;font-size:15px">${n} termes expliqués simplement. Touche un mouvement en bleu pour voir sa démo vidéo.</p></div>
+ <div class="card wide"><label for="gq" class="sr">Chercher un terme</label><input id="gq" type="search" placeholder="AMRAP, kipping, RX…" style="margin-top:10px">
  <div class="gcats">${GLOSS.map((g,i)=>`<button class="chip" data-gj="${i}">${esc(g[0])}</button>`).join('')}</div></div>
  ${GLOSS.map((g,i)=>`<div class="card wide gsec" id="gs${i}"><span class="tag">${esc(g[0])}</span><dl class="gl">${g[1].map(([t,d])=>`<div class="gi" data-gt="${esc((t+' '+d).toLowerCase())}"><dt>${mvLink(esc(t))}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>`).join('')}
  <p class="card wide gnone" id="gnone" hidden style="color:var(--mute)">Aucun terme trouvé.</p>`}
@@ -3111,7 +3130,7 @@ async function semPDF(o){o=o||semGet();toast('Création du PDF…');
 function nutriView(){if(semOn)return semView();
  if(!nutriOk())return`<div class="card wide"><h1 class="wt" style="margin-top:12px">Espace Nutrition</h1><div class="nlock"><span aria-hidden="true">🔒</span><p>L’espace nutrition se débloque après <b>3 mois à la box</b>, en même temps que la remise du livret nutrition CFSB.</p><p><b>Encore ${nutriLeft()} jour${nutriLeft()>1?'s':''}.</b> Tu peux aussi demander à un coach de te l’ouvrir plus tôt.</p></div></div>`;
  const i=ntSel===null?ntIdx():ntSel,n=NTIPS.length;
- return`<div class="card wide nuhero"><h1 class="wt" style="color:#fff;margin-top:12px">Les résultats dans l’assiette</h1><p style="margin:4px 0 0;color:#dbe6f7">Un conseil par semaine et tes repères. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#dbe6f7">« Ce que tu manges fait ce que tu es. » Chaque semaine un conseil, l’essentiel du livret nutrition CFSB et tes repères chiffrés.</p></div>
+ return`<div class="card wide nuhero th th-nu">${thx("🥗","Nutrition")}<h1 class="wt" style="color:#fff">Les résultats dans l’assiette</h1><p style="margin:4px 0 0;color:#dbe6f7">Un conseil par semaine et tes repères. <button type="button" class="qm" aria-label="En savoir plus" aria-expanded="false">?</button></p><p class="qmx" hidden style="color:#dbe6f7">« Ce que tu manges fait ce que tu es. » Chaque semaine un conseil, l’essentiel du livret nutrition CFSB et tes repères chiffrés.</p></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">${i===ntIdx()?'Conseil de la semaine':'Conseil '+(i+1)+' / '+n}</span><span style="display:flex;gap:6px"><button class="ghost sm" data-nt="${(i-1+n)%n}" aria-label="Conseil précédent">‹</button><button class="ghost sm" data-nt="${(i+1)%n}" aria-label="Conseil suivant">›</button></span></div>${ntCard(i,true)}</div>
  ${mealCard()}
  ${suppCard()}
