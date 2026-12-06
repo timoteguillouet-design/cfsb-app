@@ -503,6 +503,8 @@ html{background:#0f1b33;overscroll-behavior-y:none}body{min-height:100dvh;oversc
 .mprof{cursor:pointer;color:var(--blue);font-weight:700}
 .bmb.self{opacity:.55;cursor:default}.bmb.self:disabled{color:inherit}
 .pfself{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-weight:700;color:var(--mute)}.pfself .fist{width:22px;height:22px}
+.week.swl .days{animation:swl .25s ease}.week.swr .days{animation:swr .25s ease}@keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}
+.week{touch-action:pan-y}
 .cfsp{width:34px;height:34px;margin:6px auto 0;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:cfsp .8s linear infinite}@keyframes cfsp{to{transform:rotate(360deg)}}
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
@@ -3031,6 +3033,11 @@ $('dlab').onclick=calOpen;$('mlabB').onclick=calOpen;
 $('logBtn').onclick=()=>{S.tab='log';profile=false;logEdit=null;render();scrollTo(0,0)};
 document.querySelector('.top .logo').onclick=()=>{S.tab='lb';profile=false;meSub='';logEdit=null;wkSel=null;prSel=null;lbMode='wod';render();scrollTo(0,0)};
 document.addEventListener('click',e=>{const q=e.target.closest('.qm');if(!q)return;e.preventDefault();e.stopPropagation();const x=q.parentElement.nextElementSibling;if(x&&x.classList.contains('qmx')){x.hidden=!x.hidden;q.setAttribute('aria-expanded',String(!x.hidden));q.textContent=x.hidden?'?':'×'}},true);
+
+// Balayer la semaine pour changer de semaine
+{const wk=document.getElementById('week');let sx=0,sy=0,st=0;
+ wk.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ wk.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<800){const b=document.getElementById(dx<0?'next':'prev');if(b)b.click();wk.classList.remove('swl','swr');void wk.offsetWidth;wk.classList.add(dx<0?'swl':'swr')}},{passive:true})}
 $('tmBtn').onclick=()=>{S.tab='tools';profile=false;render();scrollTo(0,0)};
 $('meBtn').onclick=()=>{profile=!profile;render();scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;profile=false;meSub='';logEdit=null;wkSel=null;prSel=null;render();scrollTo(0,0)};
