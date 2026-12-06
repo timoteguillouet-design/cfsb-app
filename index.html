@@ -513,7 +513,7 @@ h1,h2,h3,h4,.wt,.qzt,.mbn,.tag,summary,b,strong,.btn,button,label{text-wrap:bala
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
 <div class="pm" id="pm" role="dialog" aria-modal="true"><div id="pmc"></div></div>
-<div class="celeb shr" id="shr" role="dialog" aria-modal="true" aria-labelledby="shT"><div><h2 id="shT">Partager ma perf</h2><p id="shWait">Création de ta carte…</p><img id="shImg" class="cimg" alt="Carte de ton score"><button class="btn" id="shNat">📲 Story, WhatsApp, Messages…</button><p id="shNo" class="shno" hidden>Sur ton téléphone, ce bouton ouvre directement Instagram, WhatsApp, Messages… Ici, enregistre l’image puis partage-la.</p><div class="row" style="margin-top:8px"><button class="ghost" id="shSave">⬇️ Enregistrer</button><button class="ghost" id="shCopy">📋 Copier</button></div><button class="ghost" id="shClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
+<div class="celeb shr" id="shr" role="dialog" aria-modal="true" aria-labelledby="shT"><div><h2 id="shT">Partager ma perf</h2><p id="shWait">Création de ta carte…</p><img id="shImg" class="cimg" alt="Carte de ton score"><button class="btn" id="shNat">📲 Story, WhatsApp, Messages…</button><p id="shNo" class="shno" hidden>Si le partage ne s’ouvre pas, appuie longuement sur l’image pour l’enregistrer.</p><button class="ghost" id="shClose" style="width:100%;margin-top:8px">Fermer</button></div></div>
 <div class="celeb" id="celeb" role="dialog" aria-modal="true"><div><h2 id="cT"></h2><p id="cM"></p><img id="cImg" class="cimg" alt="" hidden><button class="btn" id="cSh" hidden>📸 Partager en story</button><button class="ghost" id="cOk" style="width:100%;margin-top:8px">Fermer</button></div></div>
 </div>
 <script src="config.js"></script><script src="supabase.js"></script><script>
@@ -2507,8 +2507,8 @@ function thSet(t){try{localStorage.setItem('cfsbTheme',t)}catch(e){}thApply()}
 
 document.getElementById('shClose').onclick=()=>document.getElementById('shr').classList.remove('on');
 document.getElementById('shNat').onclick=async()=>{if(!shrBlob)return;try{await navigator.share({files:[new File([shrBlob],shrName,{type:'image/png'})],text:shrTxt})}catch(e){}};
-document.getElementById('shSave').onclick=()=>{const src=document.getElementById('shImg').src;if(!src)return;const a=document.createElement('a');a.href=src;a.download=shrName;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée (ou appui long sur l’image)')};
-document.getElementById('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shrTxt);toast('Texte copié')}catch(e){toast(shrTxt)}};
+if(document.getElementById('shSave'))document.getElementById('shSave').onclick=()=>{const src=document.getElementById('shImg').src;if(!src)return;const a=document.createElement('a');a.href=src;a.download=shrName;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée (ou appui long sur l’image)')};
+if(document.getElementById('shCopy'))document.getElementById('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shrTxt);toast('Texte copié')}catch(e){toast(shrTxt)}};
 thApply();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thApply)}catch(e){}
 $('socBtn').onclick=()=>{S.tab='soc';profile=false;render();scrollTo(0,0)};
 async function storyPNG(pr,val){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
