@@ -618,6 +618,7 @@ html{background:#0f1b33;overscroll-behavior-y:none}body{min-height:100dvh;oversc
 .th.th-er{background:linear-gradient(135deg,#1fa6d6 0%,#1586b4 45%,#0d5f82 100%)!important}
 .th.th-mi{background:linear-gradient(135deg,#d6479a 0%,#b8307f 45%,#8a1f5e 100%)!important}
 .th.th-gl{background:linear-gradient(135deg,#2c6fd6 0%,#1f5fbf 45%,#123f86 100%)!important}
+.qzrec{position:relative;display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgb(255 255 255/.2);font-weight:800;font-size:14px}
 .cfsp{width:34px;height:34px;margin:6px auto 0;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:cfsp .8s linear infinite}@keyframes cfsp{to{transform:rotate(360deg)}}
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
@@ -1525,7 +1526,7 @@ function quizView(){
   <div class="card"><button class="btn" data-qz="share">📲 Partager mon résultat</button><button class="ghost" data-qz="go" style="width:100%;margin-top:10px">Rejouer avec d’autres questions</button></div>
   <div class="card"><h2>Tes réponses</h2>${QZS.q.map((x,k)=>{const q=QZ[x.i],a=QZS.ans[k];return`<details class="qzr${a.ok?' ok':''}"><summary><span>${a.ok?'✅':'❌'}</span> ${esc(q[1])}</summary><div>${a.ok?'':`<p style="margin:0 0 4px">Ta réponse : ${esc(q[2][a.c])}</p>`}<p style="margin:0 0 4px"><b>Bonne réponse : ${esc(q[2][q[3]])}</b></p><p style="margin:0;color:var(--mute)">${esc(q[4])}</p></div></details>`}).join('')}</div>`}
  const x=QZS.q[QZS.k],q=QZ[x.i],a=QZS.ans[QZS.k],sc=QZS.ans.filter(z=>z.ok).length;
- return`<button class="backb" data-qz="quit">‹ Quitter le quiz</button>${QZS.k===0&&!a?`<div class="card wide th th-qz">${thx("🧠","Quiz")}<h1 class="wt">Culture CrossFit</h1><p style="margin:4px 0 0;font-size:15px">20 questions, une note sur 20.</p></div><div class="qzintro"><b>🧠 Quiz culture CrossFit · 20 questions</b><span>Histoire, glossaire, nutrition et technique. Les questions changent à chaque partie${qzBest()!=null?` · Ton record : ${qzBest()}/20`:''}.</span></div>`:''}<div class="card qzq"><div class="qzbar"><i style="width:${(QZS.k+(a?1:0))/20*100}%"></i></div><div class="qzmeta"><span>Question ${QZS.k+1}/20</span><span class="tag">${QZC[q[0]]}</span></div><h2 class="qzt">${esc(q[1])}</h2>
+ return`<button class="backb" data-qz="quit">‹ Quitter le quiz</button>${QZS.k===0&&!a?`<div class="card wide th th-qz">${thx("🧠","Quiz")}<h1 class="wt">Culture CrossFit</h1><p style="margin:6px 0 0;font-size:15px">20 questions sur l’histoire, le glossaire, la nutrition et la technique. Elles changent à chaque partie.</p>${qzBest()!=null?`<span class="qzrec">🏆 Ton record : ${qzBest()}/20</span>`:''}</div>`:''}<div class="card qzq"><div class="qzbar"><i style="width:${(QZS.k+(a?1:0))/20*100}%"></i></div><div class="qzmeta"><span>Question ${QZS.k+1}/20</span><span class="tag">${QZC[q[0]]}</span></div><h2 class="qzt">${esc(q[1])}</h2>
  <div class="qzo">${x.o.map(c=>{let cl='';if(a){if(c===q[3])cl=' ok';else if(c===a.c)cl=' ko'}return`<button class="qzb${cl}" data-qa="${c}"${a?' disabled':''}>${esc(q[2][c])}</button>`}).join('')}</div>
  ${a?`<div class="qzx ${a.ok?'ok':'ko'}"><b>${a.ok?'Bonne réponse !':'Raté…'}</b> ${esc(q[4])}</div><button class="btn" data-qz="next">${QZS.k<19?'Question suivante':'Voir ma note'}</button>`:''}
  <p style="margin:12px 0 0;color:var(--mute);font-size:14px">Score actuel : ${sc} bonne${sc>1?'s':''} réponse${sc>1?'s':''}</p></div>`}
@@ -1955,7 +1956,7 @@ function mobView(){
   <h2 style="margin-top:16px">Durée</h2><div class="seg">${[8,15,22].map(m=>`<button class="${MD===m?'on':''}" data-md="${m}">${m} min</button>`).join('')}</div><button class="btn" data-mb="free" style="margin-top:16px">▶ Lancer la routine</button></div>
   <div class="card"><h2>Au programme</h2>${P.map(x=>`<div class="ssrow">${xThumb(x.n)?`<img src="${xThumb(x.n)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${x.s||''}</small></span><em class="mdur${x.d>60?' long':''}">${fmtD(x.d)}</em></div>`).join('')}</div>`}
  const card=(k,img,t,s,attr)=>`<button class="mcar" ${attr} style="background-image:linear-gradient(180deg,rgb(0 0 0/0) 40%,rgb(0 0 0/.75)),url(mob/${img})"><b>${t}</b><small>${s}</small></button>`;
- return`<div class="card wide th th-mo">${thx("🙆","Mobilité")}<h1 class="wt">${S.me?'Salut '+esc(S.me)+', on bouge ?':'On bouge ?'}</h1><p style="margin:4px 0 0;font-size:15px">Test, routines et séances guidées.</p></div>
+ return`
  <div class="mcars">${card('quo','s_quo.jpg','Quotidien','À la maison','data-mk="quo"')}${card('act','s_act.jpg','Activation','Avant l’entraînement','data-mk="act"')}${card('rec','s_rec.jpg','Récupération','Après l’entraînement','data-mk="rec"')}${card('lib','s_lib.jpg','Bibliothèque',LIB.length+' exercices','data-msub="lib"')}${card('zon','s_zon.jpg','Par zone','Choisis la partie du corps','data-msub="free"')}</div>
  ${mobDash()}
  ${mobChart()}
