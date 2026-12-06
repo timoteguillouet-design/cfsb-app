@@ -252,6 +252,10 @@
       const m = me(); if (m && CL.user.email) m.email = CL.user.email;
       CFSB.S.session = uid();
       if (isStaff()) { try { CFSB.S.code = await CL.getCode(); } catch (e) {} }
+      // Athlète du mois de novembre (désigné début décembre) si aucun n'est encore publié
+      if (role() === 'admin' && window.CFSB_SEED && !CFSB.S.aotm && !localStorage.getItem('cfsb-aotm-seed')) {
+        CFSB.S.aotm = window.CFSB_SEED.aotm; localStorage.setItem('cfsb-aotm-seed', '1'); CL.ready = true; CL.push();
+      }
       // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
       const SD = window.CFSB_SEED;
       if (role() === 'admin' && SD && !CFSB.S.events.length && !CFSB.S.partners.length && !Object.keys(CFSB.S.wods).length) {
