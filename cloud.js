@@ -11,7 +11,7 @@
   // Collections synchronisées : type, et à qui appartient chaque élément
   const ARR = {
     members: d => d.id, scores: d => d.uid, seeks: d => d.uid, logs: d => d.uid, inj: d => d.uid,
-    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, events: null, partners: null
+    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
   const CFG = ['links', 'aotm', 'pvVid'];
@@ -225,6 +225,16 @@
     const { error } = await sb.from('docs').insert({ col: 'mail', id, owner: uid(), data: { ...m, at: new Date().toISOString() } });
     if (error) { console.warn('mail', error); toast('Envoi impossible pour le moment, réessaie plus tard'); }
   };
+  CL.ibUpload = async (path, file) => {
+    const { error } = await sb.storage.from('inbody').upload(path, file, { contentType: 'application/pdf', upsert: false });
+    if (error) { console.warn('inbody', error); return null; }
+    return path;
+  };
+  CL.ibOpen = async path => {
+    const { data, error } = await sb.storage.from('inbody').createSignedUrl(path, 600);
+    return error ? null : data.signedUrl;
+  };
+  CL.ibRemove = async path => { await sb.storage.from('inbody').remove([path]); };
   CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
   CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
 
