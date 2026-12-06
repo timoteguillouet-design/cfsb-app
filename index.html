@@ -589,6 +589,7 @@ html{background:#0f1b33;overscroll-behavior-y:none}body{min-height:100dvh;oversc
 .fdq10>div.e{border-color:#d9d0fb}.fdq10>div.p{border-color:#bfe6de}.fdq10>div.b{border-color:#f6cfac;background:#fff6ee}
 .fdq10 span{grid-row:span 2;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:21px;box-shadow:0 4px 10px -4px rgb(0 0 0/.35)}
 .fdq10 b{font-size:15px;line-height:1.1}.fdq10 small{font-size:11.5px;line-height:1.25;color:var(--mute)}
+.nchs{display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit}.nchs .nchh{font-size:clamp(34px,10vw,42px)}.nchmore{display:inline-block;margin-top:14px;font-weight:800;color:#0f2a1c;background:linear-gradient(90deg,#7dffb2,#ffd34d);padding:9px 16px;border-radius:999px;font-size:15px}
 .cfsp{width:34px;height:34px;margin:6px auto 0;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:cfsp .8s linear infinite}@keyframes cfsp{to{transform:rotate(360deg)}}
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
@@ -729,7 +730,7 @@ function header(){
  $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(mon,i),x=pd(d);return`<button data-wd="${d}" class="${d===S.date?'on':''} ${d===TODAY?'td':''} ${(S.tab==='log'?S.logs.some(l=>l.uid===logWho()&&l.date===d):WV(d))?'has':''}" aria-label="${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}"><small>${'LMMJVSD'[i]}</small><span>${x.getDate()}</span><i></i></button>`}).join('');
  $('hello').textContent='Salut '+S.me+' !';
  $('meBtn').innerHTML=av(S.session,44)+'<span>'+(S.role==='coach'?'Profil · coach':'Profil')+'</span>';
- $('week').style.display=profile||['party','wod','pr','ev','soc','pa','meal','rec','supp','quiz','ergo','gym','mob','mind','prev','me','mlog','perf','info','tools','timer','calc','gloss','mrec','nutri','social','refer','fond','chal'].includes(S.tab)?'none':'';
+ $('week').style.display=profile||['party','wod','pr','ev','soc','pa','meal','rec','supp','quiz','ergo','gym','mob','mind','prev','me','mlog','perf','info','tools','timer','calc','gloss','mrec','nutri','social','refer','fond','chal','chalinfo'].includes(S.tab)?'none':'';
  $('coachTab').style.display=S.role==='coach'?'':'none';{const n=S.inj.filter(j=>j.active&&!j.seen).length;$('coachTab').dataset.badge=n||'';}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===(profile||S.tab==='log'?'me':S.tab==='party'||S.tab==='pa'?'ev':S.tab==='mrec'||S.tab==='perf'?'lb':S.tab)));$('logBtn').classList.toggle('on',S.tab==='log');$('tmBtn').classList.toggle('on',['tools','timer','gloss','nutri','calc','meal','rec','supp','quiz','ergo','gym','mob','mind','prev','fond'].includes(S.tab));$('socBtn').classList.toggle('on',['soc','refer','info'].includes(S.tab));
 }
@@ -2626,7 +2627,7 @@ function render(){evTick();if(S.inj){const lim=Date.now()-183*864e5;S.inj=S.inj.
  if(gate){S.session=null;V.innerHTML=gateView();if(!CLOUD)save();return}
  const u=sessUser();S.me=u.prenom;S.role=u.role==='admin'?'coach':u.role;S.isAdmin=u.role==='admin';if(asAth){S.role='athlete';S.isAdmin=false}
  if(!u.goal||!u.naiss){$('tabs').style.display='none';$('week').style.display='none';$('meBtn').style.display='none';$('tmBtn').style.display='none';$('socBtn').style.display='none';$('logBtn').style.display='none';$('hello').textContent='Salut '+u.prenom+' !';V.innerHTML=goalView(true);save();return}
- if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB)mbStop();if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,timer:timerView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView}[S.tab])());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
+ if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB)mbStop();if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,chalinfo:chalInfoView,timer:timerView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView}[S.tab])());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
 
 /* ===== Refonte : Moi, Réglages, Box, CTA, thème, story ===== */
 
@@ -2719,6 +2720,11 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.id==='chEnd'){if(!confirmTwice())return;chalEnd(u);S.tab=chalBack||'nutri';render();return}
 });
 
+function chalInfoView(){return`<button class="backb" data-go="nutri">‹ Nutrition</button><div class="card wide nch"><div class="nchbg" aria-hidden="true">🥗</div><span class="nchtag">🔥 Places limitées</span><small class="nchk">Coaching personnalisé</small><h2 class="nchh">Challenge<br>nutrition <em>3 mois</em></h2><p class="nchp">12 semaines avec un coach pour changer ton assiette pour de bon : perte de masse grasse, prise de muscle ou échéance (compétition, concours armée, gendarmerie, pompiers).</p>
+ <div class="nchtl">${[['1','Le départ','InBody, photos avant, analyse de ton semainier, objectifs chiffrés'],['2','Le cap','Suivi chaque semaine, InBody chaque mois, ajustements'],['3','Le résultat','InBody final et photos après : on mesure tout']].map(([n,t,x])=>`<div><i>Mois ${n}</i><b>${t}</b><small>${x}</small></div>`).join('')}</div>
+ <div class="nchc"><span>📊 4 bilans InBody</span><span>📸 Photos avant/après</span><span>🗓️ Semainier analysé</span><span>💬 Suivi hebdo</span><span>🎯 Objectif sur mesure</span></div>
+ <a class="nchgo lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Challenge%20nutrition%203%20mois">✉️ Demander plus d’infos</a><a class="nchtel lk" href="tel:+33768398208">📞 ou appelle le 07 68 39 82 08</a>
+ <p class="nchd">Ces conseils accompagnent ta remise en forme et ne remplacent pas l’avis d’un professionnel de santé (diététicien, médecin), surtout en cas de pathologie.</p></div>`}
 function meView(){const u=sessUser(),n=sessN(S.session),b=badgeOf(n),back='<button class="backb" data-mesub="">‹ Retour</button>';
  if(meSub==='bw')return back+bwCard();
  if(meSub==='inj')return back+injView();
@@ -3109,11 +3115,7 @@ function nutriView(){if(semOn)return semView();
  <div class="ibp"><div><b>25 €</b><small>1 test</small></div><div class="best"><span>1 bilan offert</span><b>75 €</b><small>4 tests</small></div></div>
  <div class="row" style="margin-top:12px"><a class="btn lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Test%20InBody">Réserver un test</a><a class="ghost lk" href="tel:+33768398208">07 68 39 82 08</a></div></div>
  ${chalCard()}${semCard()}
- ${chalOf(S.session)?'':`<div class="card wide nch"><div class="nchbg" aria-hidden="true">🥗</div><span class="nchtag">🔥 Places limitées</span><small class="nchk">Coaching personnalisé</small><h2 class="nchh">Challenge<br>nutrition <em>3 mois</em></h2><p class="nchp">12 semaines avec un coach pour changer ton assiette pour de bon : perte de masse grasse, prise de muscle ou échéance (compétition, concours armée, gendarmerie, pompiers).</p>
- <div class="nchtl">${[['1','Le départ','InBody, photos avant, analyse de ton semainier, objectifs chiffrés'],['2','Le cap','Suivi chaque semaine, InBody chaque mois, ajustements'],['3','Le résultat','InBody final et photos après : on mesure tout']].map(([n,t,x])=>`<div><i>Mois ${n}</i><b>${t}</b><small>${x}</small></div>`).join('')}</div>
- <div class="nchc"><span>📊 4 bilans InBody</span><span>📸 Photos avant/après</span><span>🗓️ Semainier analysé</span><span>💬 Suivi hebdo</span><span>🎯 Objectif sur mesure</span></div>
- <a class="nchgo lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Challenge%20nutrition%203%20mois">Je relève le challenge 💪</a><a class="nchtel lk" href="tel:+33768398208">ou appelle le 07 68 39 82 08</a>
- <p class="nchd">Ces conseils accompagnent ta remise en forme et ne remplacent pas l’avis d’un professionnel de santé (diététicien, médecin), surtout en cas de pathologie.</p></div>`}`}
+ ${chalOf(S.session)?'':`<button class="card wide nch nchs" data-go="chalinfo"><div class="nchbg" aria-hidden="true">🥗</div><span class="nchtag">🔥 Places limitées</span><small class="nchk">Coaching personnalisé</small><h2 class="nchh">Challenge<br>nutrition <em>3 mois</em></h2><span class="nchmore">Découvrir le challenge ›</span></button>`}`}
 
 // ===== Badges : séances enregistrées =====
 const BADGES=[[50,'Recrue','#b87333','#e8b48a','50 séances : tu fais officiellement partie de la troupe CFSB.'],[100,'Athlète','#8d99a8','#dfe5ec','100 séances : la régularité, c’est ce qui fait les athlètes.'],[250,'Athlète méritant','#c99a12','#f6dc7a','250 séances : ton assiduité force le respect de toute la box.'],[500,'Athlète d’élite','#1f6fc9','#8fc1f5','500 séances : tu fais partie du noyau dur de CFSB.'],[750,'Champion','#6d35b8','#c7a6f2','750 séances : un vrai champion de la constance.'],[1000,'Grand Champion','#d01f26','#ff9aa0','1000 séances : un cap que très peu d’athlètes atteignent.'],[1500,'Légende','#1b1f2a','#8a93a6','1500 séances : ton nom fait partie de l’histoire de la box.'],[2000,'Légende CFSB','#0e9f87','#ffd24a','2000 séances : le Clown s’incline. Tu es une légende de Samarobriva.']];
