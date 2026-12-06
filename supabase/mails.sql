@@ -12,7 +12,7 @@ language sql immutable as $$
   select case
     when c = 'members' then 'members'
     when c in ('wods','events','partners','cfg') then 'staff'
-    when c in ('logs','inj','mail','sems','inbody') then 'private'
+    when c in ('logs','inj','mail','sems','inbody','chal') then 'private'
     when c in ('scores','seeks','prs','bw','notifs') then 'own'
     else 'none' end
 $$;
@@ -44,10 +44,10 @@ create trigger docs_send_mail after insert on public.docs
 for each row when (new.col = 'mail') execute function public.send_box_mail();
 
 
--- Bilans InBody : PDF privés (le membre voit les siens, les coachs voient et déposent tout)
+-- Bilans InBody (PDF) et photos du challenge nutrition : privés (le membre voit les siens, les coachs voient et déposent tout)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('inbody', 'inbody', false, 15728640, array['application/pdf'])
-on conflict (id) do nothing;
+values ('inbody', 'inbody', false, 15728640, array['application/pdf','image/jpeg'])
+on conflict (id) do update set allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists inbody_read on storage.objects;
 create policy inbody_read on storage.objects for select to authenticated using (
