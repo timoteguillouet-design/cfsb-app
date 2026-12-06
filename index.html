@@ -3012,12 +3012,13 @@ const SEM_ROWS=[['m','Matin',1],['mt','Dans la matinée',1],['mi','Midi',1],['mi
 const SEM_COL=['#F9E28B','#BCD8F0','#F7C3A2','#C9E6B4','#F4EE77','#B7A2E2','#D9D9D9'];
 const SEM_J=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 function semKey(){return 'cfsb-sem-'+(S.session||'x')}
-const SEM_DH={m:'07:00',mi:'12:30',am:'17:00',so:'19:30'};
+const SEM_DH={m:'07:00',mt:'10:00',mi:'12:30',am:'17:00',so:'19:30'};
 function semBlankDay(){return{m:{h:'',t:''},mt:{h:'',t:''},mi:{h:'',t:''},mic:'',am:{h:'',t:''},so:{h:'',t:''},soc:'',eau:0,b1:{q:'',n:''},b2:{q:'',n:''},act:'',hum:''}}
 function semMonday(){const d=pd(TODAY),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)}
 function semGet(){let o=null;try{o=JSON.parse(localStorage.getItem(semKey())||'null')}catch(e){}
  const u=sessUser()||{};if(!o)o={start:semMonday(),n:7,days:[]};if(u.nom||u.prenom){o.nom=u.nom||'';o.prenom=u.prenom||''}o.job=o.job||'';o.pos=o.pos||'';o.mar=o.mar||'';
- while(o.days.length<7)o.days.push(semBlankDay());return o}
+ while(o.days.length<7)o.days.push(semBlankDay());
+ if(o.hv!==2){o.days.forEach(d=>['m','mt','mi','am','so'].forEach(k=>{if(d[k])d[k].h=''}));o.hv=2;semSave(o)}return o}
 function semSave(o){try{localStorage.setItem(semKey(),JSON.stringify(o))}catch(e){}}
 function semDate(o,i){const d=pd(o.start);d.setDate(d.getDate()+i);return d}
 function semLabel(o,i){return SEM_J[(semDate(o,i).getDay()+6)%7]}
