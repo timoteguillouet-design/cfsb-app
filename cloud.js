@@ -14,7 +14,9 @@
     notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
-  const CFG = ['links', 'aotm', 'pvVid'];
+  const CFG = ['links', 'aotm', 'pvVid', 'tpls'];
+  // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
+  const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps'], seeks: ['asks'] };
   const STAFF_COLS = ['wods', 'events', 'partners', 'cfg'];
 
@@ -85,7 +87,7 @@
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
     Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
     CL.snap.clear();
-    rows.forEach(r => { apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
+    rows.forEach(r => { if (!KNOWN(r.col)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
     CFSB.S.events = CFSB.S.events || []; CFSB.S.partners = CFSB.S.partners || [];
   }
 
@@ -102,7 +104,7 @@
   function listen() {
     sb.channel('docs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
       const row = p.eventType === 'DELETE' ? p.old : p.new;
-      if (!row || !row.col) return;
+      if (!row || !row.col || !KNOWN(row.col)) return;
       const k = key(row.col, row.id);
       if (p.eventType === 'DELETE') { CL.snap.delete(k); apply(row.col, row.id, null, true); }
       else {
@@ -151,6 +153,7 @@
       for (const k of CL.snap.keys()) {
         if (cur.has(k)) continue;
         const [col, id] = k.split('\u0001');
+        if (!KNOWN(col)) continue;
         if (col === 'members') continue;            // suppression de compte : fonction dédiée
         const fake = { col, id, owner: null };
         const old = JSON.parse(CL.snap.get(k)) || {};
@@ -220,13 +223,98 @@
     if (id === uid()) { await sb.auth.signOut(); CL.user = null; CL.ready = false; }
     return true;
   };
+
+  // ---------- Service worker (cache des images + notifications) ----------
+  let swReg = null;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(r => { swReg = r; CL.pushRefresh(); }).catch(e => console.warn('sw', e));
+  }
+  const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(ch => ch.charCodeAt(0))); };
+  const subId = ep => { let h = 0; for (let i = 0; i < ep.length; i++) h = (h * 31 + ep.charCodeAt(i)) | 0; return 'p' + (h >>> 0).toString(36) + ep.length.toString(36); };
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // État : 'unsupported' | 'install' (iPhone : ajouter à l'écran d'accueil d'abord) | 'denied' | 'on' | 'off'
+  CL.pushState = async () => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return /iphone|ipad/i.test(navigator.userAgent) && !standalone() ? 'install' : 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    const r = swReg || await navigator.serviceWorker.ready;
+    const s = await r.pushManager.getSubscription();
+    return s && Notification.permission === 'granted' ? 'on' : 'off';
+  };
+  async function saveSub(s) {
+    if (!s || !uid()) return;
+    const j = s.toJSON(), id = subId(j.endpoint), data = { endpoint: j.endpoint, keys: j.keys, ua: navigator.userAgent.slice(0, 120), seen: new Date().toISOString().slice(0, 10) };
+    const { error } = await sb.from('docs').insert({ col: 'push', id, owner: uid(), data });
+    if (error) await sb.from('docs').update({ data }).eq('col', 'push').eq('id', id);
+  }
+  CL.pushOn = async () => {
+    try {
+      const st = await CL.pushState();
+      if (st === 'install') { toast('Sur iPhone : ajoute d’abord l’appli à l’écran d’accueil (Partager › Sur l’écran d’accueil)'); return false; }
+      if (st === 'unsupported') { toast('Ce téléphone ne gère pas les notifications de l’appli'); return false; }
+      const p = await Notification.requestPermission();
+      if (p !== 'granted') { toast('Notifications refusées : tu peux les autoriser dans les réglages du téléphone'); return false; }
+      const r = swReg || await navigator.serviceWorker.ready;
+      const s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.vapid) });
+      await saveSub(s); localStorage.setItem('cfsb-push-seen', new Date().toISOString().slice(0, 10));
+      toast('Notifications activées 🔔'); return true;
+    } catch (e) { console.warn('push', e); toast('Activation impossible pour le moment'); return false; }
+  };
+  CL.pushOff = async () => {
+    try {
+      const r = swReg || await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription();
+      if (s) { const id = subId(s.endpoint); await s.unsubscribe(); await sb.from('docs').delete().eq('col', 'push').eq('id', id); }
+      toast('Notifications désactivées');
+    } catch (e) { console.warn(e); }
+  };
+  // Une fois par jour : on confirme que l'abonnement est toujours actif
+  CL.pushRefresh = async () => {
+    try {
+      if (!uid() || !swReg || !('PushManager' in window) || Notification.permission !== 'granted') return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('cfsb-push-seen') === today) return;
+      const s = await swReg.pushManager.getSubscription();
+      if (s) { await saveSub(s); localStorage.setItem('cfsb-push-seen', today); }
+    } catch (e) {}
+  };
+
+  // ---------- Suivi des bugs : les erreurs remontent aux coachs ----------
+  const errQ = [], errSeen = new Set(); let errN = 0;
+  function logErr(msg, stack) {
+    msg = String(msg || '').slice(0, 300);
+    if (!msg || errSeen.has(msg) || errN >= 8 || /ResizeObserver|Script error|extension:\/\//i.test(msg)) return;
+    errSeen.add(msg); errN++;
+    errQ.push({ msg, stack: String(stack || '').slice(0, 1500), view: (CFSB.S && CFSB.S.tab) || '', url: location.pathname + location.search, ua: navigator.userAgent.slice(0, 160), ver: document.querySelector('meta[name=cfsb-ver]') ? document.querySelector('meta[name=cfsb-ver]').content : '', at: new Date().toISOString() });
+    flushErr();
+  }
+  async function flushErr() {
+    if (!uid() || !errQ.length) return;
+    while (errQ.length) {
+      const e = errQ.shift();
+      try { await sb.from('docs').insert({ col: 'errs', id: 'e' + Date.now() + Math.random().toString(36).slice(2, 6), owner: uid(), data: e }); } catch (x) {}
+    }
+  }
+  window.addEventListener('error', ev => logErr(ev.message || (ev.error && ev.error.message), ev.error && ev.error.stack));
+  window.addEventListener('unhandledrejection', ev => { const r = ev.reason; logErr(r && r.message ? r.message : r, r && r.stack); });
+  const _ce = console.error.bind(console);
+  console.error = (...a) => { _ce(...a); const e = a.find(x => x instanceof Error); if (e) logErr(e.message, e.stack); };
+  CL.errList = async () => {
+    const { data, error } = await sb.from('docs').select('id,data,updated_at,owner').eq('col', 'errs').order('updated_at', { ascending: false }).limit(60);
+    return error ? null : data;
+  };
+  CL.errClear = async () => { const { error } = await sb.from('docs').delete().eq('col', 'errs'); return !error; };
+
+  // ---------- Sauvegardes (admin) ----------
+  CL.backups = async () => { const { data, error } = await sb.rpc('admin_backups'); return error ? null : data; };
+  CL.backupNow = async () => { const { error } = await sb.rpc('admin_backup_now'); return !error; };
+  CL.backupGet = async id => { const { data, error } = await sb.rpc('admin_backup', { p_id: id }); return error ? null : data; };
+
   CL.sendMail = async m => {
     const id = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
     const { error } = await sb.from('docs').insert({ col: 'mail', id, owner: uid(), data: { ...m, at: new Date().toISOString() } });
     if (error) { console.warn('mail', error); toast('Envoi impossible pour le moment, réessaie plus tard'); }
   };
   CL.ibUpload = async (path, file) => {
-    const { error } = await sb.storage.from('inbody').upload(path, file, { contentType: 'application/pdf', upsert: false });
+    const { error } = await sb.storage.from('inbody').upload(path, file, { contentType: file.type || 'application/pdf', upsert: false });
     if (error) { console.warn('inbody', error); return null; }
     return path;
   };
@@ -281,6 +369,14 @@
       }
       CL.ready = true; CL.loading = false;
       if (!CL.live) { CL.live = true; listen(); }
+      // Ouverture depuis une notification : ?d=AAAA-MM-JJ (WOD du jour) ou ?ev=id (événement)
+      try {
+        const q = new URLSearchParams(location.search);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '')) { CFSB.S.tab = 'lb'; CFSB.S.date = q.get('d'); }
+        else if (q.get('ev')) { CFSB.S.tab = 'ev'; }
+        if (q.get('d') || q.get('ev')) history.replaceState(null, '', location.pathname);
+      } catch (e) {}
+      flushErr(); CL.pushRefresh();
       rerender();
     } catch (e) {
       console.warn(e); CL.loading = false;

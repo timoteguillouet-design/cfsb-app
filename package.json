@@ -1,0 +1,6 @@
+{
+  "name": "cfsb-app",
+  "private": true,
+  "description": "Appli CFSB : site statique + fonction d'envoi des notifications push",
+  "dependencies": { "web-push": "^3.6.7" }
+}

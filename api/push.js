@@ -1,0 +1,33 @@
+// CFSB · envoi des notifications push
+// Appelée uniquement par la base Supabase (déclencheur), avec le secret partagé PUSH_SECRET.
+// Variables à créer dans Vercel > Settings > Environment Variables :
+//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SECRET
+const webpush = require('web-push');
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST seulement' });
+  const secret = process.env.PUSH_SECRET;
+  if (!secret || req.headers['x-push-secret'] !== secret) return res.status(401).json({ error: 'non autorisé' });
+  const { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv } = process.env;
+  if (!pub || !priv) return res.status(500).json({ error: 'clés VAPID manquantes' });
+  webpush.setVapidDetails('mailto:crossfitsamarobriva@gmail.com', pub, priv);
+
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  const subs = Array.isArray(body && body.subs) ? body.subs.slice(0, 2000) : [];
+  const payload = JSON.stringify({
+    title: String(body.title || 'CFSB').slice(0, 80),
+    body: String(body.body || '').slice(0, 240),
+    url: String(body.url || '/').slice(0, 200),
+    tag: String(body.tag || 'cfsb').slice(0, 60)
+  });
+
+  const gone = [];
+  let sent = 0;
+  await Promise.all(subs.map(async s => {
+    if (!s || !s.endpoint || !s.keys) return;
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 86400 }); sent++; }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(s.endpoint); }
+  }));
+  res.status(200).json({ sent, gone });
+};
