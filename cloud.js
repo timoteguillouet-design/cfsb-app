@@ -268,8 +268,8 @@
         CFSB.S.aotm = window.CFSB_SEED.aotm; localStorage.setItem('cfsb-aotm-seed', '1'); CL.ready = true; CL.push();
       }
       // Programmation du 7 au 13 décembre : un workout par score (retours de Pierre)
-      if (role() === 'admin' && typeof window.wodFix1 === 'function' && !localStorage.getItem('cfsb-wfix1')) {
-        localStorage.setItem('cfsb-wfix1', '1'); if (window.wodFix1()) { CL.ready = true; CL.push(); }
+      if (role() === 'admin' && typeof window.wodFix2 === 'function' && !localStorage.getItem('cfsb-wfix2')) {
+        localStorage.setItem('cfsb-wfix2', '1'); if (window.wodFix2()) { CL.ready = true; CL.push(); }
       }
       // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
       const SD = window.CFSB_SEED;
