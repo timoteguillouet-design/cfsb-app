@@ -560,6 +560,20 @@ html{background:#0f1b33;overscroll-behavior-y:none}body{min-height:100dvh;oversc
 .ibpick{display:flex;gap:8px;align-items:center}.ibpick select{flex:1;min-width:0;margin:0}.ibpick .btn{width:auto;margin:0!important;padding:0 16px;flex:none}
 .pmbox .lnk{background:none;border:0;color:#c0392b;font-size:13px;text-align:left;padding:0;cursor:pointer;text-decoration:underline}
 .pmadd summary{cursor:pointer;font-weight:700;color:var(--blue,#2c6fd6);list-style:none}.pmadd summary::-webkit-details-marker{display:none}.pmadd[open] summary{margin-bottom:6px}.pmadd input[type=file]{font-size:14px;padding:8px;background:#fff;border-radius:10px;width:100%}
+.nch{position:relative;overflow:hidden;isolation:isolate;border:0!important;color:#fff;background:radial-gradient(120% 80% at 100% 0%,#2fd17f 0%,transparent 55%),linear-gradient(150deg,#14713f 0%,#0f3d2c 45%,#0f1b33 100%)!important;box-shadow:0 18px 36px -16px rgb(15 61 44/.7)!important}
+.nchbg{position:absolute;right:-30px;top:-20px;font-size:170px;opacity:.13;transform:rotate(-14deg);z-index:-1}
+.nchtag{position:absolute;right:14px;top:14px;background:#ffd34d;color:#3a2a00;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;animation:nchp 2s ease-in-out infinite}
+@keyframes nchp{50%{transform:scale(1.07)}}
+.nchk{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:12px;color:#a7f0c7}
+.nchh{font:800 clamp(38px,11vw,48px)/.92 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 0;color:#fff}.nchh em{font-style:normal;background:linear-gradient(90deg,#ffd34d,#7dffb2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nchp{margin:10px 0 0;color:#d9f5e6;font-size:15px;line-height:1.45}
+.nchtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative}.nchtl>div{background:rgb(255 255 255/.09);border:1px solid rgb(255 255 255/.14);border-radius:14px;padding:10px 9px;backdrop-filter:blur(4px)}
+.nchtl i{display:inline-block;font-style:normal;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#2fd17f;color:#0f2a1c;border-radius:6px;padding:2px 6px}.nchtl>div:nth-child(2) i{background:#7dd3ff}.nchtl>div:nth-child(3) i{background:#ffd34d}
+.nchtl b{display:block;margin-top:6px;font-size:15px}.nchtl small{display:block;color:#cfe9db;font-size:12px;line-height:1.35;margin-top:3px}
+.nchc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.nchc span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgb(255 255 255/.12)}
+.nch .nchgo{display:block!important;width:100%!important;box-sizing:border-box;text-align:center;margin-top:16px;padding:15px;border-radius:14px;font-weight:800;font-size:18px;color:#0f2a1c!important;text-decoration:none;background:linear-gradient(90deg,#7dffb2,#ffd34d);box-shadow:0 10px 22px -8px rgb(125 255 178/.6)}
+.nch .nchtel{display:block!important;width:100%!important;text-align:center;margin-top:8px;color:#d9f5e6!important;font-size:14px;text-decoration:underline}
+.nchd{margin:12px 0 0;color:#9fc7b3;font-size:12px;line-height:1.4}
 .cfsp{width:34px;height:34px;margin:6px auto 0;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:cfsp .8s linear infinite}@keyframes cfsp{to{transform:rotate(360deg)}}
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
@@ -3024,8 +3038,11 @@ function nutriView(){if(semOn)return semView();
  <div class="ibp"><div><b>25 €</b><small>1 test</small></div><div class="best"><span>1 bilan offert</span><b>75 €</b><small>4 tests</small></div></div>
  <div class="row" style="margin-top:12px"><a class="btn lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Test%20InBody">Réserver un test</a><a class="ghost lk" href="tel:+33768398208">07 68 39 82 08</a></div></div>
  ${semCard()}
- <div class="card"><h2>Coaching nutrition personnalisé</h2><p style="margin:6px 0 0">Objectifs clairs, analyse de ton semainier, suivi semaine après semaine pour la perte de masse grasse, la prise de muscle ou une échéance (compétition, concours armée, gendarmerie, pompiers). Places limitées.</p><div class="row" style="margin-top:10px"><a class="btn lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Nutrition">Écrire aux coachs</a><a class="ghost lk" href="tel:+33768398208">07 68 39 82 08</a></div>
- <p style="margin:10px 0 0;color:var(--mute);font-size:13px">Ces conseils accompagnent ta remise en forme et ne remplacent pas l’avis d’un professionnel de santé (diététicien, médecin), surtout en cas de pathologie.</p></div>`}
+ <div class="card wide nch"><div class="nchbg" aria-hidden="true">🥗</div><span class="nchtag">🔥 Places limitées</span><small class="nchk">Coaching personnalisé</small><h2 class="nchh">Challenge<br>nutrition <em>3 mois</em></h2><p class="nchp">12 semaines avec un coach pour changer ton assiette pour de bon : perte de masse grasse, prise de muscle ou échéance (compétition, concours armée, gendarmerie, pompiers).</p>
+ <div class="nchtl">${[['1','Le départ','Bilan InBody, analyse de ton semainier, objectifs chiffrés'],['2','Le cap','Suivi chaque semaine, ajustements, nouvelles habitudes'],['3','Le résultat','InBody final : on mesure tout ce que tu as gagné']].map(([n,t,x])=>`<div><i>Mois ${n}</i><b>${t}</b><small>${x}</small></div>`).join('')}</div>
+ <div class="nchc"><span>📊 2 bilans InBody</span><span>🗓️ Semainier analysé</span><span>💬 Suivi hebdo</span><span>🎯 Objectif sur mesure</span></div>
+ <a class="nchgo lk" href="mailto:crossfitsamarobriva@gmail.com?subject=Challenge%20nutrition%203%20mois">Je relève le challenge 💪</a><a class="nchtel lk" href="tel:+33768398208">ou appelle le 07 68 39 82 08</a>
+ <p class="nchd">Ces conseils accompagnent ta remise en forme et ne remplacent pas l’avis d’un professionnel de santé (diététicien, médecin), surtout en cas de pathologie.</p></div>`}
 
 // ===== Badges : séances enregistrées =====
 const BADGES=[[50,'Recrue','#b87333','#e8b48a','50 séances : tu fais officiellement partie de la troupe CFSB.'],[100,'Athlète','#8d99a8','#dfe5ec','100 séances : la régularité, c’est ce qui fait les athlètes.'],[250,'Athlète méritant','#c99a12','#f6dc7a','250 séances : ton assiduité force le respect de toute la box.'],[500,'Athlète d’élite','#1f6fc9','#8fc1f5','500 séances : tu fais partie du noyau dur de CFSB.'],[750,'Champion','#6d35b8','#c7a6f2','750 séances : un vrai champion de la constance.'],[1000,'Grand Champion','#d01f26','#ff9aa0','1000 séances : un cap que très peu d’athlètes atteignent.'],[1500,'Légende','#1b1f2a','#8a93a6','1500 séances : ton nom fait partie de l’histoire de la box.'],[2000,'Légende CFSB','#0e9f87','#ffd24a','2000 séances : le Clown s’incline. Tu es une légende de Samarobriva.']];
