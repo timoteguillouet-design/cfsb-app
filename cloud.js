@@ -11,7 +11,7 @@
   // Collections synchronisées : type, et à qui appartient chaque élément
   const ARR = {
     members: d => d.id, scores: d => d.uid, seeks: d => d.uid, logs: d => d.uid, inj: d => d.uid,
-    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), events: null, partners: null
+    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
   const CFG = ['links', 'aotm', 'pvVid'];
@@ -170,11 +170,12 @@
       for (let i = 0; i < news.length; i += 200) {
         const chunk = news.slice(i, i + 200);
         const { error } = await sb.from('docs').insert(chunk.map(d => ({ col: d.col, id: d.id, owner: d.owner, data: d.data })));
-        if (error) { failed = true; console.warn('insert', error); }
+        if (error && chunk.every(d => d.col === 'sems')) { console.warn('sems', error); toast('Enregistrement du semainier pas encore activé : envoie-le en PDF'); chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data))); }
+        else if (error) { failed = true; console.warn('insert', error); }
         else chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data)));
       }
       for (const d of olds) {
-        const { error } = await sb.from('docs').update({ data: d.data }).eq('col', d.col).eq('id', d.id);
+        const { error, count } = await sb.from('docs').update({ data: d.data }, { count: 'exact' }).eq('col', d.col).eq('id', d.id);
         if (error) { failed = true; console.warn('update', error); }
         else CL.snap.set(key(d.col, d.id), J(d.data));
       }

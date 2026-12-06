@@ -1,5 +1,6 @@
 -- =====================================================================
--- CFSB · envoi réel des mails (parrainage, « Écrire à la box »)
+-- CFSB · mise à jour : envoi réel des mails (parrainage, « Écrire à la box »)
+--        + enregistrement des semainiers (visibles par l'adhérent et les coachs)
 -- À coller dans Supabase > SQL Editor > Run
 -- =====================================================================
 create extension if not exists pg_net with schema extensions;
@@ -11,7 +12,7 @@ language sql immutable as $$
   select case
     when c = 'members' then 'members'
     when c in ('wods','events','partners','cfg') then 'staff'
-    when c in ('logs','inj','mail') then 'private'
+    when c in ('logs','inj','mail','sems') then 'private'
     when c in ('scores','seeks','prs','bw','notifs') then 'own'
     else 'none' end
 $$;
