@@ -217,6 +217,29 @@
     return error || (data && data.session ? null : { message: 'no_session' });
   };
   CL.signOut = async () => { CL.ready = false; await sb.auth.signOut(); CFSB.S.session = null; CL.user = null; render(); };
+  // ---------- Compte de démonstration (vérificateurs des stores), visible seulement si review: true ----------
+  CL.reviewLogin = async (email, password) => {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    return error;
+  };
+  if (cfg.review) {
+    const addReview = () => {
+      const g = document.getElementById('gateF');
+      if (!g || document.getElementById('revBox')) return;
+      const d = document.createElement('details');
+      d.id = 'revBox'; d.style.cssText = 'margin:14px 0 0;font-size:14px;color:#5a6079';
+      d.innerHTML = '<summary style="cursor:pointer">Accès vérificateur (App Review)</summary><form id="revF" style="margin-top:10px"><label for="revE">E-mail</label><input id="revE" type="email" autocomplete="username" required><label for="revP">Mot de passe</label><input id="revP" type="password" autocomplete="current-password" required><button class="btn" style="margin-top:10px">Se connecter</button></form>';
+      g.after(d);
+      d.querySelector('#revF').addEventListener('submit', async ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const er = await CL.reviewLogin(d.querySelector('#revE').value.trim().toLowerCase(), d.querySelector('#revP').value);
+        if (er) { toast('Identifiants incorrects'); return; }
+        location.reload();
+      });
+    };
+    new MutationObserver(addReview).observe(document.body, { childList: true, subtree: true });
+  }
+
   CL.deleteMember = async id => {
     // Supprime aussi les bilans InBody et photos du challenge rangés dans le dossier du membre
     try {
