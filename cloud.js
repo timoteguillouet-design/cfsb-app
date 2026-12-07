@@ -101,6 +101,26 @@
   }
   document.addEventListener('focusout', () => setTimeout(() => { if (CL.pending) rerender(); }, 250));
 
+  // Au retour dans l'appli (téléphone déverrouillé, appli rouverte) : la connexion temps réel a pu être coupée,
+  // on récupère tout ce qui a changé entre-temps (commentaires, scores, WOD…)
+  let hiddenAt = 0, syncAt = new Date().toISOString();
+  async function catchUp() {
+    if (!CL.ready || CL.busy) return;
+    const since = syncAt; syncAt = new Date(Date.now() - 5000).toISOString();
+    const { data, error } = await sb.from('docs').select('col,id,data').gt('updated_at', since).limit(2000);
+    if (error || !data || !data.length) return;
+    let ch = false;
+    data.forEach(r => { if (!KNOWN(r.col)) return; const k = key(r.col, r.id), j = J(r.data); if (CL.snap.get(k) === j) return; CL.snap.set(k, j); apply(r.col, r.id, clone(r.data), false); ch = true; });
+    if (ch) rerender();
+  }
+  CL.catchUp = catchUp;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (Date.now() - hiddenAt > 5000) catchUp().catch(e => console.warn('catchUp', e));
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) catchUp().catch(() => {}); });
+  setInterval(() => { if (document.visibilityState === 'visible') catchUp().catch(() => {}); }, 60000);
+
   function listen() {
     sb.channel('docs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
       const row = p.eventType === 'DELETE' ? p.old : p.new;
