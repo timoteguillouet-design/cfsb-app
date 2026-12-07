@@ -3292,7 +3292,9 @@ function semClick(d){const o=semGet();
  if(d.semhdel){semDelId=d.semhdel;render();return true}
  if(d.semhx){semDelId=null;render();return true}
  if(d.semhdo){semHDel(d.semhdo);return true}
- if(d.semsend){const o=semGet();semStore();semPDF(o);return true}
+ if(d.semsend){const o=semGet();semStore();semPDF(o);
+  // Formulaire remis à zéro pour la semaine suivante (on garde travail, posture et marche)
+  semSave({start:semMonday(),n:7,days:[],job:o.job||'',pos:o.pos||'',mar:o.mar||'',hv:2});semDay=0;render();toast('Semainier envoyé et sauvegardé : le formulaire est prêt pour la semaine suivante');return true}
  return false}
 let semRz=0;function confirmTwice(k){if(semRz&&Date.now()-semRz<4000){semRz=0;return true}semRz=Date.now();toast('Appuie encore une fois pour tout effacer');return false}
 function semLoadJs(){return new Promise((res,rej)=>{if(window.jspdf)return res();const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
