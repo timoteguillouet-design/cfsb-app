@@ -218,6 +218,12 @@
   };
   CL.signOut = async () => { CL.ready = false; await sb.auth.signOut(); CFSB.S.session = null; CL.user = null; render(); };
   CL.deleteMember = async id => {
+    // Supprime aussi les bilans InBody et photos du challenge rangés dans le dossier du membre
+    try {
+      const { data: fl } = await sb.storage.from('inbody').list(String(id), { limit: 1000 });
+      const paths = (fl || []).filter(f => f && f.name).map(f => id + '/' + f.name);
+      if (paths.length) await sb.storage.from('inbody').remove(paths);
+    } catch (e) { console.warn('suppression fichiers', e); }
     const { error } = await sb.rpc('delete_member', { p_uid: id });
     if (error) { toast('Suppression impossible : ' + error.message); return false; }
     if (id === uid()) { await sb.auth.signOut(); CL.user = null; CL.ready = false; }

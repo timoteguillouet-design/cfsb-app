@@ -2415,12 +2415,23 @@ function tSegs(c){const S2=[],w=(l,d,k='work',x={})=>S2.push({l,d,k,...x});
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')};
 function beep(f=880,d=.15){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function tStart(){TMH=false;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
- const segs=[{l:TT[TC.type][0],d:10,k:'prep',sub:'Prêt ? Départ dans…'},...tSegs(TC)];TM={segs,i:0,segT:0,last:performance.now(),run:true,rounds:0,lastSec:null,done:false};
- try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>TM&&(TM.lock=l)).catch(()=>{})}catch(e){}
+ const segs=[{l:TT[TC.type][0],d:10,k:'prep',sub:'Prêt ? Départ dans…'},...tSegs(TC)];TM={segs,i:0,segT:0,last:Date.now(),run:true,rounds:0,lastSec:null,done:false};
+ tLock();tNat();
  render();clearInterval(tmTick);tmTick=setInterval(tStep,100)}
-function tStep(){if(!TM||!TM.run||TM.done)return tDraw();const n=performance.now();TM.segT+=(n-TM.last)/1000;TM.last=n;let sg=TM.segs[TM.i];
- const left=sg.d-TM.segT,sec=Math.ceil(left);if(sec!==TM.lastSec){TM.lastSec=sec;if(sec<=3&&sec>=1)beep(sg.k==='prep'?740:660,sg.k==='prep'?.25:.12)}
- if(left<=0){TM.i++;TM.segT=0;TM.lastSec=null;if(TM.i>=TM.segs.length){TM.done=true;beep(990,.9);try{TM.lock&&TM.lock.release()}catch(e){}}else{if(sg.k==='prep'){beep(1320,.8);TM.go=performance.now()}else beep(TM.segs[TM.i].k==='work'?990:520,.45)}}
+/* Chrono fiable écran éteint : le temps est calculé sur l'horloge réelle, l'écran reste allumé, et dans l'appli installée (iPhone/Android) des alertes natives sonnent à chaque changement de phase même téléphone verrouillé */
+function tLock(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(TM)TM.lock=l}).catch(()=>{})}catch(e){}try{const K=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.KeepAwake;K&&K.keepAwake()}catch(e){}}
+function tUnlock(){try{TM&&TM.lock&&TM.lock.release()}catch(e){}try{const K=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.KeepAwake;K&&K.allowSleep()}catch(e){}}
+let tNatIds=[];
+function tNatCancel(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(L&&tNatIds.length)L.cancel({notifications:tNatIds.map(id=>({id}))})}catch(e){}tNatIds=[]}
+function tNat(){tNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L||!TM||!TM.run||TM.done)return;
+ let at=Date.now()+(TM.segs[TM.i].d-TM.segT)*1000;const N=[];for(let i=TM.i;i<TM.segs.length&&N.length<60;i++){const nx=TM.segs[i+1];if(TM.segs[i].d>=36000)break;N.push({id:9000+N.length,title:nx?(nx.k==='rest'?'⏸ Repos':nx.k==='prep'?'Prêt':'▶ GO · '+nx.l):'🏁 Timer terminé',body:nx?(nx.sub||TT[TC.type][0]):'Bravo, entre ton score !',schedule:{at:new Date(at),allowWhileIdle:true}});if(nx)at+=nx.d*1000}
+ tNatIds=N.map(n=>n.id);L.requestPermissions().then(()=>L.schedule({notifications:N})).catch(()=>{})}catch(e){}}
+function tVib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TM&&TM.run&&!TM.done){tLock();tStep()}})
+function tStep(){if(!TM||!TM.run||TM.done)return tDraw();const n=Date.now(),dt=(n-TM.last)/1000;TM.segT+=dt;TM.last=n;const jump=dt>1.5;let sg=TM.segs[TM.i];
+ const left=sg.d-TM.segT,sec=Math.ceil(left);if(sec!==TM.lastSec){TM.lastSec=sec;if(!jump&&sec<=3&&sec>=1)beep(sg.k==='prep'?740:660,sg.k==='prep'?.25:.12)}
+ let moved=false;while(!TM.done&&TM.segT>=sg.d){const over=TM.segT-sg.d;TM.i++;TM.segT=over;TM.lastSec=null;moved=true;if(TM.i>=TM.segs.length){TM.done=true;TM.segT=0;break}if(sg.k==='prep')TM.go=Date.now();sg=TM.segs[TM.i]}
+ if(moved){if(TM.done){beep(990,.9);tVib([300,120,300,120,600]);tUnlock()}else if(!jump){const pv=TM.segs[TM.i-1];if(pv&&pv.k==='prep'){beep(1320,.8);tVib(400)}else{beep(sg.k==='work'?990:520,.45);tVib(sg.k==='work'?[200,80,200]:250)}}}
  tDraw()}
 function tmBar(){let b=document.getElementById('tmbar');if(!TM||$('trun')){if(b)b.classList.remove('on');return}
  if(!b){b=document.createElement('button');b.id='tmbar';b.type='button';document.body.appendChild(b);b.onclick=()=>{profile=false;TMH=false;S.tab='timer';render();scrollTo(0,0)}}
@@ -2430,7 +2441,7 @@ function tmBar(){let b=document.getElementById('tmbar');if(!TM||$('trun')){if(b)
 function tDraw(){tmBar();const el=$('trun');if(!el||!TM)return;const sg=TM.segs[Math.min(TM.i,TM.segs.length-1)];
  el.className='trun t-'+TC.type+(['fortime','amrap'].includes(TC.type)?' hasr':'')+(['emom','tabata','interval','deathby','fgb'].includes(TC.type)?' hasem':'')+' '+(TM.done?'done':sg.k==='work'?'work':sg.k);
  const tot=TM.segs.slice(1).reduce((a,x)=>a+x.d,0),past=TM.segs.slice(1,Math.max(1,TM.i)).reduce((a,x)=>a+x.d,0)+(TM.i>0?TM.segT:0);
- const goNow=TM.go&&performance.now()-TM.go<1200;$('tph').textContent=TM.done?'Terminé !':sg.k==='prep'?sg.l:goNow?'GO !':sg.l;
+ const goNow=TM.go&&Date.now()-TM.go<1200;$('tph').textContent=TM.done?'Terminé !':sg.k==='prep'?sg.l:goNow?'GO !':sg.l;
  $('tbig').textContent=sg.k==='prep'&&!TM.done?String(Math.max(1,Math.ceil(sg.d-TM.segT))):TM.done?(TC.type==='fortime'?fmtT(TM.final!=null?TM.final:TM.segs[1].d):'0:00'):sg.up?fmtT(TM.segT):fmtT(sg.d-TM.segT);
  $('tsub').textContent=TM.done?(['emom','tabata','interval','deathby','fgb'].includes(TC.type)&&TM.reps&&Object.keys(TM.reps).length?Object.values(TM.reps).reduce((a,b)=>a+b,0)+' reps au total':TM.rounds?TM.rounds+' round'+(TM.rounds>1?'s':'')+' comptés':'Bravo !'):(sg.sub||(sg.k==='prep'?'Départ dans…':sg.up?(TC.cap>0?'Time cap '+TC.cap+' min':'Sans time cap'):'Temps total restant '+fmtT(tot-past)));
  $('trc').textContent=TM.rounds;$('tpause').textContent=TM.run?'Pause':'Reprendre';if(['emom','tabata','interval','deathby','fgb'].includes(TC.type))emDraw()}
@@ -2865,10 +2876,12 @@ function render(){evTick();if(S.inj){const lim=Date.now()-183*864e5;S.inj=S.inj.
 
 let legalOpen=null;
 const LEGAL={pc:['Politique de confidentialité',`<p><b>Responsable :</b> SB FIT TRAINERS (CrossFit Samarobriva), SAS, ZA Le Capron, Route de Taisnil, 80480 Saleux · contact : crossfitsamarobriva@gmail.com.</p>
-<p><b>Ce qu’on collecte et pourquoi :</b> ton compte (identité, e-mail, date de naissance, sexe, ancienneté) et tes entraînements (scores, PR, carnet) pour faire fonctionner l’appli et le classement ; tes limitations physiques (blessures, handicap), uniquement avec ton accord explicite, pour que les coachs adaptent tes séances ; ton poids et ton téléphone seulement si tu les renseignes.</p>
+<p><b>Ce qu’on collecte et pourquoi :</b> ton compte (identité, e-mail, date de naissance, sexe, ancienneté) et tes entraînements (scores, PR, carnet) pour faire fonctionner l’appli et le classement ; tes limitations physiques (blessures, handicap), uniquement avec ton accord explicite, pour que les coachs adaptent tes séances ; ton poids et ton téléphone seulement si tu les renseignes. Si tu suis un accompagnement nutrition : ton semainier alimentaire, tes bilans InBody et tes photos de suivi, visibles uniquement par toi et les coachs. Si tu actives les notifications : l’adresse technique de ton téléphone, transmise au service de notification d’Apple ou de Google, désactivable à tout moment dans Réglages.</p>
+<p><b>Sécurité et bon fonctionnement :</b> une copie de sauvegarde de la base est faite chaque semaine et conservée 16 semaines. Quand l’appli rencontre une erreur, un rapport technique (écran concerné, type d’appareil) est enregistré pour la corriger, puis effacé après 30 jours. Les messages envoyés depuis « Écrire à la box » sont transmis par e-mail à la box.</p>
 <p><b>Qui voit quoi :</b> les membres voient ton nom, ta photo et tes scores du jour ; tes PR, ton carnet et ton statut seulement si tu les laisses publics. Les coachs voient tes données d’entraînement et tes limitations physiques. Les admins gèrent les comptes.</p>
 <p><b>Combien de temps :</b> tant que ton compte existe (effacé 3 ans après ta dernière connexion) ; blessures effacées quand tu es rétabli·e, 6 mois maximum ; handicap conservé jusqu’à ce que tu le retires.</p>
 <p><b>Tes droits :</b> accès, correction, effacement, copie, opposition, retrait du consentement. Dans Réglages : « Exporter mes données » et « Supprimer mon compte ». Ou par e-mail : crossfitsamarobriva@gmail.com. Réclamation possible auprès de la CNIL.</p>
+<p><b>Prestataires :</b> Supabase (base de données et fichiers), Vercel (hébergement de l’appli et envoi des notifications), Brevo (envoi des e-mails). Ils traitent les données uniquement pour notre compte.</p>
 <p>Aucune publicité, aucun traceur, aucune revente. Hébergement en Union européenne.</p>`],
  cgu:['Conditions d’utilisation',`<p>L’appli est réservée aux membres de CrossFit Samarobriva âgés de 15 ans et plus, avec le code de la box. Ton compte est personnel.</p>
 <p><b>Respect :</b> pas d’insultes, de harcèlement, de contenu choquant ni de pub dans les commentaires et photos. Les admins peuvent supprimer un contenu ou suspendre un compte.</p>
@@ -3721,13 +3734,13 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  if(t.id==='qmsg'){profile=false;S.tab='wod';render();const c=$('contactF');c&&c.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const i=$('cs');i&&i.focus()},400);return}
  if(d.tt){TC.type=d.tt;render();return}
  if(t.id==='tGo'){tStart();return}
- if(t.id==='tpause'&&TM){TM.run=!TM.run;TM.last=performance.now();tDraw();return}
+ if(t.id==='tpause'&&TM){TM.run=!TM.run;TM.last=Date.now();TM.run?(tLock(),tNat()):tNatCancel();tDraw();return}
  if(t.id==='emok'&&TM){emSet();return}
  {const er=t.closest('[data-er]');if(er&&TM){TM.reps=TM.reps||{};const g=emTgt();if(g==null)return;const v=+er.dataset.er;if(TM.reps[g]===v)delete TM.reps[g];else TM.reps[g]=v;beep(1200,.05);if(TM.sel!=null&&(TM.done||TM.sel!==emCur()))TM.sel=null;emDraw();return}
  const es=t.closest('[data-ers]');if(es&&TM){const r=+es.dataset.ers;TM.sel=(r===emCur()&&!TM.done)||TM.sel===r?null:r;emDraw();return}}
  if(t.id==='tround'&&TM&&!TM.done){TM.rounds++;beep(1200,.06);tDraw();return}
- if(t.id==='tstop'&&TM){TM.final=TM.segT;TM.done=true;beep(990,.6);tDraw();return}
- if(t.id==='tback'){TMH=true;render();scrollTo(0,0);return}if(t.id==='tquit'){clearInterval(tmTick);try{TM&&TM.lock&&TM.lock.release()}catch(e){}TM=null;render();return}
+ if(t.id==='tstop'&&TM){TM.final=TM.segT;TM.done=true;beep(990,.6);tNatCancel();tUnlock();tDraw();return}
+ if(t.id==='tback'){TMH=true;render();scrollTo(0,0);return}if(t.id==='tquit'){clearInterval(tmTick);tNatCancel();tUnlock();TM=null;render();return}
  if(d.gm){gateMode=d.gm;render();return}
  if(d.elog){logEdit=d.elog;render();const f=$('logF');f&&f.scrollIntoView({behavior:'smooth'});return}
  if(d.dlog){S.logs=S.logs.filter(l=>l.id!==d.dlog);if(logEdit===d.dlog)logEdit=null;render();toast('Séance supprimée');return}

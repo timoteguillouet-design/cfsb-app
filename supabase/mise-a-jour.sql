@@ -67,7 +67,7 @@ create policy inbody_write on storage.objects for insert to authenticated with c
 );
 drop policy if exists inbody_delete on storage.objects;
 create policy inbody_delete on storage.objects for delete to authenticated using (
-  bucket_id = 'inbody' and public.is_staff()
+  bucket_id = 'inbody' and (public.is_staff() or (storage.foldername(name))[1] = auth.uid()::text)
 );
 
 
