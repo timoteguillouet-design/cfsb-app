@@ -3379,7 +3379,7 @@ function nutriView(){if(semOn)return semView();
  ${mealCard()}
  ${suppCard()}
  ${nutriCalc()}
- <div class="card"><h2>L’essentiel du livret</h2>${NESS.map(([e,t,h])=>`<details class="ness"><summary><span aria-hidden="true">${e}</span> ${esc(t)}</summary><div>${h}</div></details>`).join('')}</div>
+ <div class="card"><h2>L’essentiel</h2>${NESS.map(([e,t,h])=>`<details class="ness"><summary><span aria-hidden="true">${e}</span> ${esc(t)}</summary><div>${h}</div></details>`).join('')}</div>
 
  <div class="card ibc"><h2>Le test InBody</h2>
  <div class="ibw"><img src="inbody.jpg" alt="L'impédancemètre InBody de CrossFit Samarobriva : une plateforme où l'on pose les pieds, avec deux poignées à tenir" loading="lazy"><div>
