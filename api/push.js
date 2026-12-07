@@ -8,9 +8,12 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST seulement' });
   const secret = process.env.PUSH_SECRET;
   if (!secret || req.headers['x-push-secret'] !== secret) return res.status(401).json({ error: 'non autorisé' });
-  const { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv } = process.env;
+  // Nettoie les petites erreurs de copier-coller (espaces, retours à la ligne, guillemets, « = » final)
+  const clean = v => String(v || '').replace(/^\s*[A-Z_]+\s*=\s*/, '').replace(/[\s"'`]/g, '').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const pub = clean(process.env.VAPID_PUBLIC_KEY), priv = clean(process.env.VAPID_PRIVATE_KEY);
   if (!pub || !priv) return res.status(500).json({ error: 'clés VAPID manquantes' });
-  webpush.setVapidDetails('mailto:crossfitsamarobriva@gmail.com', pub, priv);
+  try { webpush.setVapidDetails('mailto:crossfitsamarobriva@gmail.com', pub, priv); }
+  catch (e) { return res.status(500).json({ error: 'clé VAPID invalide', detail: String(e.message).slice(0, 120), privLen: priv.length }); }
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
