@@ -388,6 +388,12 @@
       if (role() === 'admin' && typeof window.wodFix2 === 'function' && !localStorage.getItem('cfsb-wfix2')) {
         localStorage.setItem('cfsb-wfix2', '1'); if (window.wodFix2()) { CL.ready = true; CL.push(); }
       }
+      // Partenaire mis en pause (décembre 2026) : fiche de Louise Perpète désactivée
+      if (role() === 'admin' && !localStorage.getItem('cfsb-pahid1')) {
+        localStorage.setItem('cfsb-pahid1', '1');
+        const lp = (CFSB.S.partners || []).find(x => /perp[eè]te/i.test(x.n || ''));
+        if (lp && !lp.hid) { lp.hid = true; CL.ready = true; CL.push(); }
+      }
       // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
       const SD = window.CFSB_SEED;
       if (role() === 'admin' && SD && !CFSB.S.events.length && !CFSB.S.partners.length && !Object.keys(CFSB.S.wods).length) {
