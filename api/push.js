@@ -22,7 +22,8 @@ module.exports = async (req, res) => {
     title: String(body.title || 'CFSB').slice(0, 80),
     body: String(body.body || '').slice(0, 240),
     url: String(body.url || '/').slice(0, 200),
-    tag: String(body.tag || 'cfsb').slice(0, 60)
+    // Chaque commentaire a sa propre notification (sinon l'iPhone remplace la précédente sans prévenir)
+    tag: (String(body.tag || 'cfsb').slice(0, 44)) + (String(body.tag || '').startsWith('com-') ? '-' + Date.now().toString(36) : '')
   });
 
   const gone = [];
