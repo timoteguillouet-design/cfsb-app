@@ -391,7 +391,7 @@
       // Partenaire mis en pause (décembre 2026) : fiche de Louise Perpète désactivée
       if (role() === 'admin' && !localStorage.getItem('cfsb-pahid1')) {
         localStorage.setItem('cfsb-pahid1', '1');
-        const lp = (CFSB.S.partners || []).find(x => /perp[eè]te/i.test(x.n || ''));
+        const lp = (CFSB.S.partners || []).find(x => /perp[eè]t+e/i.test(x.n || ''));
         if (lp && !lp.hid) { lp.hid = true; CL.ready = true; CL.push(); }
       }
       // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
