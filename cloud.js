@@ -288,6 +288,32 @@
       toast('Notifications activées 🔔'); return true;
     } catch (e) { console.warn('push', e); toast('Activation impossible pour le moment'); return false; }
   };
+  // ---------- À l'ouverture : proposer d'activer les notifications à ceux qui ne l'ont pas fait ----------
+  let askedThisVisit = false;
+  CL.askPush = async () => {
+    if (askedThisVisit || !uid() || document.getElementById('pushAsk')) return;
+    const st = await CL.pushState().catch(() => 'unsupported');
+    if (st !== 'off' && st !== 'install') return;
+    const last = +localStorage.getItem('cfsb-push-ask') || 0, wait = (st === 'install' ? 7 : 30) * 864e5;
+    if (Date.now() - last < wait) return;
+    askedThisVisit = true;
+    const w = document.createElement('div'); w.id = 'pushAsk';
+    w.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(7,10,53,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))';
+    const inst = st === 'install';
+    w.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="paT" style="background:var(--card,#fff);color:var(--ink,#10132e);border-radius:22px;max-width:440px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center">'
+      + '<div style="font-size:40px;line-height:1" aria-hidden="true">🔔</div>'
+      + '<h2 id="paT" style="margin:10px 0 6px;font-size:22px">' + (inst ? 'Reçois les notifications de la box' : 'Activer les notifications ?') + '</h2>'
+      + '<p style="margin:0 0 16px;font-size:15px;color:var(--mute,#5a6079)">' + (inst
+        ? 'Sur iPhone, ajoute d’abord l’appli à ton écran d’accueil : touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ». Ouvre ensuite l’appli depuis son icône.'
+        : 'Sois prévenu quand quelqu’un commente ton score et quand la box annonce un événement. Rien d’autre, promis.') + '</p>'
+      + (inst ? '' : '<button type="button" class="btn" id="paYes" style="width:100%;margin:0">Oui, activer</button>')
+      + '<button type="button" class="ghost" id="paNo" style="width:100%;margin-top:8px">' + (inst ? 'J’ai compris' : 'Non merci') + '</button></div>';
+    document.body.appendChild(w);
+    const close = () => { w.remove(); };
+    w.querySelector('#paNo').onclick = () => { localStorage.setItem('cfsb-push-ask', String(Date.now())); close(); };
+    const y = w.querySelector('#paYes');
+    if (y) y.onclick = async () => { y.disabled = true; const ok = await CL.pushOn(); if (!ok) localStorage.setItem('cfsb-push-ask', String(Date.now())); close(); try { pushSt = null; } catch (e) {} render(); };
+  };
   CL.pushOff = async () => {
     try {
       const r = swReg || await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription();
@@ -394,6 +420,7 @@
         const lp = (CFSB.S.partners || []).find(x => /perp[eè]t+e/i.test(x.n || ''));
         if (lp && !lp.hid) { lp.hid = true; CL.ready = true; CL.push(); }
       }
+      setTimeout(() => CL.askPush(), 2500);
       // Premier administrateur : on reprend le contenu de départ (événements, partenaires, WODs)
       const SD = window.CFSB_SEED;
       if (role() === 'admin' && SD && !CFSB.S.events.length && !CFSB.S.partners.length && !Object.keys(CFSB.S.wods).length) {
