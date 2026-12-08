@@ -5,6 +5,7 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 ## Règles (données par Timoté)
 - Les séances sont prises **dans l’ordre du document**, semaine par semaine (une semaine = un bloc « du X au Y » ou les séances qui suivent jusqu’au lundi suivant). Les intitulés de jour du doc peuvent être faux : la 1re séance de la semaine = lundi, la 2e = mardi, la 3e = mercredi… Les jours se suivent de façon calendaire.
 - **Jamais de séance le dimanche** (la 7e séance d’une semaine est ignorée). Le dimanche, l’appli affiche une carte « Rest Day ».
+- **Jours de fermeture de la box : jamais de WOD** (null), même si le doc en contient une : 31 décembre 2026 et 1er janvier 2027. Les séances ne sont pas décalées. L’appli affiche une carte de fête ces jours-là (Noël 25-26/12, nouvel an 31/12 et 1/1).
 - Un jour sans séance dans le doc = pas de WOD (`null` dans prog.json).
 - Si un tableau récapitulatif et une séance détaillée se contredisent, la séance détaillée fait foi. Une séance qui n’existe que dans le récapitulatif est quand même programmée à son rang.
 - **Uniquement les WODs** : jamais de stimulus, versions, échauffement, skills, logistique, focus, notes de coaching ni accessoires. Seule la partie « WOD » est saisie (workout complet, charges F/H au format 29/43 kg, cap, ligne « Score : … »). S’il y a plusieurs WODs dans la journée, mettre plusieurs workouts (le 2e et suivants dans `more`) ; s’il n’y en a qu’un, un seul.

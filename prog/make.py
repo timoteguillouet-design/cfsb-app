@@ -116,6 +116,8 @@ P["2027-01-04"]=W("Row × Thrusters × Pull-ups","fortime","time",
  coach="SKILL PULL-UP 14–30 : kipping efficace, presser la barre au retour (kip et butterfly).\nSKILL THRUSTERS : garder la barre sur les clavicules jusqu’à l’extension.\nTEST : 200 m Row / 400 m bike · 10 thrusters (5/5) · 6 pull-ups (3/3).",
  focus="▸ Petites séries avant la perte de technique.\n▸ Garder le trajet de barre et l’amplitude des thrusters.",cap="10 min",
  more=[W("1RM Thruster","strength","load","8 min pour trouver ton 1RM thruster\n\nScore 2 : ta meilleure charge réussie (kg)",link={"k":"lift","mv":"Thruster","r":1})])
+# Box fermée (Timoté, 8 déc.) : pas de WOD
+for d in ["2026-12-31","2027-01-01"]:P[d]=None
 out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-08","from":"2026-12-14","to":"2027-01-04","wods":P}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)

@@ -183,30 +183,8 @@
     }
    ]
   },
-  "2026-12-31": {
-   "fmt": "fortime",
-   "title": "Erg × Air Squats",
-   "type": "time",
-   "cap": "",
-   "parts": [
-    {
-     "n": "WOD",
-     "t": "3 rounds for time\n1 600/2 000 m BikeErg ou 800/1 000 m Row\n80 air squats\n\nScore : temps total"
-    }
-   ]
-  },
-  "2027-01-01": {
-   "fmt": "fortime",
-   "title": "Deadlift × Push-up",
-   "type": "time",
-   "cap": "12 min",
-   "parts": [
-    {
-     "n": "WOD",
-     "t": "4 rounds for time · cap 12\n25 deadlifts (56/84 kg, RX+ 70/100 kg)\n25 push-ups\n\nScore : temps total"
-    }
-   ]
-  },
+  "2026-12-31": null,
+  "2027-01-01": null,
   "2027-01-02": {
    "fmt": "",
    "title": "BikeErg Watts",
