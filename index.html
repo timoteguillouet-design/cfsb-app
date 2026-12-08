@@ -870,8 +870,8 @@ setInterval(()=>{try{fix1207()}catch(e){}},2500);
 /* Rattrapage : les scores déjà saisis sur un WOD relié (ou reconnu) sont ajoutés aux PR, avec la mention PR ! si c'était un record */
 let prBF='';function prBackfill(){if(!S.session||!WK)return;if(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready))return;if(prBF===S.session)return;prBF=S.session;let ch=false;
  (S.scores||[]).filter(x=>x.uid===S.session).sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(x=>{const w=WS(x);if(!w)return;const lk=w.link||autoLink(w);if(!lk)return;const P=PRS();
-  if(lk.k==='lift'){const kg=parseFloat(String(x.val).replace(',','.'));if(!(kg>0)||(P[lk.mv]||[]).some(e=>e.sid===x.id))return;const before=rm(lk.mv,lk.r);(P[lk.mv]=P[lk.mv]||[]).push({d:x.date,ts:Date.now(),sid:x.id,sets:[{r:lk.r,kg}]});if(before&&kg>before)x.pr=true;ch=true}
-  else{if((P[lk.n]||[]).some(e=>e.sid===x.id))return;const old=wkBest(lk.n,lk.s);(P[lk.n]=P[lk.n]||[]).push({d:x.date,v:lk.s==='load'?String(x.val).replace(',','.'):x.val,rx:x.div==='rx',note:x.note||'',ts:Date.now(),sid:x.id});const nb=wkBest(lk.n,lk.s);if(old&&lk.s!=='other'&&nb!==old&&nb.rx>=old.rx)x.pr=true;ch=true}});
+  if(lk.k==='lift'){const kg=parseFloat(String(x.val).replace(',','.'));if(!(kg>0)||(P[lk.mv]||[]).some(e=>e.sid===x.id))return;LKX=x.id;const before=rm(lk.mv,lk.r);LKX=null;(P[lk.mv]=P[lk.mv]||[]).push({d:x.date,ts:Date.now(),sid:x.id,sets:[{r:lk.r,kg}]});if(before&&kg>before)x.pr=true;ch=true}
+  else{if((P[lk.n]||[]).some(e=>e.sid===x.id))return;LKX=x.id;const old=wkBest(lk.n,lk.s);LKX=null;(P[lk.n]=P[lk.n]||[]).push({d:x.date,v:lk.s==='load'?String(x.val).replace(',','.'):x.val,rx:x.div==='rx',note:x.note||'',ts:Date.now(),sid:x.id});const nb=wkBest(lk.n,lk.s);if(old&&lk.s!=='other'&&nb!==old&&nb.rx>=old.rx)x.pr=true;ch=true}});
  if(ch){save();render()}}
 setInterval(()=>{try{prBackfill()}catch(e){}},3000);
 function scoreCmp(w,a,b){const t=w.type;if(UNRANK.includes(t))return(ORD[a.div]-ORD[b.div])||String(a.id).localeCompare(String(b.id));const hi=t!=='time';return(ORD[a.div]-ORD[b.div])||(hi?num(t,b.val)-num(t,a.val):num(t,a.val)-num(t,b.val))}
@@ -3912,7 +3912,7 @@ const PRS=(id=S.session)=>(S.prs[id]=S.prs[id]||{});
 function dn(id,fb){const m=mem(id);if(!m)return fb||'Ancien membre';const p=m.useNick&&m.surnom?m.surnom:(m.prenom+' '+(m.nom||'')).trim();return p}
 function av(id,sz=36){const m=mem(id);const st=`width:${sz}px;height:${sz}px`;if(m&&m.photo)return`<img loading="lazy" decoding="async" class="av" style="${st}" src="${esc(m.photo)}" alt="">`;const t=m?(m.useNick&&m.surnom?m.surnom.slice(0,2):(m.prenom[0]+((m.nom||'')[0]||''))):'?';const hu=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);return`<span class="av" style="${st};font-size:${Math.round(sz*.38)}px;background:hsl(${hu} 45% 42%)" aria-hidden="true">${esc(t.toUpperCase())}</span>`}
 function dnH(id,fb){const m=mem(id),p=esc(dn(id,fb));return S.role==='coach'&&m&&m.useNick&&m.surnom?p+` <small style="display:inline;color:var(--mute)">(${esc((m.prenom+' '+(m.nom||'')).trim())})</small>`:p}
-function best(m,id=S.session){if(LOAD.has(m)){const v=rm(m,1,id);return v?{v}:null}const h=PRS(id)[m];if(!h||!h.length)return null;const t=TIMEB.has(m);return h.reduce((a,b)=>{const x=t?num('time',a.v):parseFloat(a.v),y=t?num('time',b.v):parseFloat(b.v);return t?(y<x?b:a):(y>x?b:a)})}
+function best(m,id=S.session){if(LOAD.has(m)){const v=rm(m,1,id);return v?{v}:null}const h=hist(m,id);if(!h||!h.length)return null;const t=TIMEB.has(m);return h.reduce((a,b)=>{const x=t?num('time',a.v):parseFloat(a.v),y=t?num('time',b.v):parseFloat(b.v);return t?(y<x?b:a):(y>x?b:a)})}
 /* Classement de la box séparé femmes / hommes */
 function lbSex(L,row,empty){if(!L.length)return empty;return[['H','HOMMES'],['F','FEMMES']].map(([k,l])=>{const G=L.filter(x=>(x.m.sexe==='F'?'F':'H')===k);return G.length?`<div class="lbband lbsx">${l}<small>${G.length}</small></div>`+G.map((x,i)=>row(x,i)).join(''):''}).join('')}
 function boxPR(mv,ld,t){
@@ -3923,9 +3923,16 @@ const RMS=[1,2,3,5,10];let LF={mode:'c',sets:5,reps:5,kg:'',rows:[]},pctN=1;
 const setsOf=e=>e.sets||[{r:1,kg:+e.v}];
 const MANN=[1,2,3,5,10];let editPR=false;
 const MAN=(mv,id=S.session)=>{const P=PRS(id);P.__man=P.__man||{};return P.__man[mv]=P.__man[mv]||{}};
+/* Scores saisis sur les WODs reliés : comptés dans les records et le classement de la box, même si le membre n'a pas rouvert l'appli */
+let LKC=null,LKK='',LKX=null;function lkIndex(){if(!WK)return{};const sg=(S.scores||[]).map(x=>x.id+':'+x.val+':'+(x.w||0)).join('|')+'#'+Object.keys(S.wods||{}).length;if(LKC&&LKK===sg)return LKC;const I={};
+ (S.scores||[]).forEach(x=>{try{const w=WS(x);if(!w)return;const lk=w.link||autoLink(w);if(!lk)return;let k,e;
+  if(lk.k==='lift'){const kg=parseFloat(String(x.val).replace(',','.'));if(!(kg>0))return;k=lk.mv;e={d:x.date,ts:9e15,sid:x.id,sets:[{r:lk.r,kg}]}}
+  else{if(x.val==null||x.val==='')return;k=lk.n;e={d:x.date,v:lk.s==='load'?String(x.val).replace(',','.'):x.val,rx:x.div==='rx',note:x.note||'',ts:Date.parse(x.date)||0,sid:x.id}}
+  ((I[k]=I[k]||{})[x.uid]=I[k][x.uid]||[]).push(e)}catch(e){}});LKC=I;LKK=sg;return I}
+function hist(k,id){const h=PRS(id)[k]||[],X=(lkIndex()[k]||{})[id];if(!X)return h;const ids=new Set(h.map(e=>e.sid).filter(Boolean));const add=X.filter(e=>!ids.has(e.sid)&&e.sid!==LKX);return add.length?h.concat(add):h}
 function rm(mv,n,id=S.session){const M=MAN(mv,id),since=M[n]?M[n].ts:0;let b=M[n]?M[n].kg:0;
  MANN.filter(k=>k>n&&M[k]).forEach(k=>{if(M[k].kg>b)b=M[k].kg});
- (PRS(id)[mv]||[]).forEach(e=>{if(since&&!((e.ts||0)>since))return;setsOf(e).forEach(x=>{if(x.r>=n&&x.kg>b)b=x.kg})});return b||null}
+ hist(mv,id).forEach(e=>{if(since&&!((e.ts||0)>since))return;setsOf(e).forEach(x=>{if(x.r>=n&&x.kg>b)b=x.kg})});return b||null}
 const kgf=v=>String(v).replace('.',',');
 function syncRows(){while(LF.rows.length<LF.sets){const l=LF.rows[LF.rows.length-1];LF.rows.push({r:l?l.r:LF.reps,kg:l?l.kg:''})}LF.rows.length=LF.sets}
 function prHist(mv){const M=MAN(mv),out=[];
@@ -3965,7 +3972,7 @@ const CATS=[['barbell','Barbell'],['gym','Gym'],['endurance','Endurance'],['girl
 const SCL={time:'Temps',reps:'Reps',rounds:'Rounds + reps',load:'Charge (kg)',hold:'Temps tenu',dist:'Distance',other:'Score libre'};
 const wkKey=(c,it)=>'wk:'+c+':'+(it.y?it.y+' ':'')+it.n;
 const wkName=(c,it)=>c==='open'?'Open '+it.n:c==='games'?'Games '+it.y+' · '+it.n:it.n;
-function wkBest(k,t,id=S.session){const h=PRS(id)[k];if(!h||!h.length)return null;if(t==='other')return h.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+function wkBest(k,t,id=S.session){const h=hist(k,id);if(!h||!h.length)return null;if(t==='other')return h.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
  const better=(a,b)=>t==='time'?num(t,a.v)<num(t,b.v):num(t,a.v)>num(t,b.v);
  return h.reduce((a,b)=>(b.rx&&!a.rx)||(b.rx===a.rx&&better(b,a))?b:a)}
 const wfmt=(t,v,u)=>t==='dist'?esc(String(v).replace('.',','))+' '+(u||''):t==='load'?esc(String(v).replace('.',','))+' kg':t==='reps'?esc(v)+' reps':esc(v);
@@ -4204,8 +4211,8 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
   if(s)Object.assign(s,{val:v,div,sex,note,feel});else S.scores.push(Object.assign({id:'s'+Date.now(),uid:S.session,date:S.date,name:S.me,val:v,div,sex,note,feel,bumps:[],com:[]},wI?{w:wI}:{}));
   const sc=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);let prMsg=null,prVal='';
   const lk=w.link||autoLink(w);if(lk&&sc){const P=PRS();
-   if(lk.k==='lift'){const kg=parseFloat(String(v).replace(',','.'));P[lk.mv]=(P[lk.mv]||[]).filter(x=>x.sid!==sc.id);const before=rm(lk.mv,lk.r);P[lk.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:lk.r,kg}]});if(kg>0&&rm(lk.mv,lk.r)>(before||0)&&before){prMsg=lk.mv+' ('+lk.r+' RM)';prVal=kg+' kg'}}
-   else{const k=lk.n,t=lk.s;P[k]=(P[k]||[]).filter(x=>x.sid!==sc.id);const old=wkBest(k,t);P[k].push({d:S.date,v:t==='load'?String(v).replace(',','.'):v,rx:div==='rx',note,ts:Date.now(),sid:sc.id});const nb=wkBest(k,t);if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx){prMsg=lk.name;prVal=String(v)+(t==='load'?' kg':'')+(div==='rx'?' · RX':'')}}}
+   if(lk.k==='lift'){const kg=parseFloat(String(v).replace(',','.'));P[lk.mv]=(P[lk.mv]||[]).filter(x=>x.sid!==sc.id);LKX=sc.id;const before=rm(lk.mv,lk.r);LKX=null;P[lk.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:lk.r,kg}]});if(kg>0&&rm(lk.mv,lk.r)>(before||0)&&before){prMsg=lk.mv+' ('+lk.r+' RM)';prVal=kg+' kg'}}
+   else{const k=lk.n,t=lk.s;P[k]=(P[k]||[]).filter(x=>x.sid!==sc.id);LKX=sc.id;const old=wkBest(k,t);LKX=null;P[k].push({d:S.date,v:t==='load'?String(v).replace(',','.'):v,rx:div==='rx',note,ts:Date.now(),sid:sc.id});const nb=wkBest(k,t);if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx){prMsg=lk.name;prVal=String(v)+(t==='load'?' kg':'')+(div==='rx'?' · RX':'')}}}
   if(sc)sc.pr=!!prMsg;scoreOpen=false;render();{const bB=badgeCrossed(bN0);if(bB){celebrate('Badge '+bB[1]+' débloqué !',bB[4]+(prMsg?' Et en prime, nouveau PR sur '+prMsg+'.':''),prMsg||null,prVal);return}}if(prMsg){celebrate('Nouveau PR !',pick(PR_MSG).replace('{m}',prMsg),prMsg,prVal);return}const g=sessUser().goal,after=weekCount(S.date);
   if(before<g&&after>=g)celebrate('Objectif atteint !',pick(GOAL_MSG).replace('{n}',g));else toast((g>after?`Score enregistré · ${after}/${g} cette semaine`:'Score enregistré')+(w.link||autoLink(w)?' · ajouté à tes PR':''))}
  else if(f.dataset.cf){const i=f.querySelector('input'),v=i.value.trim();if(!v)return;{const sc=S.scores.find(x=>x.id===f.dataset.cf);sc.com.push({u:S.session,n:S.me,t:v});cmNotify(sc,v)}render();const n=V.querySelector('[data-cf] input');n&&n.focus()}
