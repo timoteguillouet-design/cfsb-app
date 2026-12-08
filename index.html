@@ -5075,6 +5075,9 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
  function upd(){const ang=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(+window.orientation||0),was=on(),y=was?document.body.scrollTop:window.scrollY;
   H.classList.remove('lkL','lkR');if(mq.matches)H.classList.add(ang===270||ang===-90?'lkR':'lkL');
   const now=on();if(now!==was)requestAnimationFrame(()=>{if(now)document.body.scrollTop=y;else oS(0,y)})}
- upd();addEventListener('resize',upd);addEventListener('orientationchange',()=>setTimeout(upd,60));try{screen.orientation.addEventListener('change',upd)}catch(e){}})();</script>
+ upd();addEventListener('resize',upd);addEventListener('orientationchange',()=>setTimeout(upd,60));try{screen.orientation.addEventListener('change',upd)}catch(e){}})();
+/* Notification push « suivi nutrition » : ouvre directement l'espace concerné */
+(function(){let q=null;try{q=new URLSearchParams(location.search).get('nu')}catch(e){}if(!q)return;let n=0;const t=setInterval(()=>{if(++n>75){clearInterval(t);return}if(!S.session||(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready)))return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}if(chalOf(q))chalOpen(q)},400)})();
+</script>
 <script src="cloud.js"></script>
 </body></html>
