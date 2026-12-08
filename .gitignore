@@ -1,0 +1,7 @@
+
+native/node_modules/
+native/android/keystore.properties
+native/android/local.properties
+*.jks
+native/android/**/build/
+native/android/.gradle/

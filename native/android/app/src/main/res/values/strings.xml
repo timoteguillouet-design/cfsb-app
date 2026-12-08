@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CFSB</string>
+    <string name="title_activity_main">CFSB</string>
+    <string name="package_name">fr.crossfitsamarobriva.app</string>
+    <string name="custom_url_scheme">fr.crossfitsamarobriva.app</string>
+</resources>
