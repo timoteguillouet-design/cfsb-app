@@ -1,4 +1,42 @@
 {
  "info": "Journées spéciales affichées dans le calendrier de l’appli (fêtes, causes, événements). Clé = date AAAA-MM-JJ. th : noel | ny | rose | cause | event. e : emoji, t : titre, x : texte (jour sans WOD), b : texte court du bandeau (jour avec WOD), tiles : [[emoji, titre, sous-titre, \"mob\" pour lancer la mobilité]], sig : signature, bg/ac : couleurs perso (facultatif). Noël et nouvel an 2026 sont intégrés à l’appli.",
- "days": {}
+ "days": {
+  "2027-02-06": {
+   "th": "event",
+   "bg": "radial-gradient(circle at 50% -10%,rgba(255,214,102,.55) 0%,transparent 55%),radial-gradient(circle at 100% 100%,rgba(225,38,28,.45) 0%,transparent 50%),linear-gradient(170deg,#0b1433 0%,#16285a 60%,#0b1433 100%)",
+   "ac": "#ffd666",
+   "big": "10",
+   "bigs": "ANS · 2017 – 2027",
+   "e": "🎂",
+   "t": "Joyeux anniversaire CFSB !",
+   "x": "Il y a 10 ans, la box ouvrait ses portes. Aujourd’hui on fête ça deux fois : la compétition à la box, puis la soirée tous ensemble.",
+   "b": "10 ans de la box aujourd’hui : CFSB Games à la box, puis la soirée des 10 ans au Point!Bar dès 20h30.",
+   "bt": 1,
+   "tiles": [
+    [
+     "🏆",
+     "CFSB Games",
+     "Compétition à la box · viens encourager",
+     "ev"
+    ],
+    [
+     "🥂",
+     "Soirée des 10 ans",
+     "Dès 20h30 · Point!Bar",
+     "ev"
+    ],
+    [
+     "👔",
+     "Dress code",
+     "Chic avec un détail sport"
+    ],
+    [
+     "❤️",
+     "Merci à vous",
+     "10 ans que vous faites vivre la box"
+    ]
+   ],
+   "sig": "10 ans que ça change la vie."
+  }
+ }
 }
