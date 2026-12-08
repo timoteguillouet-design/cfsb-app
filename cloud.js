@@ -454,7 +454,7 @@
       }
       const m = me(); if (m && CL.user.email) m.email = CL.user.email;
       CFSB.S.session = uid();
-      if (isStaff()) { try { CFSB.S.code = await CL.getCode(); } catch (e) {} }
+      if (isStaff()) { try { CFSB.S.code = await CL.getCode(); rerender(); } catch (e) {} }
       // Athlète du mois de novembre (désigné début décembre) si aucun n'est encore publié
       if (role() === 'admin' && window.CFSB_SEED && !CFSB.S.aotm && !localStorage.getItem('cfsb-aotm-seed')) {
         CFSB.S.aotm = window.CFSB_SEED.aotm; localStorage.setItem('cfsb-aotm-seed', '1'); CL.ready = true; CL.push();
