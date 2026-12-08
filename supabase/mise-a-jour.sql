@@ -169,18 +169,21 @@ on conflict do nothing;
 -- Déclencheur : commentaire sur un score, événement publié
 create or replace function public.push_on_docs() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare n int; o int; c jsonb;
+declare n int; o int; i int; c jsonb;
 begin
   if new.col = 'scores' and tg_op = 'UPDATE' then
     n := coalesce(jsonb_array_length(new.data->'com'), 0);
     o := coalesce(jsonb_array_length(old.data->'com'), 0);
     if n > o and new.owner is not null then
-      c := new.data->'com'->(n - 1);
-      if coalesce(c->>'u', '') <> new.owner::text then
-        perform public.push_send(array[new.owner],
-          '💬 ' || coalesce(nullif(c->>'n', ''), 'Quelqu''un') || ' a commenté ton score',
-          left(coalesce(c->>'t', ''), 140), '/?d=' || coalesce(new.data->>'date', ''), 'com-' || new.id, 'cm');
-      end if;
+      -- une notification par nouveau commentaire (même plusieurs de la même personne)
+      for i in o .. n - 1 loop
+        c := new.data->'com'->i;
+        if coalesce(c->>'u', '') <> new.owner::text then
+          perform public.push_send(array[new.owner],
+            '💬 ' || coalesce(nullif(c->>'n', ''), 'Quelqu''un') || ' a commenté ton score',
+            left(coalesce(c->>'t', ''), 140), '/?d=' || coalesce(new.data->>'date', ''), 'com-' || new.id || '-' || coalesce(c->>'id', i::text), 'cm');
+        end if;
+      end loop;
     end if;
   elsif new.col = 'events' then
     perform public.push_events();
