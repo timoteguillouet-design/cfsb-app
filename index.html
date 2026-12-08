@@ -2155,7 +2155,7 @@ function gymView(){const G=gymDone();
 
 
 /* ===== MOBILITÉ : bibliothèque, test, programme ===== */
-const MZN={chev:['Chevilles & mollets','🦶'],hanc:['Hanches','🦋'],isch:['Ischios & chaîne arrière','🦵'],epau:['Épaules','🙆'],thor:['Dos & thoracique','🐈'],poig:['Poignets & avant-bras','✋'],cou:['Nuque & trapèzes','🙂']};
+const MZN={chev:['Chevilles & mollets','🦶'],hanc:['Hanches','🦋'],isch:['Ischios & chaîne postérieure','🦵'],epau:['Épaules','🙆'],thor:['Dos & thoracique','🐈'],poig:['Poignets & avant-bras','✋'],cou:['Nuque & trapèzes','🙂']};
 // [nom, consigne, unilatéral (côté G puis D), zones]
 const LIBALL=[
 ['Cercles de chevilles','Grands cercles lents dans les deux sens.',1,'chev'],
@@ -2583,7 +2583,7 @@ const LIB=LIBALL.filter(e=>exEq(e)==='sans');
 /* Test de mobilité : 11 tests, notés de 0 à 100 (par côté quand il y en a deux). À refaire chaque mois dans les mêmes conditions. */
 // {id,n,q (qualité testée),z (zones),s (deux côtés),ok,no,goal,L (5 niveaux, du plus faible au meilleur) ou ang (mesure en degrés),yt}
 const MTEST=[
-{id:'fwd',n:'Flexion avant debout',q:'Souplesse de la chaîne arrière',z:'isch',s:1,ok:['Jambes tendues, un pied devant l’autre (le test concerne la jambe de devant)','Descends lentement et tiens la position basse 5 s'],no:['Plier les genoux'],goal:'Poser les paumes à plat au sol',L:['Mains au-dessus des genoux','Mains à mi-tibias','Doigts aux chevilles','Doigts au sol','Paumes à plat au sol'],yt:'sXLPv8piNG4'},
+{id:'fwd',n:'Flexion avant debout',q:'Souplesse de la chaîne postérieure',z:'isch',s:1,ok:['Jambes tendues, un pied devant l’autre (le test concerne la jambe de devant)','Descends lentement et tiens la position basse 5 s'],no:['Plier les genoux'],goal:'Poser les paumes à plat au sol',L:['Mains au-dessus des genoux','Mains à mi-tibias','Doigts aux chevilles','Doigts au sol','Paumes à plat au sol'],yt:'sXLPv8piNG4'},
 {id:'ext',n:'Le gel au mur',q:'Rotation externe de l’épaule',z:'epau',s:1,ok:['Assis dos au mur, jambes fléchies : bas du dos, haut du dos et tête collés','Bras en chandelier, coudes à 90°, coudes et épaules contre le mur'],no:['Bas du dos qui se décolle du mur'],goal:'Poser le dos des mains et les poignets à plat contre le mur',L:['Avant-bras très loin du mur','Mains à mi-chemin','Bout des doigts au mur','Mains au mur, poignets décollés','Dos des mains et poignets à plat'],yt:''},
 {id:'wiz',n:'Bras au-dessus de la tête',q:'Flexion de l’épaule',z:'epau thor',s:1,ok:['Assis dos au mur, jambes fléchies : bas du dos, haut du dos et tête collés','Monte un bras tendu vers le haut, paume vers l’avant'],no:['Cambrer : le bas du dos se décolle du mur'],goal:'Poser le dos de la main et le poignet contre le mur, bras tendu',L:['Bras loin devant la tête','Bras à mi-chemin','Bout des doigts au mur','Main au mur, coude plié','Main et poignet à plat, bras tendu'],yt:'kJOQ1QAmb5o'},
 {id:'strad',n:'Écart des jambes',q:'Ouverture des adducteurs',z:'hanc isch',s:0,ok:['Assis au sol, jambes tendues, écarte-les au maximum','Pose le bord du téléphone contre l’intérieur d’une cuisse, mets à zéro, puis fais-le glisser jusqu’à l’autre cuisse'],no:['Plier les genoux'],goal:'Mesurer l’angle entre tes deux jambes',ang:{lab:['Angle entre les jambes'],min:40,max:150},yt:''},
