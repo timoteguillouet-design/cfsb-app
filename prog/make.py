@@ -1,11 +1,8 @@
 import json
 def W(title,fmt,typ,wod,stim='',vers='',coach='',focus='',cap='',link=None,more=None):
-    parts=[]
-    if stim:parts.append({"n":"Stimulus","t":stim})
-    parts.append({"n":"WOD","t":wod})
-    if vers:parts.append({"n":"Versions","t":vers})
-    if coach:parts.append({"n":"Échauffement & skills","t":coach})
-    if focus:parts.append({"n":"Focus","t":focus})
+    # Règle de Timoté : uniquement le WOD (jamais de stimulus, versions, notes de coaching ni accessoires)
+    wod=wod.split("\n\nAccessoire")[0]
+    parts=[{"n":"WOD","t":wod}]
     w={"fmt":fmt,"title":title,"type":typ,"cap":cap,"parts":parts}
     if link:w["link"]=link
     if more:w["more"]=more
