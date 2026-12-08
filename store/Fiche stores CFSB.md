@@ -53,8 +53,8 @@ L'inscription demande le code de la box, donné à l'accueil. Pas de publicité,
 CrossFit Samarobriva · Ça change la vie.
 
 ## Visuels (dossier « store » du dépôt GitHub cfsb-app)
-- Captures iPhone 6,7" (1290 × 2796) : apple-6.7-1.png à apple-6.7-5.png
-- Captures Google Play (1080 × 1920) : google-1.png à google-5.png
+- Captures iPhone 6,7" (1290 × 2796) : apple-6.7-1.png à apple-6.7-8.png
+- Captures Google Play (1080 × 1920) : google-1.png à google-8.png
 - Bannière Google Play (1024 × 500) : google-banniere-1024x500.png
 - Icône 1024 × 1024 (Apple) et 512 × 512 (Google) : icone-1024.png, icone-512.png
 - Les noms visibles sur les captures sont fictifs.
