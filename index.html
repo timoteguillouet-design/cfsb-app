@@ -3575,7 +3575,7 @@ const NTIPS=[
 ['🧾','Le semainier','Note pendant une semaine tout ce que tu manges et bois, puis montre-le à un coach CFSB. En 10 minutes, on repère ensemble ce qui bloque. C’est souvent un détail qui change tout.'],
 ['🚀','Action et répétition','Bien manger n’est pas compliqué, c’est une affaire de bon sens, de discipline et de régularité. Choisis UN conseil cette semaine et applique-le tous les jours. La semaine prochaine, on en ajoute un.']];
 const NUTRI_DAYS=90;
-function nutriOk(id=S.session){const m=mem(id);if(!m)return false;if(typeof chalOf==='function'&&chalOf(id))return true;if(S.role==='coach'&&id===S.session)return true;if(m.nutri)return true;return!!m.joined&&(pd(TODAY)-pd(m.joined))/864e5>=NUTRI_DAYS}
+function nutriOk(id=S.session){return true;/* espace nutrition ouvert à tous, y compris les nouveaux membres */const m=mem(id);if(!m)return false;if(typeof chalOf==='function'&&chalOf(id))return true;if(S.role==='coach'&&id===S.session)return true;if(m.nutri)return true;return!!m.joined&&(pd(TODAY)-pd(m.joined))/864e5>=NUTRI_DAYS}
 function nutriLeft(id=S.session){const m=mem(id);if(!m||!m.joined)return NUTRI_DAYS;return Math.max(0,Math.ceil(NUTRI_DAYS-(pd(TODAY)-pd(m.joined))/864e5))}
 const ntWeek=()=>Math.floor((pd(TODAY)-pd('2026-01-05'))/(7*864e5));
 const ntIdx=()=>((ntWeek()%NTIPS.length)+NTIPS.length)%NTIPS.length;
