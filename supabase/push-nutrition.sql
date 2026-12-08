@@ -47,7 +47,7 @@ $$;
 
 create or replace function public.push_on_nu() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare np int; nl int; nf int; coach text; f jsonb;
+declare np int; nl int; nf int; coach text; f jsonb; nn jsonb;
 begin
   if new.col = 'chal' then
     coach := coalesce(nullif(new.data->>'coach', ''), new.data->>'by');
@@ -55,6 +55,14 @@ begin
     nl := public.nu_new(new.data->'plans',  case when tg_op = 'UPDATE' then old.data->'plans' end);
     if np > 0 then perform public.push_nu(new.owner, coach, case when np = 1 then 'une photo' else np || ' photos' end, 'ph'); end if;
     if nl > 0 then perform public.push_nu(new.owner, coach, case when nl = 1 then 'un plan alimentaire' else nl || ' documents (plan alimentaire)' end, 'pl'); end if;
+    -- Conseil du coach ajouté à un rendez-vous → le membre
+    for nn in select e from jsonb_array_elements(case when jsonb_typeof(new.data->'notes') = 'array' then new.data->'notes' else '[]' end) e
+       where coalesce(e->>'by', '') <> new.owner::text
+         and not exists (select 1 from jsonb_array_elements(case when tg_op = 'UPDATE' and jsonb_typeof(old.data->'notes') = 'array' then old.data->'notes' else '[]' end) x where x->>'id' = e->>'id')
+    loop
+      perform public.push_send(array[new.owner], '💬 Conseil de ' || coalesce(public.nu_first(nullif(nn->>'by', '')::uuid), 'ton coach'),
+        left(coalesce(nn->>'txt', ''), 160), '/?nu=' || new.owner, 'nu-' || new.owner || '-note');
+    end loop;
     nf := public.nu_new(new.data->'fb', case when tg_op = 'UPDATE' then old.data->'fb' end);
     if nf > 0 then
       f := new.data->'fb'->(jsonb_array_length(new.data->'fb') - 1);
