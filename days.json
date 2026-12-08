@@ -1,0 +1,4 @@
+{
+ "info": "Journées spéciales affichées dans le calendrier de l’appli (fêtes, causes, événements). Clé = date AAAA-MM-JJ. th : noel | ny | rose | cause | event. e : emoji, t : titre, x : texte (jour sans WOD), b : texte court du bandeau (jour avec WOD), tiles : [[emoji, titre, sous-titre, \"mob\" pour lancer la mobilité]], sig : signature, bg/ac : couleurs perso (facultatif). Noël et nouvel an 2026 sont intégrés à l’appli.",
+ "days": {}
+}
