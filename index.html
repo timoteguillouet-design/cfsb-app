@@ -1764,18 +1764,18 @@ function quizClick(t,d){
 
 /* ===== ERGOS ===== */
 const ERG={m:'row',d:2000,t:'8:00',run:400,u:'lb',v:''};
-const ERGM={row:['Rameur',500,1],ski:['SkiErg',500,1],bike:['BikeErg',1000,0],run:['Course',1000,0]};
+const ERGM={row:['Rameur',500,1],ski:['SkiErg',500,1],bike:['BikeErg',1000,2],run:['Course',1000,0]};
 const parseT=s=>{s=String(s||'').trim().replace(',','.');if(!s)return 0;const p=s.split(':').map(Number);if(p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
 const fmtS=x=>{if(!isFinite(x)||x<=0)return'–';const m=Math.floor(x/60),s=Math.round(x%60);return s===60?(m+1)+':00':m+':'+String(s).padStart(2,'0')};
 function ergRes(){const M=ERGM[ERG.m],t=parseT(ERG.t),d=+ERG.d;if(!t||!d)return'<p class="mnote" style="margin:0">Entre une distance et un temps (par exemple 8:00).</p>';
  const pace=t/d*M[1];let out=`<div class="ergk"><div><small>Allure</small><b>${fmtS(pace)}</b><span>/${M[1]===1000?'km':'500 m'}</span></div>`;
  if(ERG.m==='run'){out+=`<div><small>Vitesse</small><b>${(d/t*3.6).toFixed(1).replace('.',',')}</b><span>km/h</span></div>`}
- if(M[2]){const w=2.8/Math.pow(t/d,3),cal=(w*4*0.8604+300)*t/3600;out+=`<div><small>Puissance</small><b>${Math.round(w)}</b><span>watts</span></div><div><small>Calories</small><b>${Math.round(cal)}</b><span>≈ sur l’effort</span></div>`}
+ if(M[2]){const w=2.8/Math.pow(t/d*(M[2]===2?2:1),3),cal=(w*4*0.8604+300)*t/3600;out+=`<div><small>Puissance</small><b>${Math.round(w)}</b><span>watts</span></div><div><small>Calories</small><b>${Math.round(cal)}</b><span>≈ sur l’effort</span></div>`}
  out+='</div>';
  if(ERG.m!=='run'){const rows=[100,250,500,1000,2000,5000].map(x=>`<tr><td>${x>=1000?x/1000+' km':x+' m'}</td><td>${fmtS(pace*x/M[1])}</td></tr>`).join('');out+=`<table class="ergt"><tr><th>À cette allure</th><th>Temps</th></tr>${rows}</table>`}
  else{const rows=[[400,'400 m'],[800,'800 m'],[1609,'1 mile'],[5000,'5 km'],[10000,'10 km']].map(([x,l])=>`<tr><td>${l}</td><td>${fmtS(pace*x/1000)}</td></tr>`).join('');out+=`<table class="ergt"><tr><th>À cette allure</th><th>Temps</th></tr>${rows}</table>`}
  return out}
-const ERQ=[['run',1,'m de course'],['row',1.25,'m de rameur'],['ski',1.25,'m de SkiErg'],['bike',2.5,'m de BikeErg'],['crh',1/20,'cal rameur (homme)'],['crf',.75/20,'cal rameur (femme)'],['cbh',.75/20,'cal Assault / Echo Bike (homme)'],['cbf',.6/20,'cal Assault / Echo Bike (femme)']];
+const ERQ=[['run',1,'m de course'],['row',1.25,'m de rameur'],['ski',1.25,'m de SkiErg'],['bike',2.5,'m de BikeErg'],['crh',1/20,'cal rameur (homme)'],['crf',.75/20,'cal rameur (femme)'],['cgh',1/20,'cal BikeErg (homme)'],['cgf',.75/20,'cal BikeErg (femme)'],['cbh',.75/20,'cal Assault / Echo Bike (homme)'],['cbf',.6/20,'cal Assault / Echo Bike (femme)']];
 function ergEq(){const r=+ERG.run||0;return`<div class="ergq ergqi">${ERQ.map(([k,f,u])=>`<label><input type="number" inputmode="decimal" data-erq="${k}" value="${r?Math.round(r*f):''}" aria-label="${u}"><span>${u}</span></label>`).join('')}</div>`}
 function convRes(){const v=parseFloat(String(ERG.v).replace(',','.'));if(isNaN(v))return'';const C={lb:[v*0.4536,'kg',1],in:[v*2.54,'cm',0],ft:[v*0.3048,'m',2],mi:[v*1.609,'km',2],kgl:[v/0.4536,'lb',0]};const[r,u,dg]=C[ERG.u];return`= <b>${r.toFixed(dg).replace('.',',')} ${u}</b>`}
 const _ergcss=1;function ergoView(){const sel=k=>`<button class="${ERG.m===k?'on':''}" data-erm="${k}">${ERGM[k][0]}</button>`;
@@ -1786,7 +1786,7 @@ const _ergcss=1;function ergoView(){const sel=k=>`<button class="${ERG.m===k?'on
  <div class="card"><h2>Équivalences en WOD</h2><p style="margin:4px 0 10px;color:var(--mute);font-size:14px">Les repères les plus utilisés en box pour remplacer la course. Ton coach peut les ajuster.</p><p class="mnote" style="margin:0 0 8px">Modifie n’importe quelle case : toutes les autres se recalculent (mètres ↔ calories).</p><div id="ergeq">${ergEq()}</div></div>
  <div class="card"><h2>Convertisseur</h2><p style="margin:4px 0 10px;color:var(--mute);font-size:14px">Pour les WODs écrits en unités américaines.</p><div class="ergin"><div><label for="erv">Valeur</label><input id="erv" data-erg="v" inputmode="decimal" value="${esc(ERG.v)}" placeholder="135"></div><div><label for="eru">Unité</label><select id="eru" data-erg="u">${[['lb','livres (lb) → kg'],['kgl','kg → livres (lb)'],['in','pouces (in) → cm'],['ft','pieds (ft) → m'],['mi','miles → km']].map(([k,l])=>`<option value="${k}"${ERG.u===k?' selected':''}>${l}</option>`).join('')}</select></div></div><p id="convres" class="convres">${convRes()}</p>
  <div class="ergmini"><span>95 lb = 43 kg</span><span>135 lb = 61 kg</span><span>225 lb = 102 kg</span><span>24 in = 61 cm</span><span>20 in = 51 cm</span><span>10 ft = 3 m</span></div></div>
- <p class="mnote">Puissance et calories : formules officielles Concept2 (rameur et SkiErg). Les équivalences sont des repères, pas des vérités absolues.</p>`}
+ <p class="mnote">Puissance et calories : formules officielles Concept2 (rameur, SkiErg et BikeErg). Les équivalences sont des repères, pas des vérités absolues.</p>`}
 function ergInput(e){const q=e.target.dataset.erq;if(q){const f=(ERQ.find(x=>x[0]===q)||[])[1],v=parseFloat(String(e.target.value).replace(',','.'));ERG.run=isNaN(v)||!f?'':v/f;document.querySelectorAll('[data-erq]').forEach(el=>{if(el!==e.target){const g=ERQ.find(x=>x[0]===el.dataset.erq)[1];el.value=ERG.run===''?'':Math.round(ERG.run*g)}});return true}const k=e.target.dataset.erg;if(!k)return false;ERG[k]=e.target.value;const a=$('ergres');if(a)a.innerHTML=ergRes();const b=$('ergeq');if(b)b.innerHTML=ergEq();const c=$('convres');if(c)c.innerHTML=convRes();return true}
 
 /* ===== PROGRESSIONS GYM ===== */
