@@ -19,7 +19,7 @@
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps'], seeks: ['asks'] };
   // Champs-listes fusionnés à l'enregistrement (jamais écrasés par un appareil pas à jour)
-  const MERGE = { chal: ['photos', 'plans', 'notes', 'rdv'] };
+  const MERGE = { chal: ['photos', 'plans', 'notes', 'rdv', 'mes', 'fb'] };
   const idOf = x => (x && typeof x === 'object' && x.id) ? 'i:' + x.id : 'v:' + J(x);
   function mergeDoc(base, local, server, fields) {
     const out = { ...local };
