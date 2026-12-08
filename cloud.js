@@ -18,6 +18,22 @@
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps'], seeks: ['asks'] };
+  // Champs-listes fusionnés à l'enregistrement (jamais écrasés par un appareil pas à jour)
+  const MERGE = { chal: ['photos', 'plans', 'notes', 'rdv'] };
+  const idOf = x => (x && typeof x === 'object' && x.id) ? 'i:' + x.id : 'v:' + J(x);
+  function mergeDoc(base, local, server, fields) {
+    const out = { ...local };
+    fields.forEach(f => {
+      const B = new Map((base[f] || []).map(x => [idOf(x), x])), L = new Map((local[f] || []).map(x => [idOf(x), x])), S2 = new Map((server[f] || []).map(x => [idOf(x), x]));
+      const res = new Map();
+      L.forEach((v, k) => { if (!(B.has(k) && !S2.has(k))) res.set(k, v); });          // supprimé ailleurs → on respecte
+      S2.forEach((v, k) => { if (!res.has(k) && !(B.has(k) && !L.has(k))) res.set(k, v); }); // ajouté ailleurs → on garde
+      let arr = [...res.values()];
+      if (f === 'rdv') arr = arr.filter(x => typeof x === 'string').sort();
+      if (arr.length || local[f] || server[f]) out[f] = arr;
+    });
+    return out;
+  }
   const STAFF_COLS = ['wods', 'events', 'partners', 'cfg'];
 
   const CL = {
@@ -197,7 +213,19 @@
         else if (error) { failed = true; console.warn('insert', error); }
         else chunk.forEach(d => CL.snap.set(key(d.col, d.id), J(d.data)));
       }
+      let merged = false;
       for (const d of olds) {
+        if (MERGE[d.col]) {
+          // Fusion à 3 voies : on ne perd jamais un élément ajouté depuis un autre appareil
+          try {
+            const { data: row } = await sb.from('docs').select('data').eq('col', d.col).eq('id', d.id).maybeSingle();
+            if (row && row.data) {
+              const base = JSON.parse(CL.snap.get(key(d.col, d.id)) || 'null') || {};
+              const m = mergeDoc(base, d.data, row.data, MERGE[d.col]);
+              if (J(m) !== J(d.data)) { d.data = m; apply(d.col, d.id, m, false); merged = true; }
+            }
+          } catch (e) { console.warn('merge', e); }
+        }
         const { error, count } = await sb.from('docs').update({ data: d.data }, { count: 'exact' }).eq('col', d.col).eq('id', d.id);
         if (error) { failed = true; console.warn('update', error); }
         else CL.snap.set(key(d.col, d.id), J(d.data));
@@ -206,6 +234,7 @@
         const { error } = await sb.from('docs').delete().eq('col', d.col).eq('id', d.id);
         if (error) { failed = true; console.warn('delete', error); } else CL.snap.delete(d.k);
       }
+      if (merged) rerender();
       if (patches.length) await refreshDocs(patches.map(p => p.doc));
       if (failed) { toast('Synchro incomplète, on recharge les données'); await loadAll(); rerender(); }
     } catch (e) {
