@@ -4,18 +4,11 @@
 -- Nécessite la fonction public.push_send (fichier mise-a-jour.sql).
 --
 -- Ajout par le membre (photos, plan / document, bilan InBody, semainier, feedback de la semaine)
---   → son coach référent + Timoté + Pierre
+--   → uniquement son coach référent
 -- Ajout par un coach → le membre
 -- =====================================================================
 
--- Timoté et Pierre (accès à tous les suivis nutrition)
-create or replace function public.nu_heads() returns uuid[]
-language sql stable security definer set search_path = public as $$
-  select coalesce(array_agg(id::uuid), '{}') from public.docs
-   where col = 'members'
-     and lower(coalesce(data->>'prenom', '') || ' ' || coalesce(data->>'nom', '')) ~ '(timot[eé] guillouet|pierre dubois)';
-$$;
-revoke execute on function public.nu_heads() from public, anon, authenticated;
+drop function if exists public.nu_heads();
 
 create or replace function public.nu_first(p uuid) returns text
 language sql stable security definer set search_path = public as $$
@@ -32,10 +25,8 @@ declare actor uuid := auth.uid(); dest uuid[]; who text;
 begin
   if p_member is null then return; end if;
   if actor = p_member then
-    dest := public.nu_heads();
-    if p_coach ~ '^[0-9a-f-]{36}$' then dest := array_append(dest, p_coach::uuid); end if;
-    select coalesce(array_agg(distinct u), '{}') into dest from unnest(dest) u where u <> actor;
-    if array_length(dest, 1) is null then return; end if;
+    if coalesce(p_coach, '') !~ '^[0-9a-f-]{36}$' or p_coach::uuid = actor then return; end if;
+    dest := array[p_coach::uuid];
     who := coalesce(public.nu_first(p_member), 'Un membre');
     perform public.push_send(dest, '🥗 ' || who || ' a ajouté ' || p_what,
       coalesce(p_body, 'Suivi nutrition · touche pour ouvrir son espace'), '/?nu=' || p_member, 'nu-' || p_member || '-' || p_kind);
