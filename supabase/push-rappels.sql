@@ -6,6 +6,7 @@
 --   • Limitation physique signalée → tous les coachs
 --   • Rappel mobilité quotidien à l'heure choisie par le membre (si séance pas faite)
 --   • Veille d'un rendez-vous nutrition (18 h) → le membre
+--   • Le 1er du mois à 11 h : « Ton bilan de … est prêt » (membres actifs le mois précédent)
 -- =====================================================================
 
 create or replace function public.ev_name(p text) returns text
@@ -59,7 +60,7 @@ for each row when (new.col in ('seeks', 'inj')) execute function public.push_on_
 create or replace function public.push_tick() returns void
 language plpgsql security definer set search_path = public as $$
 declare loc timestamp := now() at time zone 'Europe/Paris'; today text := to_char(loc, 'YYYY-MM-DD');
-        tom text := to_char(loc + interval '1 day', 'YYYY-MM-DD'); r record; k int;
+        tom text := to_char(loc + interval '1 day', 'YYYY-MM-DD'); r record; k int; pm text;
 begin
   -- Rappel mobilité : à l'heure choisie (30 min de marge), une fois par jour, seulement si pas encore faite
   for r in
@@ -73,6 +74,21 @@ begin
     perform public.push_send(array[r.id::uuid], '🧘 C''est l''heure de ta mobilité',
       'Quelques minutes pour garder ta routine 💪', '/?t=mob', 'mob-' || today);
   end loop;
+
+  -- Bilan mensuel : le 1er du mois à partir de 11 h, pour ceux qui se sont entraînés le mois précédent
+  if extract(day from loc) = 1 and extract(hour from loc) >= 11 then
+    pm := to_char(loc - interval '1 day', 'YYYY-MM');
+    for r in
+      select owner, count(distinct data->>'date') n from public.docs
+       where col in ('scores', 'logs') and owner is not null and left(coalesce(data->>'date', ''), 7) = pm
+         and not exists (select 1 from public.push_sent p where p.id = 'bilan:' || docs.owner || ':' || pm)
+       group by owner
+    loop
+      insert into public.push_sent (id) values ('bilan:' || r.owner || ':' || pm) on conflict do nothing;
+      perform public.push_send(array[r.owner], '📊 Ton bilan de ' || (array['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'])[extract(month from loc - interval '1 day')::int] || ' est prêt',
+        r.n || ' séance' || case when r.n > 1 then 's' else '' end || ' ce mois-ci · touche pour le voir et le partager en story', '/?t=bilan', 'bilan-' || pm);
+    end loop;
+  end if;
 
   -- Veille d'un rendez-vous nutrition, à partir de 18 h
   if extract(hour from loc) >= 18 then
