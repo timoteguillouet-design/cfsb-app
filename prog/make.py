@@ -1,0 +1,125 @@
+import json
+def W(title,fmt,typ,wod,stim='',vers='',coach='',focus='',cap='',link=None,more=None):
+    parts=[]
+    if stim:parts.append({"n":"Stimulus","t":stim})
+    parts.append({"n":"WOD","t":wod})
+    if vers:parts.append({"n":"Versions","t":vers})
+    if coach:parts.append({"n":"Échauffement & skills","t":coach})
+    if focus:parts.append({"n":"Focus","t":focus})
+    w={"fmt":fmt,"title":title,"type":typ,"cap":cap,"parts":parts}
+    if link:w["link"]=link
+    if more:w["more"]=more
+    return w
+P={}
+P["2026-12-14"]=W("Go Big, Baby!","fortime","time",
+ "3 rounds for time\n500/450 m Row ou 900/1 000 m BikeErg\n50 air squats\n25 push presses (29/43 kg)\n\nScore : temps total",
+ stim="12–14 min. Machine en moins de 2 min à chaque tour, squats en moins d’1 min 30, push presses en 50–75 s. La charge permet au moins 20 reps d’affilée. Garder le gainage et l’amplitude malgré le volume.",
+ vers="RX : 3 tours · 500 m Row ou 900/1 000 m BikeErg · 50 air squats · 25 push presses (29/43 kg)\nINTER : 3 tours · 450/400 m Row ou 800/900 m BikeErg · 40 air squats · 25 push presses (25/34 kg)\nDÉB : 3 tours · 300 m Row ou 600 m BikeErg · 30 air squats · 20 push presses (15/20 kg)",
+ coach="WARM UP 4–17 : 3 passages · 45 s Row / BikeErg · 5 plate squats · 5 plate presses. Mobilité : ankle rocks + Spiderman stretches. Finir par 250 m Row (ou distance Bike équivalente) et 20 air squats.\nSKILL PUSH PRESS 17–23 : strict press → dip hold → dip-drive → push press → 10 reps cyclées.\nSKILL LOADING 23–28 : 2 × 8 push presses vers la charge WOD.\nHOT LAP 28–32 : 250 m Row ou 400/500 m BikeErg · 15 air squats · 10 push presses, viser moins d’1 min 45.\nSKILL L-SIT 52–56 : 3 essais · L-sit tenu au max (tuck ou une jambe tendue selon le niveau).",
+ focus="▸ Garder le buste vertical, finir les jambes avant les bras.\n▸ Stabiliser le tronc sur les trois mouvements.\n▸ Garder la même amplitude à chaque tour.")
+P["2026-12-15"]=W("Jungle Juice","amrap","rounds",
+ "Team of 2 · AMRAP 12\n10 hang power cleans à partager (60/90 kg, environ 80 % du max)\n0–4 min : 12 toes-to-bar synchro\n4–8 min : 10 pull-ups synchro\n8–12 min : 8 chest-to-bar (4 synchro / 4 à partager), RX+ : bar muscle-ups\n\nScore : rounds + reps de l’équipe",
+ stim="Viser 7 tours et plus. Cleans lourds mais enchaînés. Gym en 1–3 séries courtes. Tour moyen de 1 min à 1 min 30. Utiliser les hanches avant les bras pour préserver la prise.",
+ vers="Scaled : charge ou 8 hang power cleans · T2B 6 synchro / 6 partagés · pull-ups 5 synchro / 5 partagés · gym 10 / 8 / 6 reps · montées de genoux, jumping pull-ups, jumping C2B",
+ coach="WARM UP 0–15 : 30 s jumping jacks · inchworms · Spiderman stretches · tuck jumps · Superman holds · scap pull-ups · 4 mountain climbers + 1 burpee. 40 s reverse table / down dog to prayer / poignets.\nSKILL GYM : 10 kip swings · 2 × 4 big kips · 2 × 3–5 montées de genoux ou T2B alternés · 2 × 3–5 T2B · 2 × 2–4 pull-ups ou jumping · 2 × 2–4 C2B ou jumping (2e série synchro) · 1 série synchro : 4 T2B / 3 pull-ups / 3 C2B.\nSKILL HANG POWER CLEAN : 5 jump high pulls + 3 · 5 hang muscle cleans + 3 · 5 hang power cleans from top + 3.\nBUILD-UP : 3–5 séries pour monter vers la charge WOD (80 %).\nFLOW CHECK : 2 tours · 2 hang power cleans chacun + 2 reps gym synchro par mouvement.",
+ focus="▸ Ouvrir les hanches avant de solliciter les bras.\n▸ Fractionner la gym avant l’échec.")
+P["2026-12-16"]=W("What Happens in Vegas…","fortime","time",
+ "Équipes de 3 · For time + reps\nBikeErg : 400/320 cal en relais (cible de l’équipe)\nEn parallèle : transporter les 5 disques (1 × 20, 2 × 15, 1 × 10, 1 × 5 kg) sur 3 m puis retour, 2 disques maximum à la fois, posés au sol.\nUn passage des 5 disques = 1 rep\n\nScore 1 : temps pour finir les calories",
+ stim="Finir la distance avant 20 min et accumuler des transports propres. Deux scores séparés : le temps machine et les reps de disques. Le test d’allure fixe une cible réalisable en 20–23 min avec les relais.",
+ vers="Scaling : distance, charge et cible à 75 % pour les équipes de 3. Relais libres.",
+ coach="DÉROULÉ 60' : 0–4 brief · 4–8 général · 8–17 relais et test · 17–20 installation · 20–45 WOD · 45–47 récupération · 47–57 scales · 57–60 étirements.\nLOGISTIQUE (18 athlètes · 9 BikeErg · 9 rameurs) : à 3, un vélo + un porteur actif + un repos, rotation 60–90 s, cible machine à 75 %. 5 disques par équipe.\nWARM UP 0–12 : 10 Samson stretch lunges · squats · good mornings · hollow rocks · push-ups · ring rows. Mobilité : Samson + alt Sagittarius.\nPARTNER FLOW : 8/6 cal facile + 8/6 moyen + 8/6 fast en relais au bike, puis relais de disques, 5 disques chacun × 2.\nPRACTICE ROUND : 3 min, 1 min bike et relais de disques.\nSKILL SCALES 52–57 : front scales + back scales, appui au rig si besoin.",
+ focus="▸ Garder le compteur machine cumulatif.\n▸ Coordonner les relais et compter les disques.\n▸ Poser chaque disque avant de repartir.",
+ more=[W("Vegas · reps de disques","","reps","Nombre de passages des 5 disques réalisés pendant le WOD\n\nScore 2 : reps de disques de l’équipe")])
+P["2026-12-17"]=W("Push Press Heavy","strength","load",
+ "Every 2:30 × 6\nPush press du sol : 5-4-3 – 5-4-3\n75-80-85 % – 80-85-90 %\n\nScore : ta charge la plus lourde sur 3 reps (kg)",
+ stim="Force des épaules. Séries de 3 lourdes.",
+ vers="Scaling : charge, squat to target ou front squat.",
+ coach="WARM UP 0–11 : 30 s Spiderman stretches · air squats · plate press · plate around head · plate overhead walk · air squat. 40 s mobilité cheville par côté · poignets.\nSKILL PUSH PRESS 11 : 4 × dip hold 3 s · barre overhead hold 30 s · 4 dip & drive + 3 · 4 push press + 3.\nBUILD-UP 28 : sur rack, monter en charge pendant 7 min.\nSKILL INVERSION 50–58 : EMOM 6 · 30 s pike hold / handstand au mur / free hold / variante adaptée · 30 s I-W-T-Y allongé au sol.",
+ focus="▸ Reculer les hanches, ouvrir les genoux.\n▸ Pousser la barre au-dessus du milieu du pied, verrouiller les coudes.\n▸ Prioriser l’amplitude avant la charge.",
+ link={"k":"lift","mv":"Push Press","r":3})
+P["2026-12-18"]=W("Big Freshy","fortime","time",
+ "Team of 2 · 4 rounds for time · cap 13\n20 wall-balls synchro\n15 DB snatches alternés synchro\n20 shoulder to overhead à partager (40/60 kg, RX+ 45/70 kg)\n\nScore : temps de l’équipe",
+ stim="Effort cardio, intensité haute sur le haut du corps. RX : garder les séries unbroken. Scaled : couper en 2 séries. Viser 9–11 min.",
+ vers="Scaling : charge · 21 ou 17 wall-balls · 16 ou 12 snatches · charge barre 60 % max.",
+ coach="WARM UP 4–14 : à 2, AMRAP 6 · 5 ball squats / 5 ball ground to overhead / 5 ball press / 8 knuckle drags alternés. Mobilité 40 s : 90/90 · scorpion.\nSKILL WALL-BALL : 5 ball thrusters hold en haut · 5 WB + 10 WB synchro.\nSKILL DB SNATCH : 8 DB deadlifts alternés · DB high pull + 1 snatch × 3 par côté · 6 DB snatches + 6 synchro.\nBUILD-UP : 5 dip & drive sans tendre les bras · 5 drop jerks · 5 push jerks · 5 push jerks from top · 5 push jerks + 5 cyclés · 6 min pour monter à 60 %.\nTEST : 10 WB synchro · 8 snatches synchro · 3 shoulder to overhead chacun.\nRETOUR AU CALME : 1 min elevated pigeon par côté · 1 min banded shoulder stretch par bras · 1 min floor wrist stretch · respiration.",
+ focus="▸ Bras relâchés au retour de la balle.\n▸ DB proche du corps, extension de hanche avant le tirage.\n▸ Tronc vertical et stable, épaules engagées en haut.",cap="13 min")
+P["2026-12-19"]=W("Kelly Hiver","fortime","time",
+ "5 rounds for time\n800/1 000 m BikeErg ou 400/500 m Row\n30 box jumps (51/61 cm)\n30 wall-ball shots (6/9 kg, cible 2,7/3 m)\n\nScore : temps total",
+ stim="Benchmark. 22–30 min. Machine en 2 min 15 max, box jumps en moins d’1 min 30, wall-balls en 1–3 séries. Mouvement continu, pauses de 10 s max. Adapter dès le premier tour s’il atteint 6 min.",
+ vers="RX : 5 tours · 800/1 000 m BikeErg ou 400/500 m Row · 30 box jumps (51/61 cm) · 30 wall-balls (6/9 kg, 2,7/3 m)\nINTER : 4 tours · même machine · 20 box jumps (51/61 cm) · 30 wall-balls (4/6 kg, 2,7/3 m)\nDÉB : 4 tours · 400/500 m BikeErg ou 200/250 m Row · 20 box jumps (30 cm) · 20 wall-balls (2,7/4 kg, 2,4/2,7 m)\nScaling : 900/700 m bike · 450/350 m row · 25 ou 20 reps · réduire si le tour 1 dépasse 6 min.",
+ coach="WARM UP 0–13 : 10 leg swings dans deux plans · 8 Samson stretches · 8 scorpion stretches · 2 × 45 s Row / BikeErg progressif · 40 s reverse lunges / box step-ups.\nSKILL WALL-BALL + BOX 15–25 : 5 box jumps descente lente · 5 box jumps · 5 med-ball front squats → 5 med-ball push presses → 6 à 10 wall-balls · 2 × (5 box jumps + 5 wall-balls).",
+ focus="▸ Cadence régulière, descendre de la box en marchant.\n▸ Tenir les standards de squat et de cible.")
+P["2026-12-20"]=None
+P["2026-12-21"]=W("Double-Unders × Box × Rope","fortime","time",
+ "10 rounds for time · cap 12\n25 double-unders\n5 box jumps (61/76 cm)\n7 pull-ups (RX+ : + 3 strict)\n\nScore : temps total\n\nAccessoire · 3 séries pour la qualité (cap 10)\n20 sit-ups · 30 flutter kicks · 30 s gainage latéral droite + 30 s gauche",
+ stim="7–12 min. Chaque tour en 1 min 10 max. Épaules détendues à la corde, réception stable sur la box. 1 box pour 2.",
+ vers="Scaling : 30 s de tentatives de DU ou moins de reps · box plus basse · 5 pull-ups ou 7 jumping pull-ups.",
+ coach="WARM UP 0–14 : 40 s ankle rocks par côté + Spiderman stretches, puis AMRAP 3 · 10 mountain climbers · 10 air squats · 10 push-ups. 30 s calf raises → plate taps → step-ups → box jumps avec step-down.\nSKILL DOUBLE-UNDER : 30 s single-unders → speed singles → single-single-double → 3 × 10–15 DU ou tentatives de 20 s.\nSKILL PULL-UP : 3 × 5 kip swings · 3 × (1 kip + 1–2 pull-ups kip ou butterfly) · 3 × 2–5 pull-ups ou jumping · 1 × 4–7 pull-ups.\nTEST ROUND : 1 tour du WOD pour vérifier le temps.",
+ focus="▸ Tourner la corde avec les poignets, corps droit.\n▸ Réceptions silencieuses, pied entier sur la box.\n▸ Réduire hauteur ou reps si le tour se bloque.",cap="12 min")
+P["2026-12-22"]=W("Partner Open 18.1","amrap","rounds",
+ "AMRAP 20 with a partner\n8 toes-to-bar\n5 single-DB hang clean and jerks bras droit\n5 single-DB hang clean and jerks bras gauche\n12/14 cal Row\nDB 15/22,5 kg\n\nUn seul athlète travaille à la fois, répartition libre.\nScore : rounds + reps du binôme",
+ stim="10–14 tours par binôme. Cadence régulière puis accélérer sur les dernières minutes. Gym en moins de 90 s, les 10 reps DB en moins d’1 min.",
+ vers="Scaling : 8 knee raises · charge DB · 10/8 calories.",
+ coach="WARM UP 0–15 : AMRAP 5 relais de 100 m Row (viser 100 m pile, 5 burpees bonus max). AMRAP 3 relais : A chaise / B 5 sit-ups + 10 air squats. AMRAP 2 : A planche / B 10 DB press. 40 s wrist rocks, scap shrugs, leg raises alternés.\nSKILL TOES-TO-BAR : 2 × 5 kip swings · 2 × 5 partial T2B · 5 T2B · 2 × 5 cyclés (singles si besoin) · 1 série de 4.\nSKILL SINGLE-DB C&J : 10 DB deadlifts alternés · 5 hang cleans par côté · 5 jump-punch-land sans DB · 5 push jerks par côté · 5 hang clean & jerks par côté.\nMINI ROUND : chacun 5 T2B adaptés · 5 DB hang C&J par bras · 5 cal Row.",
+ focus="▸ Petites séries de gym répétables.\n▸ Ramer vite sans compromettre les mouvements suivants.")
+P["2026-12-23"]=W("12 Days of CrossFit","fortime","time",
+ "12 Days of CrossFit · cap 25\n1 wall walk\n2 candlesticks (déb : sit-up + se relever)\n3 burpees\n4 push-ups\n5 walking lunges\n6 air squats\n7 sit-ups\n8 jumping squats\n9 jumping lunges\n10 broad jumps\n11 DB push presses (15/22,5 kg)\n12 DB squats (15/22,5 kg)\n\nOrdre : 1 / 2-1 / 3-2-1 / … / 12-11-…-1\nScore : temps total",
+ stim="Spécial Noël. 20–25 min (débutants 25). Aller vite jusqu’au tour de 7 puis gérer la fatigue des épaules et des quadriceps. À chaque tour, commencer par le nouveau mouvement puis redescendre jusqu’au n°1. Se partager les DB si besoin.",
+ vers="Scaling : variantes débutants indiquées, ou amplitude réduite adaptée.",
+ coach="WARM UP 0–15 : 2 séries de 20 s jumping jacks, mountain climbers, Spiderman stretches, air squats. 40 s wrist rocks. AMRAP 4 : 1 inchworm (RX ½ ou 1 wall walk) · 5 prone angels · 10 sit-ups · 5 burpees step.\nSKILL : 5 × 1 DB push press par côté · 2 × 5 DB push presses · 4 reverse lunges · 4 walking lunges · 4 broad jumps · 4 squat jumps · 4 jumping lunges · 4 DB squats.\n5 min : tester 1–3 reps de chaque mouvement n°1 à 10 et répéter le comptage.",
+ focus="▸ Finir l’extension des hanches sur chaque rep debout.\n▸ Garder du rythme sur les blocs de 7 reps ou moins.\n▸ Le genou suit l’axe des orteils.",cap="25 min")
+P["2026-12-24"]=W("Turkish Get-up × DB","fortime","time",
+ "5 rounds for time · cap 23\n6 DB Turkish get-ups alternés\n12 DB box step-overs (51/61 cm)\n24 DB snatches alternés\n1 DB · 15/22,5 kg\n\nScore : temps total\n\nAccessoire · accumuler 100 hollow rocks (cap 3), ou tuck rocks",
+ stim="18–23 min. Tronc et épaules stables. Chaque atelier en 90 s max, tour 1 en 3 min 30–4 min environ. Charge modérée pour enchaîner les snatches. Ajuster dès que le Turkish get-up devient instable.",
+ vers="Scaling : charge · hauteur · TGU sans charge ou overhead reverse lunge · 5/4 TGU ou 12 OVH reverse lunges · 10/8 DB box step-overs · 20/16 DB snatches.",
+ coach="WARM UP 0–9 : 40 s thoracic rotations + Spiderman stretches, puis 2 × (6 box step-overs · 6 DB strict presses · 6 overhead reverse lunges · 6 single-arm DB deadlifts).\nSKILL TURKISH GET-UP : floor press → coude → main → hip bridge → demi-genou → debout, puis chemin inverse. Tester à vide.\nLOADING : 3 × 2 TGU alternés, léger puis charge WOD.\nSKILL DB SNATCH 20–25 : DB deadlift high pull · 10 muscle snatches · 8 power snatches · 6 alternés.\nPRACTICE ROUND 25–28 : 3 TGU · 6 step-overs · 12 snatches (ou demi-volume).",
+ focus="▸ Regarder la DB pendant tout le Turkish get-up, coude tendu.\n▸ Hanches sous les épaules au départ du snatch.\n▸ Précision avant vitesse.",cap="23 min")
+P["2026-12-25"]=None
+P["2026-12-26"]=None
+P["2026-12-27"]=None
+P["2026-12-28"]=W("Scaredy O’Connor","fortime","time",
+ "3 rounds for time\n15 thrusters (29/43 kg)\n15 pull-ups\n800/1 000 m BikeErg ou 400/500 m Row\n\nScore : temps total",
+ stim="10–15 min. Thrusters légers en 1–2 séries, pull-ups en 3 séries maximum avec pauses courtes. Machine en moins de 2 min 20. Dépasser légèrement son rythme habituel en gardant la technique.",
+ vers="Scaling : charge · reps de pull-ups · distance machine. Première série de thrusters enchaînée.",
+ coach="LOGISTIQUE : 9 BikeErg + 9 rameurs, chacun garde sa machine.\nWARM UP 0–11 : 2 séries · 45 s BikeErg ou Row facile/modéré · PVC 5 reps deadlift / clean / front squat / press / good morning. Mobilité : Spiderman stretches + PVC pass-throughs.\nSKILL KIPPING PULL-UP 11–29 : en binômes, 2 passages par étape de 5–8 reps · active hang → kip swings → kip + pull-up → cycling.\nSKILL THRUSTER : 5 reps + 3 seul · front squat → push press → thruster → thrusters cyclés.\nBUILD-UP : every 1:30 × 3 · 5 thrusters vers la charge WOD.\nPRACTICE ROUND 27–29 : 5 thrusters · 5 pull-ups adaptés · 200/250 m BikeErg ou 100/125 m Row.",
+ focus="▸ Utiliser les hanches sur le thruster et la traction.\n▸ Garder l’amplitude complète malgré l’essoufflement.")
+P["2026-12-29"]=W("Row × Double-unders","fortime","time",
+ "For time\n40 cal Row ou BikeErg\n200 double-unders\n40 cal Row ou BikeErg\n\nScore : temps total",
+ stim="5–10 min. Effort très intense dès le départ. Chaque passage machine en 2 min 30 max et corde en 4 min max. Réduire calories et volume de DU pour garder la vitesse.",
+ vers="Scaling : 35 ou 30 calories · DU réduits · ou 300 / 250 / 200 single-unders.",
+ coach="LOGISTIQUE : deux vagues de 9 sur les rameurs.\nWARM UP 0–14 : Row en relais · 30 s bunny hops / bear crawl / frog / push-ups / single-unders / mountain climbers. EMOM 4 : 45 s shuttle run / 45 s planche → DU. Mobilité : calf floor stretch + wrist circles.\nTECHNIQUE 14–23 : Row · catch hold → 5 strokes · catch pause → finish hold → 5 strokes · 5 cal full strokes. Bike · 5 cal accélération progressive · 5 cal guidon paumes de main · 5 cal fast. Corde · 30 s 2 SU + 1 DU · 30 s DU · 45 s DU.\nTEST 23 : 15 cal · 50 DU · 15 cal en relais dans le binôme.\nSKILL PRESS TO HANDSTAND 50–58 : Déb · handstand au mur (face / dos), différentes largeurs de mains. Inter · free hold, drills face au mur ou avec partenaire. RX · straddle compression → plate drill → box drill → press assisté.",
+ focus="▸ Épaules devant les hanches au catch, retour bras puis buste puis jambes.\n▸ Coudes près du corps à la corde.\n▸ Même puissance sur les deux passages machine.")
+P["2026-12-30"]=W("EMOM 30","emom","check",
+ "EMOM 30 (6 tours de 5 stations)\n1. 15 wall-balls (RX 20)\n2. 16 DB hang clean & jerks alternés (15/22,5 kg)\n3. 12 sandbag walking lunges (10/20 kg)\n4. 12/9 cal SkiErg ou Echo Bike\n5. 12 burpees to target\n\nScore : coche si tu as tenu les 30 minutes",
+ stim="Gros WOD de pacing : maintenir une allure et un nombre de reps constants. 40 s de travail maximum par minute.",
+ vers="Scaling : réduire calories, reps et charge DB. Choisir une charge et des reps tenables sur 30 min.",
+ coach="WARM UP 0–12 : every 2:00 × 3 · 10 med-ball squats + 10 DB deadlifts alternés + 10 DB jerks 2 mains, burpees le reste du temps.\nSKILL 12–23 : 2 × 5–8 wall-balls · 8 walking sandbag lunges · 5 burpees target · 8 hang cleans (4 par côté) · 8 jerks (4 par côté) · 8 DB hang C&J (4 par côté).",
+ focus="▸ Charge et reps tenables sur 30 min.\n▸ Garder 20 s de récup à chaque minute.")
+P["2026-12-31"]=W("Erg × Air Squats","fortime","time",
+ "3 rounds for time\n1 600/2 000 m BikeErg ou 800/1 000 m Row\n80 air squats\n\nScore : temps total\n\nAccessoire · accumuler 50 weighted AbMat sit-ups (DB ou med-ball, sans charge pour les débutants)",
+ stim="17–24 min. Machine en 5 min max et chaque tour en 8 min max. Couplet long à gros volume. Garder une amplitude de squat complète malgré les jambes lourdes.",
+ vers="Scaling : 1 400/1 200 m ou 1 200/1 000 m · 65 ou 50 air squats.",
+ coach="LOGISTIQUE : 9 BikeErg + 9 rameurs, départ unique.\nWARM UP 4–13 : 5 min en continu · 30 s BikeErg/Row facile · 10 walking lunges · 3 elbow-instep + hamstring stretches par côté · ankle rocks. Puis tester la demi-distance WOD à l’allure cible.\nSKILL AIR SQUAT 13–19 : 4 × 20 s lent → modéré → rapide → très rapide, 30 s de repos et corrections.",
+ focus="▸ Reprendre vite la machine après les squats.\n▸ Hanches sous les genoux, se redresser complètement, genoux alignés.")
+P["2027-01-01"]=W("Deadlift × Push-up","fortime","time",
+ "4 rounds for time · cap 12\n25 deadlifts (56/84 kg, RX+ 70/100 kg)\n25 push-ups\n\nScore : temps total\n\nAccessoire · 3 séries de 12 ring rows difficiles, en alternance avec ton partenaire",
+ stim="8–12 min (environ 50 % du 1RM). Chaque atelier en 90 s max. Première série de deadlifts enchaînée ou avec une pause très courte. Fractionner les push-ups tôt pour garder le corps aligné.",
+ vers="Scaling : 21 ou 17 deadlifts · 20 ou 15 push-ups sur AbMat, box, mur ou floor press.",
+ coach="LOGISTIQUE : postes individuels, variante DB si manque de barres.\nWARM UP 4–14 : 30 s Spiderman stretches · scorpion stretches · leg swings · jumping jacks, puis single-leg toe touches · reverse lunges · push-ups to down dog · good mornings · up-downs.\nSKILL DEADLIFT 14–21 : 20 s setup hold → 3 × 10 deadlifts (vide puis léger) · monter à 50 %.\nLOADING + PUSH-UP 21–30 : 3 séries · 3–4 push-ups, 10 deadlifts, 3–4 push-ups, 1 min de repos, charge progressive.",
+ focus="▸ Barre proche des jambes, gainer avant de décoller.\n▸ Petites séries avant la perte de technique, corps en un bloc aux push-ups.",cap="12 min")
+P["2027-01-02"]=W("BikeErg Watts","","other",
+ "Every 4:00 × 5\nEffort BikeErg à watts soutenus (90 s max)\nPuis back-lever practice\n\nScore : ta meilleure moyenne de watts",
+ stim="Efforts courts et puissants, 90 s maximum, récupération complète entre les passages.",
+ coach="LOGISTIQUE : 9 binômes, départ A à 25, B à 27.")
+P["2027-01-03"]=None
+P["2027-01-04"]=W("Row × Thrusters × Pull-ups","fortime","time",
+ "Team of 2 · for time · cap 10\nA : 800 m Row / B : 1 600 m BikeErg\n40 thrusters (30/42,5 kg) : 20 synchro + 20 à partager\n30 pull-ups (RX : chest-to-bar) : 15 synchro + 15 à partager\n\nScore 1 : temps de l’équipe\n\nPuis 2 min de repos et 8 min pour trouver ton 1RM thruster (score 2)",
+ stim="7–9 min, intensité forte. 3 min 30 max sur la machine. Tenir le synchro au maximum et partager le reste, finir fort sur la gym. Puis heavy.",
+ vers="Scaling : 700 m ou 600 m · 30 thrusters · 20 pull-ups.",
+ coach="SKILL PULL-UP 14–30 : kipping efficace, presser la barre au retour (kip et butterfly).\nSKILL THRUSTERS : garder la barre sur les clavicules jusqu’à l’extension.\nTEST : 200 m Row / 400 m bike · 10 thrusters (5/5) · 6 pull-ups (3/3).",
+ focus="▸ Petites séries avant la perte de technique.\n▸ Garder le trajet de barre et l’amplitude des thrusters.",cap="10 min",
+ more=[W("1RM Thruster","strength","load","8 min pour trouver ton 1RM thruster\n\nScore 2 : ta meilleure charge réussie (kg)",link={"k":"lift","mv":"Thruster","r":1})])
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-08","from":"2026-12-14","to":"2027-01-04","wods":P}
+import os
+json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
+print(len(P),sum(1 for v in P.values() if v))
