@@ -3601,7 +3601,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ibq]
  if(D.msel){const[u,d]=D.msel.split('|');PHD[u]=d;IBF[u]=Object.assign(IBF[u]||{},{d});shRefresh();toast('Date choisie : '+dFr(d));return}
  if(D.ibq){const[u,d]=D.ibq.split('|');IBF[u]=Object.assign(IBF[u]||{},{d});PHD[u]=d;shRefresh();return}
  if(D.ibgo){const u=D.ibgo,f=IBF[u],c=chalOf(u),d=c?rdvSel(c):PHD[u];if(!f||!f.f||!d)return;b.disabled=true;b.textContent='Envoi…';if(await ibAdd(u,d,f.f)){delete IBF[u];toast('Bilan enregistré ✓')}shRefresh();return}
- if(D.phdel){const k='ph'+D.phdel;if(b.dataset.ask!=='1'){b.dataset.ask='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const c=chalOf(D.u);if(!c)return;const ph=(c.photos||[]).find(x=>x.id===D.phdel);c.photos=c.photos.filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)CL.ibRemove(ph.path);save();toast('Photo supprimée');shRefresh();return}
+ if(D.phdel){const k='ph'+D.phdel;if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const c=chalOf(D.u);if(!c)return;const ph=(c.photos||[]).find(x=>x.id===D.phdel);c.photos=c.photos.filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)CL.ibRemove(ph.path);save();toast('Photo supprimée');shRefresh();return}
  if(D.phopen){const c=chalOf(D.u),ph=c&&(c.photos||[]).find(x=>x.id===D.phopen);if(!ph)return;const L=(c.photos||[]).filter(x=>x.date===ph.date);lbxOpen(L,L.indexOf(ph),D.u);return}});
 
 /* Plans alimentaires (semainier en photo ou PDF) déposés par le coach, rattachés à une date de bilan */
@@ -3616,7 +3616,7 @@ function plBlock(uid,st){const c=chalOf(uid);if(!c)return'';const d=rdvSel(c),L=
  ${L.length?`<div class="pll">${L.map(p=>`<span class="plw"><button type="button" class="nsib" data-plopen="${p.id}" data-u="${uid}">${p.pdf?'📄':'🖼️'} ${pd(p.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}</button>${st?`<button type="button" class="nsibx" data-pldel="${p.id}" data-u="${uid}" aria-label="Supprimer">🗑️</button>`:''}</span>`).join('')}</div>${UP}`:UP?'':`<p class="nsno" style="margin-top:6px">${st?(d?'Aucun plan alimentaire pour ce rendez-vous.':'Aucun plan alimentaire déposé.'):'Aucun plan alimentaire pour l’instant.'}</p>`}`}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.plup)return;const u=t.dataset.plup,d=PHD[u]||TODAY,F=[...t.files];if(!F.length)return;const lb=t.closest('label');if(lb){lb.classList.add('busy');const sp=lb.querySelector('.plt');if(sp)sp.textContent='⏳ Envoi en cours…';else lb.firstChild.textContent='⏳ Envoi en cours… '}let n=0;for(const f of F){if(await plAdd(u,f,d))n++}toast(n?(n>1?n+' fichiers enregistrés ✓':'Plan alimentaire enregistré ✓'):'Rien n’a été enregistré');shRefresh()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-plopen],[data-pldel]');if(!b)return;const c=chalOf(b.dataset.u);if(!c)return;
- if(b.dataset.pldel){if(b.dataset.ask!=='1'){b.dataset.ask='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const p=(c.plans||[]).find(x=>x.id===b.dataset.pldel);c.plans=c.plans.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)CL.ibRemove(p.path);save();toast('Plan supprimé');shRefresh();return}
+ if(b.dataset.pldel){if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const p=(c.plans||[]).find(x=>x.id===b.dataset.pldel);c.plans=c.plans.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)CL.ibRemove(p.path);save();toast('Plan supprimé');shRefresh();return}
  const p=(c.plans||[]).find(x=>x.id===b.dataset.plopen);if(!p)return;const u=await bvUrl(p);if(u)window.open(u,'_blank')});
 
 /* Visionneuse photo plein écran */
@@ -3634,7 +3634,7 @@ document.addEventListener('keydown',e=>{if(!PLB)return;if(e.key==='Escape'){e.st
 const CHP={};let chT=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdvdel]');if(!b)return;e.preventDefault();e.stopPropagation();const[u,d]=b.dataset.rdvdel.split('|'),c=chalOf(u);if(!c||!d)return;
  const I=(S.inbody||[]).filter(x=>x.uid===u&&x.date===d),P=(c.photos||[]).filter(x=>x.date===d),L=(c.plans||[]).filter(x=>x.date===d),n=I.length+P.length+L.length;
- if(b.dataset.ask!=='1'){b.dataset.ask='1';b.classList.add('ask');b.textContent=n?`Confirmer : supprimer le RDV et ${n} élément${n>1?'s':''} (${[I.length?I.length+' InBody':'',P.length?P.length+' photo'+(P.length>1?'s':''):'',L.length?L.length+' plan'+(L.length>1?'s':''):''].filter(Boolean).join(', ')})`:'Confirmer l’annulation du rendez-vous';return}
+ if(b.dataset.cf!=='1'){b.dataset.cf='1';b.classList.add('ask');b.textContent=n?`Confirmer : supprimer le RDV et ${n} élément${n>1?'s':''} (${[I.length?I.length+' InBody':'',P.length?P.length+' photo'+(P.length>1?'s':''):'',L.length?L.length+' plan'+(L.length>1?'s':''):''].filter(Boolean).join(', ')})`:'Confirmer l’annulation du rendez-vous';return}
  const rm=x=>{if(x&&x.path&&window.CL&&CL.ibRemove)CL.ibRemove(x.path)};
  c.rdv=(c.rdv||[]).filter(x=>x!==d);c.photos=(c.photos||[]).filter(x=>x.date!==d);c.plans=(c.plans||[]).filter(x=>x.date!==d);P.forEach(rm);L.forEach(rm);
  const ids=new Set(I.map(x=>x.id));S.inbody=(S.inbody||[]).filter(x=>!ids.has(x.id));I.forEach(rm);
@@ -4574,8 +4574,8 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  if(d.lb){const[k,i]=d.lb.split('|');lightbox(k,+i);return}
  if(d.evlv){evLv=evLv===d.evlv?'all':d.evlv;render();return}
  if(d.evf){evForm=d.evf;render();return}
- if(d.ask){const k=S.seeks.find(x=>x.id===d.ask),i=k.asks.indexOf(S.session);if(i<0&&!telOk())return;i<0?k.asks.push(S.session):k.asks.splice(i,1);render();toast(i<0?'Proposition envoyée à '+dn(k.uid):'Proposition retirée');return}
- if(d.acc){const[kid,u]=d.acc.split('|'),k=S.seeks.find(x=>x.id===kid),e=S.events.find(x=>x.id===k.ev);k.team=[...tmOf(k),u];k.asks=k.asks.filter(x=>x!==u);S.seeks=S.seeks.filter(x=>!(x.ev===k.ev&&x.uid===u&&!tmOf(x).length));S.seeks.forEach(x=>{if(x.ev===k.ev)x.asks=x.asks.filter(y=>y!==u)});
+ if(d.ask){const k=S.seeks.find(x=>x.id===d.ask);if(!k||!Array.isArray(k.asks))return;const i=k.asks.indexOf(S.session);if(i<0&&!telOk())return;i<0?k.asks.push(S.session):k.asks.splice(i,1);render();toast(i<0?'Proposition envoyée à '+dn(k.uid):'Proposition retirée');return}
+ if(d.acc){const[kid,u]=d.acc.split('|'),k=S.seeks.find(x=>x.id===kid);if(!k)return;const e=S.events.find(x=>x.id===k.ev);k.team=[...tmOf(k),u];k.asks=k.asks.filter(x=>x!==u);S.seeks=S.seeks.filter(x=>!(x.ev===k.ev&&x.uid===u&&!tmOf(x).length));S.seeks.forEach(x=>{if(x.ev===k.ev)x.asks=x.asks.filter(y=>y!==u)});
   if(isFull(k,e)){k.asks=[];render();celebrate('Équipe complète !',`Ton équipe pour ${e.n} est au complet. Vous voyez maintenant le numéro de téléphone de chacun pour vous organiser.`)}else{render();toast(dn(u)+' a rejoint ton équipe')}return}
  if(d.skdel){S.seeks=S.seeks.filter(x=>x.id!==d.skdel);render();toast('Recherche retirée');return}
  if(d.eved){evEdit=d.eved;render();scrollTo(0,0);return}
