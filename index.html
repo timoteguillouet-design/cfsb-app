@@ -1287,6 +1287,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 .avt{margin:10px 0 0;font-style:italic;line-height:1.45}.avdl{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:600}
 .mmss{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mmss label{position:relative;display:block;margin:0}.mmss input{width:100%;padding-left:44px;padding-right:44px;font-size:22px;font-weight:700;text-align:center}
 .mmss span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;font-weight:600;pointer-events:none}
+#scDelAsk{margin-top:22px;text-decoration:none;display:flex;align-items:center;gap:6px}#scDelAsk .scdi{text-decoration:none}#scDelAsk u{text-underline-offset:4px}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -5058,7 +5059,7 @@ function wodBlock(i=0){
  <label>Ressenti</label><div class="feels" id="feelSeg">${[1,2,3,4].map(n=>`<button type="button" data-feel="${n}" class="${mine&&mine.feel===n?'on':''}" style="--fc:${FEEL[n][1]}">${feelIc(n,26)}<span>${FEEL[n][0]}</span></button>`).join('')}</div>
  <label for="sn">Note (facultatif)</label><input id="sn" maxlength="140" placeholder="Charge utilisée, ressenti…" value="${esc(mine?.note||'')}">
  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="scClose">Annuler</button><button class="btn" style="margin-top:0">Valider</button></div>
- ${mine?(scDelAsk===mine.id?`<div class="semdel" role="alertdialog" aria-label="Confirmer la suppression"><b>Supprimer ton score ?</b><small>Il disparaîtra du classement, avec ses fist bumps et commentaires. Le record lié sera aussi retiré.</small><div class="row"><button type="button" class="ghost" id="scDelNo">Annuler</button><button type="button" class="btn semdelgo" data-scdel="${mine.id}">Supprimer</button></div></div>`:`<button type="button" class="lnk scdel" id="scDelAsk">🗑️ Supprimer mon score</button>`):''}</form>`;
+ ${mine?(scDelAsk===mine.id?`<div class="semdel" role="alertdialog" aria-label="Confirmer la suppression"><b>Supprimer ton score ?</b><small>Il disparaîtra du classement, avec ses fist bumps et commentaires. Le record lié sera aussi retiré.</small><div class="row"><button type="button" class="ghost" id="scDelNo">Annuler</button><button type="button" class="btn semdelgo" data-scdel="${mine.id}">Supprimer</button></div></div>`:`<button type="button" class="lnk scdel" id="scDelAsk"><span class="scdi" aria-hidden="true">🗑️</span><u>Supprimer mon score</u></button>`):''}</form>`;
  return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="tag">${n>1?'Workout '+(i+1)+' / '+n:'WOD du jour'}</span><span class="wodd">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
  ${((PS)=>PS.map(p=>`<div class="part">${PS.length>1?`<h3>${esc(p.n)}</h3>`:''}<pre style="margin-top:10px">${mvLink(esc(p.t))}</pre></div>`).join(''))(wodParts(w))}
  ${bmBlock(w,i,mine)}
