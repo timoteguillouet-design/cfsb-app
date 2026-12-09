@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Télécharger l'appli CFSB</title>
+<meta name="description" content="L'appli de CrossFit Samarobriva : WOD du jour, scores, classement, records.">
+<link rel="icon" href="/icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#24243C;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.c{max-width:380px;width:100%;text-align:center}
+img.l{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 30px rgb(0 0 0/.35)}
+h1{font-size:24px;margin:18px 0 6px;letter-spacing:.01em}p{margin:0 0 22px;color:#c9c9dd;line-height:1.45}
+a.b{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#24243C;text-decoration:none;font-weight:700;font-size:16px;border-radius:14px;padding:15px 18px;margin:0 0 12px}
+a.b.r{background:#E30613;color:#fff}a.w{color:#c9c9dd;font-size:14px}
+small{display:block;margin-top:26px;color:#8a8aa6;font-size:12px}
+</style>
+</head>
+<body>
+<div class="c">
+<img class="l" src="/icon-512.png" alt="Logo CFSB">
+<h1>L'appli CFSB</h1>
+<p>WOD du jour, scores, classement de la box, records et mobilité.</p>
+<a class="b r" id="ios" href="https://apps.apple.com/fr/app/id6845016466"> Télécharger sur l'App Store</a>
+<a class="b" id="and" href="https://play.google.com/store/apps/details?id=fr.crossfitsamarobriva.app">▶ Disponible sur Google Play</a>
+<a class="w" href="/">Ou utiliser la version web</a>
+<small>CrossFit Samarobriva · Amiens</small>
+</div>
+<script>
+(function(){var u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(u);
+if(/[?&]stay/.test(location.search))return;
+if(ios)location.replace(document.getElementById('ios').href);else if(and)location.replace(document.getElementById('and').href);})();
+</script>
+</body>
+</html>
