@@ -1214,6 +1214,24 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 /* Typographie : pas de mot seul en fin de paragraphe ou de titre */
 *{text-wrap:pretty}
 h1,h2,h3,h4,.wt,.qzt,.mbn,.tag,summary,b,strong,.btn,button,label{text-wrap:balance}
+#ytov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#ytov .ytovv{width:100vw;aspect-ratio:16/9}#ytov iframe{width:100%;height:100%;border:0;display:block}
+#ytov.land .ytovv{position:absolute;top:50%;left:50%;width:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:100vw;aspect-ratio:auto;transform:translate(-50%,-50%) rotate(90deg)}
+#ytov .ytovx,#ytov .ytovr{position:absolute;z-index:2;border:0;background:rgb(255 255 255/.2);color:#fff;cursor:pointer;font:inherit}
+#ytov .ytovx{top:calc(env(safe-area-inset-top) + 10px);right:12px;width:44px;height:44px;border-radius:50%;font-size:22px}
+#ytov .ytovr{bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:700}
+#ytov.land .ytovx{top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);right:12px;transform:rotate(90deg)}#ytov.land .ytovr{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);left:auto;right:4px;transform:rotate(90deg)}
+html.ytovon,html.ytovon body{overflow:hidden}
+.skgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}main>.skgrid{grid-column:1/-1}
+.skgrid .calcb{margin:0!important;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:136px;padding:16px!important;border-radius:20px;overflow:hidden}
+.skgrid .calcb .cbi{width:auto;height:auto;font-size:42px;line-height:1}
+.skgrid .calcb>span:not(.cbi){display:block;min-width:0;width:100%}
+.skgrid .calcb b{display:block;font-size:15.5px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.skgrid .calcb small{display:block;font-size:12.5px;line-height:1.3;opacity:.88;margin-top:4px}
+.skgrid .calcb>span[aria-hidden]:last-child{display:none}
+.skgrid .calcb:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:88px;gap:14px}
+.skgrid .calcb:last-child:nth-child(odd)>span[aria-hidden]:last-child{display:block;margin-left:auto;width:auto;flex:none}.skgrid .calcb:last-child:nth-child(odd)>span:not(.cbi):not([aria-hidden]){flex:1;width:auto}
+@media(min-width:760px){.skgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.skgrid .calcb:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start;min-height:136px}.skgrid .calcb:last-child:nth-child(odd)>span[aria-hidden]:last-child{display:none}}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -1579,7 +1597,7 @@ const EVMEDIA={samarox:{yt:'https://youtu.be/0m8zeIQcgrY',pics:[['samarox-debuta
 function evMedia(e){const M=EVMEDIA[e.n.trim().toLowerCase()];if(!M)return'';
  return`<div style="margin-top:12px"><b style="font-size:15px">Les versions du workout</b><div class="gal">${M.pics.map(([f,l],i)=>`<button class="gpic" data-lb="${e.n.trim().toLowerCase()}|${i}" aria-label="Agrandir la version ${l}"><img src="${f}" alt="Affiche Samarox, version ${l}" loading="lazy"><span>${l}</span></button>`).join('')}</div>
  <b style="display:block;font-size:15px;margin-top:14px">Le briefing vidéo</b>
- <div class="vplayer">${vidOn===e.id?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(M.yt)}?autoplay=1&playsinline=1&rel=0" title="Briefing ${esc(e.n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+ <div class="vplayer">${vidOn===e.id?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(M.yt)}?autoplay=1&playsinline=1&rel=0${IOSN?'&fs=0':''}" title="Briefing ${esc(e.n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
  :`<button class="vposter" data-vid="${e.id}" aria-label="Lire le briefing vidéo" style="background-image:url(${M.pics[0][0]})"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vcap">Standards et déroulé du Samarox</span></button>`}</div>
  <a href="${M.yt}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:14px;color:var(--mute)">Ouvrir dans YouTube ›</a></div>`}
 let vidOn=null;const ytId=u=>(u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||'';
@@ -3421,17 +3439,22 @@ const TRCO={P:'Coach Pierre',T:'Coach Timoté'};
 function trDone(){try{return JSON.parse(localStorage.getItem('cfsb-train-done')||'{}')}catch(e){return{}}}
 function trSetDone(id){const d=trDone();if(d[id])delete d[id];else d[id]=new Date().toISOString().slice(0,10);try{localStorage.setItem('cfsb-train-done',JSON.stringify(d))}catch(e){}}
 function ytCard(id,t,sub,extra){return`<div class="ytc"><div class="vplayer ytfs" id="ytc_${id}"><button class="vposter vdark" data-ytfs="${id}" aria-label="Lire ${esc(t)} en plein écran" style="background-image:linear-gradient(rgb(0 0 0/.25),rgb(0 0 0/.35)),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg);background-size:cover;background-position:center"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>${sub?`<span class="vdur">${esc(sub)}</span>`:''}</button></div>${extra||''}</div>`}
-function ytFsPlay(id){const box=document.getElementById('ytc_'+id);if(!box)return;
+const IOSN=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='ios')}catch(e){return false}})();
+function ytFsPlay(id){if(IOSN){ytOverlay(id);return}const box=document.getElementById('ytc_'+id);if(!box)return;
  document.querySelectorAll('.ytfs iframe').forEach(f=>{const b=f.parentNode;if(b&&b.id!=='ytc_'+id)b.innerHTML=b.dataset.p||''});
  box.dataset.p=box.innerHTML;
  box.innerHTML=`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=0&fs=1&rel=0&modestbranding=1" title="Vidéo CFSB" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
  try{const r=box.requestFullscreen||box.webkitRequestFullscreen;if(r){const p=r.call(box);if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
+function ytOvClose(){const o=document.getElementById('ytov');if(o)o.remove();document.documentElement.classList.remove('ytovon')}
+function ytOverlay(id){ytOvClose();const o=document.createElement('div');o.id='ytov';
+ o.innerHTML=`<button class="ytovx" aria-label="Fermer la vidéo">✕</button><div class="ytovv"><iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&fs=0&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}" title="Vidéo CFSB" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><button class="ytovr" aria-label="Changer l’orientation">⤾ Pivoter</button>`;
+ o.querySelector('.ytovx').onclick=ytOvClose;o.querySelector('.ytovr').onclick=()=>o.classList.toggle('land');o.classList.add('land');document.body.appendChild(o);document.documentElement.classList.add('ytovon')}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}});
 function skillsView(){
  if(skK){const s=SKILLS.find(x=>x.k===skK);if(s)return`<button class="backb" data-skk="">‹ Tous les skills</button><div class="card wide th th-sk">${thx(s.e,'Skills')}<h1 class="wt">${esc(s.n)}</h1><p style="margin:4px 0 0;font-size:15px">${esc(s.d)} · ${s.v.length} vidéo${s.v.length>1?'s':''}. Touche une vidéo pour la lancer en plein écran.</p></div>
  ${s.v.map((v,i)=>`<div class="card wide skv"><div class="skh"><span class="skn">${s.v.length>1?i+1:'▶'}</span><b>${esc(v[1])}</b></div>${ytCard(v[0],v[1],v[2])}</div>`).join('')}`;skK=null}
  return`<button class="backb" data-go="tools">‹ Outils</button><div class="card wide th th-sk">${thx('🎓','Skills')}<h1 class="wt">Apprends un nouveau skill</h1><p style="margin:4px 0 0;font-size:15px">Les progressions vidéo de tes coachs, étape par étape.</p></div>
- <div class="tools2">${SKILLS.map(s=>`<button class="calcb skb wide" data-skk="${s.k}"><span class="cbi" aria-hidden="true">${s.e}</span><span><b>${esc(s.n)}</b><small>${esc(s.d)} · ${s.v.length} vidéo${s.v.length>1?'s':''}</small></span><span aria-hidden="true" style="font-size:24px;margin-left:auto">›</span></button>`).join('')}</div>`}
+ <div class="skgrid">${SKILLS.map(s=>`<button class="calcb skb" data-skk="${s.k}"><span class="cbi" aria-hidden="true">${s.e}</span><span><b>${esc(s.n)}</b><small>${esc(s.d)} · ${s.v.length} vidéo${s.v.length>1?'s':''}</small></span><span aria-hidden="true" style="font-size:24px;margin-left:auto">›</span></button>`).join('')}</div>`}
 function trainView(){const D=trDone(),L=TRN.filter(x=>(!trF.c||x[2]===trF.c)&&(!trF.k||x[3]===trF.k)),nd=TRN.filter(x=>D[x[0]]).length;
  const chip=(k,v,l)=>`<button class="chip trc${trF[k]===v?' on':''}" data-trf="${k}:${v}">${l}</button>`;
  const grp=TRC.filter(c=>(!trF.k||trF.k===c[0])&&L.some(x=>x[3]===c[0]));
@@ -5005,7 +5028,7 @@ function wodBlock(i=0){
  return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="tag">${n>1?'Workout '+(i+1)+' / '+n:'WOD du jour'}</span><span class="wodd">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
  ${((PS)=>PS.map(p=>`<div class="part">${PS.length>1?`<h3>${esc(p.n)}</h3>`:''}<pre style="margin-top:10px">${mvLink(esc(p.t))}</pre></div>`).join(''))(wodParts(w))}
  ${w.imgs&&w.imgs.length?`<div class="wimgs n${Math.min(w.imgs.length,2)}">${w.imgs.map((u,i)=>`<button data-wimg="${i}" data-wiw="${WA.indexOf(w)}" aria-label="Agrandir l'image ${i+1}"><img loading="lazy" decoding="async" src="${u}" alt="Image du WOD ${i+1}"></button>`).join('')}</div>`:''}
- ${((WI0)=>wYts(w).map((u,i,A)=>`<div class="vplayer">${vidOn==='w'+S.date+'-'+WI0+'_'+i?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(u)}?autoplay=1&playsinline=1&rel=0" title="Vidéo du WOD" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:`<button class="vposter vdark" data-vid="w${S.date}-${WI0}_${i}" aria-label="Lire la vidéo" style="background-image:linear-gradient(rgb(0 0 0/.35),rgb(0 0 0/.35)),url(https://i.ytimg.com/vi/${ytId(u)}/hqdefault.jpg);background-size:cover;background-position:center"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vcap">▶ Vidéo du WOD${A.length>1?' '+(i+1)+'/'+A.length:''}</span></button>`}</div>`).join(''))(i)}
+ ${((WI0)=>wYts(w).map((u,i,A)=>`<div class="vplayer">${vidOn==='w'+S.date+'-'+WI0+'_'+i?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(u)}?autoplay=1&playsinline=1&rel=0${IOSN?'&fs=0':''}" title="Vidéo du WOD" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:`<button class="vposter vdark" data-vid="w${S.date}-${WI0}_${i}" aria-label="Lire la vidéo" style="background-image:linear-gradient(rgb(0 0 0/.35),rgb(0 0 0/.35)),url(https://i.ytimg.com/vi/${ytId(u)}/hqdefault.jpg);background-size:cover;background-position:center"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vcap">▶ Vidéo du WOD${A.length>1?' '+(i+1)+'/'+A.length:''}</span></button>`}</div>`).join(''))(i)}
  <div class="meta">${w.link?`<span class="pill" style="background:#eaf2fd;color:var(--blue);border-color:#c5daf6">${esc(linkLabel(w.link))}</span>`:''}${w.fmt?`<span class="pill" style="background:#fdeceb;color:var(--red);border-color:#f3b4b0">${WFLD(w)}</span>`:''}${w.fmt==='max'&&w.type!=='none'?'':`<span class="pill">${w.type==='none'?'Non scoré':'Score : '+TYPES[w.type]}</span>`}${w.cap?`<span class="pill">Time cap ${esc(w.cap)}</span>`:''}</div>
  ${open?'':mine?`<div class="myscore"><span>Ton score <b>${fmt(w.type,mine.val)}</b> ${divTag(w,mine)} ${feelTag(mine)}</span><span class="myact"><button class="ghost icb" data-share="${mine.id}" aria-label="Partager ma perf" title="Partager"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></button><button class="ghost icb"${i?'':' id="scOpen"'} data-sco="${i}" aria-label="Modifier mon score" title="Modifier"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button></span></div>`:`<button class="btn"${i?'':' id="scOpen"'} data-sco="${i}">${w.type==='check'||w.type==='none'?'Valider ma séance':'Entrer mon score'}</button>`}</article>
  ${open?form:''}`;
