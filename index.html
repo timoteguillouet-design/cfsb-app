@@ -5066,7 +5066,7 @@ function assidView(){
 function lbView(){
  const sw='';lbMode='wod';
  const WA=WVL(S.date);if(!WA.length)return sw+wodBlock();
- return sw+(S.date===TODAY?wrapBanner()+avBanner():'')+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
+ return sw+(S.date===TODAY?avBanner():'')+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
 function dmBan(){const ym=ymOf(TODAY),u=sessUser()||{};if(u.dm&&u.dm[ym])return'';const c=dmOf(ym),left=Math.round((pd(ymAdd(ym,1)+'-01')-pd(TODAY))/864e5);return`<button type="button" class="dmban wide" data-dmban="1"><span class="i" aria-hidden="true">🔥</span><span><small>Défi du mois · ${left>1?'J-'+left:'dernier jour'}</small><b>${esc(c.n)}</b><em>Moins de 3 min · à faire en fin de séance</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}
 function pwBtn(d){const Z=preWodZones(d);return`<button type="button" class="pwb wide" data-prewod="${d}"><span class="i" aria-hidden="true">🔥</span><span><b>Mobilité pré-WOD · 5 min</b><small>Prépare ton corps au workout du jour</small></span></button>`}
 function lbOne(w,wi,wn){
@@ -5692,7 +5692,7 @@ function bmBlock(w,wi,mine){try{
  return`<div class="bmk"><span class="bmki" aria-hidden="true">🔁</span><div><small>Tu l’as déjà fait ${P.length} fois</small><b>Dernière fois : ${fmt(w.type,last.val)} <span>${DIV[last.div]||''} · ${dfr(last.date)}</span></b>${P.length>1?`<em>Ton meilleur : ${fmt(w.type,best.val)} (${DIV[best.div]||''}, ${dfr(best.date)})</em>`:''}${res}</div></div>`}catch(e){return''}}
 
 /* ===== Wrapped : ton année à CFSB ===== */
-function wrapYear(){const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7);return m===12?y:m===1?y-1:null}
+function wrapYear(){const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7),d=+TODAY.slice(8,10);return m===12&&d>=24?y:m===1&&d<=5?y-1:null}
 function wrapData(y,id=S.session){const inY=d=>!!d&&+d.slice(0,4)===y,D=new Set(),M={},W={};
  S.scores.forEach(x=>{if(x.uid===id&&inY(x.date))D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&inY(l.date))D.add(l.date)});
  D.forEach(d=>{const k=+d.slice(5,7);M[k]=(M[k]||0)+1;const wd=(pd(d).getDay()+6)%7;W[wd]=(W[wd]||0)+1});
@@ -5707,14 +5707,14 @@ function wrapData(y,id=S.session){const inY=d=>!!d&&+d.slice(0,4)===y,D=new Set(
  const rank=D.size?all.findIndex(n=>n<=D.size)+1:0,top=all.length&&rank?Math.max(1,Math.round(rank/all.length*100)):0;
  return{y,n:D.size,topM:topM?MOISN[topM-1]:'',topMn:topM?M[topM]:0,topD:topD!=null?['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][topD]:'',prs,best,bumps,coms,topF:topF?(FN[topF]||topF):'',rank,top,box:all.length}}
 var WRP=null;
-function wrapBanner(){const y=wrapYear();if(!y||!S.session)return'';const d=wrapData(y);if(!d.n)return'';return`<button type="button" class="wrapb wide" data-wrap="1"><span class="wrapbi" aria-hidden="true">🎁</span><span><small>Exclusif · 10 ans de la box</small><b>Ton année ${y} à CFSB</b><em>${d.n} séance${d.n>1?'s':''}${d.prs?' · '+d.prs+' PR':''} · à partager en story</em></span><span class="chev" aria-hidden="true">›</span></button>`}
+function wrapBanner(){const y=wrapYear();if(!y||!S.session)return'';const d=wrapData(y);if(!d.n)return'';return`<button type="button" class="wrapb wide" data-wrap="1"><span class="wrapbi" aria-hidden="true">🎁</span><span><small>Exclusif · ${y+1-2017} ans de la box</small><b>Ton année ${y} à CFSB</b><em>${d.n} séance${d.n>1?'s':''}${d.prs?' · '+d.prs+' PR':''} · à partager en story</em></span><span class="chev" aria-hidden="true">›</span></button>`}
 function wrapSlides(d){const u=sessUser()||{},fn=esc(u.prenom||'');
  return[
  `<small class="wrk">${d.y} · TON ANNÉE À CFSB</small><h2>${fn?fn+', ':''}voilà ton année.</h2><div class="wrn" data-cnt="${d.n}">0</div><p class="wrl">séance${d.n>1?'s':''} à la box</p>${d.topM?`<p class="wrs">Ton mois le plus actif : <b>${d.topM}</b> (${d.topMn} séance${d.topMn>1?'s':''})</p>`:''}`,
  `<small class="wrk">TES RECORDS</small><h2>Tu as repoussé tes limites.</h2><div class="wrn" data-cnt="${d.prs}">0</div><p class="wrl">record${d.prs>1?'s':''} battu${d.prs>1?'s':''}</p>${d.best?`<p class="wrs">Ta plus grosse progression : <b>+${kgf(d.best.g)} kg</b> au ${esc(d.best.mv)}${d.best.n>1?' ('+d.best.n+'RM)':''}</p>`:(d.prs?`<p class="wrs">Chaque record compte. On continue en ${d.y+1} !</p>`:'<p class="wrs">L’année prochaine, on va chercher ton premier PR ensemble.</p>')}`,
  `<small class="wrk">LA COMMUNAUTÉ</small><h2>Tu n’as jamais été seul.</h2><div class="wrn" data-cnt="${d.bumps}">0</div><p class="wrl">fist bump${d.bumps>1?'s':''} reçu${d.bumps>1?'s':''}</p><p class="wrs">${d.coms?`et <b>${d.coms} commentaire${d.coms>1?'s':''}</b> d’encouragement`:(d.bumps?'C’est ça, la force de la box.':'Envoie-en aux autres, ça revient toujours.')}</p>`,
  `<small class="wrk">TON STYLE</small><h2>Ton rendez-vous préféré.</h2><div class="wrw">${d.topD||'—'}</div><p class="wrl">ton jour préféré pour venir</p>${d.topF?`<p class="wrs">Ton format favori : <b>${esc(d.topF)}</b></p>`:''}`,
- `<small class="wrk">${d.y} · 10 ANS DE CFSB</small><h2>${d.top&&d.box>2?`Tu fais partie des <b class="wrhi">${d.top} %</b> les plus assidus de la box.`:'Merci d’avoir fait partie de l’aventure.'}</h2><p class="wrs">10 ans de box, et une année de plus ensemble. Merci !</p><p class="wrq">« CrossFit Samarobriva, ça change la vie. »</p><button type="button" class="btn wrsh" data-wrapsh="1">📸 Partager mon année en story</button>`]}
+ `<small class="wrk">${d.y} · ${d.y+1-2017} ANS DE CFSB</small><h2>${d.top&&d.box>2?`Tu fais partie des <b class="wrhi">${d.top} %</b> les plus assidus de la box.`:'Merci d’avoir fait partie de l’aventure.'}</h2><p class="wrs">${d.y+1-2017} ans de box, et une année de plus ensemble. Merci !</p><p class="wrq">« CrossFit Samarobriva, ça change la vie. »</p><button type="button" class="btn wrsh" data-wrapsh="1">📸 Partager mon année en story</button>`]}
 function wrapOpen(){const y=wrapYear();if(!y)return;const d=wrapData(y);WRP={d,i:0,L:wrapSlides(d)};let o=document.getElementById('wrp');if(!o){o=document.createElement('div');o.id='wrp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ton année à CFSB');document.body.appendChild(o)}document.documentElement.classList.add('ytovon');wrapDraw()}
 function wrapClose(){const o=document.getElementById('wrp');if(o)o.remove();WRP=null;document.documentElement.classList.remove('ytovon')}
 function wrapDraw(){const o=document.getElementById('wrp');if(!o||!WRP)return;const{i,L}=WRP;
@@ -5730,7 +5730,7 @@ async function wrapPNG(d){const W=1080,H=1920,c=document.createElement('canvas')
  const R=[[d.n,'séances'],[d.prs,'records battus'],[d.bumps,'fist bumps reçus']];
  R.forEach(([v,l],k)=>{const yy=800+k*260;x.fillStyle='#fff';x.font='800 210px "Barlow Condensed"';x.fillText(String(v),W/2,yy);x.fillStyle='#cfd0e0';x.font='600 50px Barlow';x.fillText(l,W/2,yy+70)});
  let yy=1580;x.font='600 46px Barlow';x.fillStyle='#fff';if(d.topD){x.fillText('Jour préféré : '+d.topD,W/2,yy);yy+=66}if(d.top&&d.box>2){x.fillStyle='#3CC0E4';x.fillText('Top '+d.top+' % des plus assidus',W/2,yy)}
- x.save();x.translate(W/2,H-170);x.rotate(-3*Math.PI/180);x.fillStyle='#E41818';x.fillRect(-330,-58,660,96);x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CFSB · 10 ANS',0,10);x.restore();
+ x.save();x.translate(W/2,H-170);x.rotate(-3*Math.PI/180);x.fillStyle='#E41818';x.fillRect(-330,-58,660,96);x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CFSB · '+(d.y+1-2017)+' ANS',0,10);x.restore();
  x.fillStyle='#cfd0e0';x.font='500 40px Barlow';x.fillText('CrossFit Samarobriva, ça change la vie.',W/2,H-50);return c}
 async function wrapShare(){if(!WRP)return;const d=WRP.d;wrapClose();shrTxt=`Mon année ${d.y} à CrossFit Samarobriva : ${d.n} séance${d.n>1?'s':''}${d.prs?', '+d.prs+' PR':''} 💪 #CFSB10ans #CrossFitSamarobriva`;shrName='Mon annee CFSB.png';$('shT').textContent='Partager mon année';
  const m=$('shr');m.classList.add('on');$('shImg').removeAttribute('src');$('shWait').hidden=false;const c=await wrapPNG(d);$('shImg').src=c.toDataURL('image/png');$('shWait').hidden=true;shrBlob=await new Promise(r=>c.toBlob(r,'image/png'));
@@ -5815,7 +5815,7 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
   const now=on();if(now!==was)requestAnimationFrame(()=>{if(now)document.body.scrollTop=y;else oS(0,y)})}
  upd();addEventListener('resize',upd);addEventListener('orientationchange',()=>setTimeout(upd,60));try{screen.orientation.addEventListener('change',upd)}catch(e){}})();
 /* Notification push « suivi nutrition » : ouvre directement l'espace concerné */
-(function(){let q=null,tb=null;try{const U=new URLSearchParams(location.search);q=U.get('nu');tb=U.get('t')}catch(e){}if(!q&&!['ev','mob','bilan','avap'].includes(tb))return;let n=0;const t=setInterval(()=>{if(++n>75){clearInterval(t);return}if(!S.session||(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready)))return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}if(q){if(chalOf(q))chalOpen(q)}else if(tb==='bilan'){bilYM=null;meSub='bilan';S.tab='me';profile=false;render();scrollTo(0,0)}else{S.tab=tb;mSub='';render();scrollTo(0,0)}},400)})();
+(function(){let q=null,tb=null;try{const U=new URLSearchParams(location.search);q=U.get('nu');tb=U.get('t')}catch(e){}if(!q&&!['ev','mob','bilan','avap','wrap'].includes(tb))return;let n=0;const t=setInterval(()=>{if(++n>75){clearInterval(t);return}if(!S.session||(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready)))return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}if(q){if(chalOf(q))chalOpen(q)}else if(tb==='wrap'){S.tab='me';profile=false;render();scrollTo(0,0);setTimeout(()=>{try{wrapOpen()}catch(e){}},300)}else if(tb==='bilan'){bilYM=null;meSub='bilan';S.tab='me';profile=false;render();scrollTo(0,0)}else{S.tab=tb;mSub='';render();scrollTo(0,0)}},400)})();
 </script>
 <script src="cloud.js"></script>
 </body></html>
