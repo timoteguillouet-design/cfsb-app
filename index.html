@@ -4978,8 +4978,8 @@ function wSets(w){if(!w||w.type!=='load')return 0;if(w.sets!=null&&w.sets!=='')r
  if((m=t.match(/every\s*(\d+)(?:[:h'’]\s*(\d+))?\s*(?:min(?:utes?)?|')?\s*[×x*]\s*(\d+)/i)))return Math.min(10,+m[3]);
  if((m=t.match(/e(\d)mom\s*(\d+)/i)))return Math.min(10,Math.round(+m[2]/+m[1]));
  if((m=t.match(/toutes les\s*(\d+)\s*min[^\n]*?(\d+)\s*min/i)))return Math.min(10,Math.round(+m[2]/+m[1]));
- if((m=t.match(/(\d+)\s*(?:séries|series|sets|tentatives|essais)\b/i))&&+m[1]>=2&&+m[1]<=10)return +m[1];if(/réussi|valid[ée]|1\s*rm|for load|max(?:imum)? load/i.test(t))return 3;return 0}
-function wSetsMode(w){return(w&&w.setsMode)||'sum'}
+ if((m=t.match(/(\d+)\s*(?:séries|series|sets|tentatives|essais)\b/i))&&+m[1]>=2&&+m[1]<=10)return +m[1];if((m=t.match(/(?:^|[^\d])(\d{1,2})\s*[×x*]\s*\d+(?!\d)(?!\s*(?:m\b|min|s\b|sec|kg|cal))/i))&&+m[1]>=2&&+m[1]<=10)return +m[1];if(/réussi|valid[ée]|1\s*rm|for load|max(?:imum)? load/i.test(t))return 3;return 0}
+function wSetsMode(w){if(w&&w.setsMode)return w.setsMode;const t=w?(w.parts||[]).map(p=>p.t).join('\n')+' '+(w.title||''):'';return/meilleur|plus lourd|best|heaviest|max(?:imum)?\b/i.test(t)?'best':'sum'}
 function setsSum(L){return Math.round((L||[]).filter(x=>x.ok&&x.kg>0).reduce((t,x)=>t+x.kg,0)*10)/10}
 function setsScore(L,w){return wSetsMode(w)==='best'?setsBest(L):setsSum(L)}
 function setsBest(L){const ok=(L||[]).filter(x=>x.ok&&x.kg>0).map(x=>x.kg);return ok.length?Math.max(...ok):0}
