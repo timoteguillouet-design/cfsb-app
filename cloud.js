@@ -310,8 +310,31 @@
   const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(ch => ch.charCodeAt(0))); };
   const subId = ep => { let h = 0; for (let i = 0; i < ep.length; i++) h = (h * 31 + ep.charCodeAt(i)) | 0; return 'p' + (h >>> 0).toString(36) + ep.length.toString(36); };
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // ---------- Appli iPhone (Capacitor) : notifications natives Apple ----------
+  const NP = () => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.PushNotifications || null; } catch (e) { return null; } };
+  let natTok = localStorage.getItem('cfsb-apns') || '', natWait = null;
+  async function saveNat() {
+    if (!natTok || !uid()) return;
+    const ep = 'apns:' + natTok, id = subId(ep), data = { endpoint: ep, ua: 'ios-app', seen: new Date().toISOString().slice(0, 10) };
+    const { error } = await sb.from('docs').insert({ col: 'push', id, owner: uid(), data });
+    if (error) await sb.from('docs').update({ data }).eq('col', 'push').eq('id', id);
+  }
+  (function natInit() {
+    const P = NP(); if (!P) return;
+    P.addListener('registration', async t => { natTok = t.value; localStorage.setItem('cfsb-apns', natTok); try { await saveNat(); } catch (e) {} if (natWait) { natWait(true); natWait = null; } });
+    P.addListener('registrationError', e => { console.warn('apns', e); if (natWait) { natWait(false); natWait = null; } });
+    P.addListener('pushNotificationActionPerformed', a => {
+      const u = a && a.notification && a.notification.data && a.notification.data.url;
+      if (u) { try { const t = new URL(u, location.origin); if (t.origin === location.origin) location.href = t.href; } catch (e) {} }
+    });
+  })();
+  const natRegister = () => new Promise(res => { const P = NP(); natWait = res; P.register().catch(() => res(false)); setTimeout(() => { if (natWait === res) { natWait = null; res(!!natTok); } }, 8000); });
   // État : 'unsupported' | 'install' (iPhone : ajouter à l'écran d'accueil d'abord) | 'denied' | 'on' | 'off'
   CL.pushState = async () => {
+    if (NP()) {
+      const p = (await NP().checkPermissions()).receive;
+      return p === 'denied' ? 'denied' : p === 'granted' && natTok ? 'on' : 'off';
+    }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return /iphone|ipad/i.test(navigator.userAgent) && !standalone() ? 'install' : 'unsupported';
     if (Notification.permission === 'denied') return 'denied';
     const r = swReg || await navigator.serviceWorker.ready;
@@ -325,6 +348,16 @@
     if (error) await sb.from('docs').update({ data }).eq('col', 'push').eq('id', id);
   }
   CL.pushOn = async () => {
+    if (NP()) {
+      try {
+        const p = (await NP().requestPermissions()).receive;
+        if (p !== 'granted') { toast('Notifications refusées : tu peux les autoriser dans Réglages › CFSB › Notifications'); return false; }
+        const ok = await natRegister();
+        if (!ok) { toast('Activation impossible pour le moment'); return false; }
+        localStorage.setItem('cfsb-push-seen', new Date().toISOString().slice(0, 10));
+        toast('Notifications activées 🔔'); return true;
+      } catch (e) { console.warn('push', e); toast('Activation impossible pour le moment'); return false; }
+    }
     try {
       const st = await CL.pushState();
       if (st === 'install') { toast('Sur iPhone : ajoute d’abord l’appli à l’écran d’accueil (Partager › Sur l’écran d’accueil)'); return false; }
@@ -364,6 +397,14 @@
     if (y) y.onclick = async () => { y.disabled = true; const ok = await CL.pushOn(); if (!ok) localStorage.setItem('cfsb-push-ask', String(Date.now())); close(); try { pushSt = null; } catch (e) {} render(); };
   };
   CL.pushOff = async () => {
+    if (NP()) {
+      try {
+        if (natTok) await sb.from('docs').delete().eq('col', 'push').eq('id', subId('apns:' + natTok));
+        await NP().unregister(); natTok = ''; localStorage.removeItem('cfsb-apns');
+        toast('Notifications désactivées');
+      } catch (e) { console.warn(e); }
+      return;
+    }
     try {
       const r = swReg || await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription();
       if (s) { const id = subId(s.endpoint); await s.unsubscribe(); await sb.from('docs').delete().eq('col', 'push').eq('id', id); }
@@ -372,6 +413,16 @@
   };
   // Une fois par jour : on confirme que l'abonnement est toujours actif
   CL.pushRefresh = async () => {
+    if (NP()) {
+      try {
+        if (!uid()) return;
+        const today = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem('cfsb-push-seen') === today) return;
+        if ((await NP().checkPermissions()).receive !== 'granted') return;
+        if (await natRegister()) localStorage.setItem('cfsb-push-seen', today);
+      } catch (e) {}
+      return;
+    }
     try {
       if (!uid() || !swReg || !('PushManager' in window) || Notification.permission !== 'granted') return;
       const today = new Date().toISOString().slice(0, 10);
