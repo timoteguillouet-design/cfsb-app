@@ -1261,6 +1261,17 @@ html.ytovon,html.ytovon body{overflow:hidden}
 .wrsh{margin-top:26px;width:100%;background:#fff!important;color:#24243C!important}
 .wrprev,.wrnext{position:absolute;top:0;bottom:0;z-index:2;border:0;background:transparent;cursor:pointer}.wrprev{left:0;width:30%}.wrnext{right:0;width:70%}
 .wrlogo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);width:54px;opacity:.9;z-index:1}
+.avb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;margin:0 0 12px;background:#F3EEE4;color:#24243C;cursor:pointer;font:inherit}
+.avbi{display:flex;gap:3px;flex:none}.avbi i{width:22px;height:30px;border-radius:5px;background:#B9B9CC;display:block}.avbi i+i{background:#E41818}
+.avb small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#C21414;font-weight:700}.avb b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.05}.avb em{display:block;font-style:normal;font-size:13px;color:#55556E}.avb .chev{margin-left:auto;font-size:28px}
+.avhero p{margin:10px 0 0;line-height:1.45}.avsm{font-size:13px;color:var(--mute);margin:10px 0 0}
+.avpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.avpk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:3/4;border:2px dashed #C9C9DD;border-radius:14px;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:8px}
+.avpk.on{border-style:solid;border-color:#24243C;padding:0;justify-content:flex-end}.avpk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.avpk.on b,.avpk.on small{position:relative;z-index:1;color:#fff;background:rgb(0 0 0/.55);width:100%;padding:2px 0}.avpk.on small{padding-bottom:6px}
+.avpkp{font-size:36px;font-weight:300;color:#8a8aa6;line-height:1}.avpk b{font-size:15px}.avpk small{font-size:12px;color:var(--mute)}
+#avF textarea{min-height:90px}.avp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.avp figure{margin:0;position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#E9E9F1}
+.avp img,.avph{width:100%;height:100%;object-fit:cover;display:block}.avp span{position:absolute;left:8px;top:8px;z-index:1;background:#24243C;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px}.avp span.now{background:#E41818}
+.ave{padding:14px 0;border-top:1px solid var(--line,#E5E5EE)}.ave:first-of-type{border-top:0}.aveh{display:flex;align-items:center;gap:10px}.aveh b{font-size:16px}.avok{margin-left:auto;font-size:11px;font-weight:700;color:#0E8A4A;background:#E5F6EC;padding:3px 8px;border-radius:6px}
+.avt{margin:10px 0 0;font-style:italic;line-height:1.45}.avdl{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:600}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -1335,7 +1346,7 @@ function seedMembers(){
 }
 let S;try{S=(window.CFSB_CONFIG&&window.CFSB_CONFIG.url)?null:JSON.parse(localStorage.getItem('cfsb11'))}catch(e){}
 if(!S||!S.wods)S=seed();S.date=TODAY;S.tab='lb';
-if(!S.events){S.events=[{id:'e1',n:'SAMAROLOOZA',k:'cf',date:'',lieu:'CrossFit Samarobriva',desc:''},{id:'e2',n:'CFSB Games',k:'cf',date:'',lieu:'CrossFit Samarobriva',desc:''},{id:'e3',n:'Amiens Throwdown',k:'cf',date:'',lieu:'Amiens',desc:''},{id:'e4',n:'Samarox',k:'hx',date:'',lieu:'Amiens',desc:''}];S.seeks=[{id:'k1',ev:'e4',uid:'m2',level:'Intermédiaire',format:'Duo mixte',msg:'Je cherche un partenaire motivé, plutôt bon en course !',ts:1,team:null,asks:[]},{id:'k2',ev:'e2',uid:'m5',level:'Inter',format:'',msg:'Dispo pour une équipe Master si possible.',ts:2,team:null,asks:['m4']}]}
+if(!S.avap)S.avap=[];if(!S.events){S.events=[{id:'e1',n:'SAMAROLOOZA',k:'cf',date:'',lieu:'CrossFit Samarobriva',desc:''},{id:'e2',n:'CFSB Games',k:'cf',date:'',lieu:'CrossFit Samarobriva',desc:''},{id:'e3',n:'Amiens Throwdown',k:'cf',date:'',lieu:'Amiens',desc:''},{id:'e4',n:'Samarox',k:'hx',date:'',lieu:'Amiens',desc:''}];S.seeks=[{id:'k1',ev:'e4',uid:'m2',level:'Intermédiaire',format:'Duo mixte',msg:'Je cherche un partenaire motivé, plutôt bon en course !',ts:1,team:null,asks:[]},{id:'k2',ev:'e2',uid:'m5',level:'Inter',format:'',msg:'Dispo pour une équipe Master si possible.',ts:2,team:null,asks:['m4']}]}
 if(!S.feelV2){S.scores.forEach(x=>{if(x.feel)x.feel=Math.min(4,x.feel+1)});S.feelV2=1}
 if(!S.evV4){const E=id=>S.events.find(e=>e.id===id)||{};Object.assign(E('e2'),{levels:['Scaled','RX'],size:2});Object.assign(E('e1'),{levels:['Catégorie unique'],size:3});Object.assign(E('e3'),{levels:['Inter','RX'],size:2});const k2=S.seeks.find(k=>k.id==='k2');if(k2&&k2.level==='Inter')k2.level='Scaled';S.evV4=1}
 if(S.evV2&&!S.evV3){const E=id=>S.events.find(e=>e.id===id)||{};Object.assign(E('e4'),{date:'2027-03-20',pub:true,seek:true});Object.assign(E('e3'),{n:'Amiens Throwdown 27',date:'2027-06-26',end:'2027-06-27'});Object.assign(E('e1'),{date:'2027-09-12'});S.evV3=1}
@@ -3837,7 +3848,7 @@ function render(){evTick();try{spCache()}catch(e){}try{setsFix()}catch(e){}if(S.
  if(gate){S.session=null;V.innerHTML=gateView();if(!CLOUD)save();return}
  const u=sessUser();S.me=u.prenom;S.role=u.role==='admin'?'coach':u.role;S.isAdmin=u.role==='admin';if(asAth){S.role='athlete';S.isAdmin=false}
  if(!u.goal||!u.naiss){$('tabs').style.display='none';$('week').style.display='none';$('meBtn').style.display='none';$('tmBtn').style.display='none';$('socBtn').style.display='none';$('logBtn').style.display='none';$('hello').textContent='Salut '+u.prenom+' !';V.innerHTML=goalView(true);save();return}
- if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB){if(MB.done)mbStop();else MBH=true}mbRestore();setTimeout(()=>mbBar(),0);if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,chalinfo:chalInfoView,timer:timerView,skills:skillsView,train:trainView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView}[S.tab]||(S.tab='lb',lbView))());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
+ if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB){if(MB.done)mbStop();else MBH=true}mbRestore();setTimeout(()=>mbBar(),0);if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,chalinfo:chalInfoView,timer:timerView,skills:skillsView,train:trainView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView,avap:avapView}[S.tab]||(S.tab='lb',lbView))());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
 
 /* ===== Refonte : Moi, Réglages, Box, CTA, thème, story ===== */
 
@@ -4321,7 +4332,7 @@ function meView(){const u=sessUser(),n=sessN(S.session),b=badgeOf(n),back='<butt
  const j=injOf(S.session);
  return mcardHTML(u)
  +(u.photo?'':`<button class="card menudge" id="setGo">${av(u.id,44)}<span><b>Ajoute ta photo</b>Elle s’affichera dans le classement du jour.</span><span class="chev" aria-hidden="true" style="margin-left:auto;font-size:24px">›</span></button>`)
- +wrapBanner()+bilanBanner()+homeExtras()
+ +wrapBanner()+avBanner()+bilanBanner()+homeExtras()
  +badgeCard()+`<div class="card menu">${mrow('log','data-go="log"','Mon carnet','Toutes tes séances, même hors box')}${mrow('bw','data-mesub="bw"','Mon poids','Suivi mensuel')}${chalOf(u.id)?mrow('ib','data-chal="'+u.id+'"','Mon challenge nutrition','Jour '+Math.min(90,Math.round((pd(TODAY)-pd(chalOf(u.id).start))/864e5)+1)+' sur 90'):''}${ibOf(u.id).length?mrow('ib','data-mesub="ib"','Mes bilans InBody','Dernier : '+ibFmt(ibOf(u.id)[0].date)):''}${mrow('inj','data-mesub="inj"','Limitation physique',j&&j.active?'Visible par les coachs':'Prévenir les coachs')}${mrow('set','id="setGo"','Réglages','Profil, apparence, notifications, données')}</div>`}
 function setView(){const t=thGet();return`<button class="backb" data-meback="1">‹ Retour</button><div class="card thc"><h2>Apparence</h2><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Choisis le thème de l’appli sur ce téléphone.</p><div class="seg">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,l])=>`<button data-th="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><small style="color:var(--mute);display:block;margin-top:6px">« Auto » suit le réglage de ton téléphone.</small></div>`+profView()+notifView()+swImportView()+exportView()+demoSwitch()+accountView()}
 
@@ -5055,7 +5066,7 @@ function assidView(){
 function lbView(){
  const sw='';lbMode='wod';
  const WA=WVL(S.date);if(!WA.length)return sw+wodBlock();
- return sw+(S.date===TODAY?wrapBanner():'')+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
+ return sw+(S.date===TODAY?wrapBanner()+avBanner():'')+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
 function dmBan(){const ym=ymOf(TODAY),u=sessUser()||{};if(u.dm&&u.dm[ym])return'';const c=dmOf(ym),left=Math.round((pd(ymAdd(ym,1)+'-01')-pd(TODAY))/864e5);return`<button type="button" class="dmban wide" data-dmban="1"><span class="i" aria-hidden="true">🔥</span><span><small>Défi du mois · ${left>1?'J-'+left:'dernier jour'}</small><b>${esc(c.n)}</b><em>Moins de 3 min · à faire en fin de séance</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}
 function pwBtn(d){const Z=preWodZones(d);return`<button type="button" class="pwb wide" data-prewod="${d}"><span class="i" aria-hidden="true">🔥</span><span><b>Mobilité pré-WOD · 5 min</b><small>Prépare ton corps au workout du jour</small></span></button>`}
 function lbOne(w,wi,wn){
@@ -5668,8 +5679,8 @@ function bumpPaint(s){const on=s.bumps.includes(S.session),n=s.bumps.length;
   b.classList.remove('bpop');void b.offsetWidth;if(on)b.classList.add('bpop')})}
 
 /* ===== Retour des benchmarks : ta dernière fois sur ce WOD ===== */
-const bmNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const bmSig=w=>bmNorm((w.parts||[]).map(p=>p.t||'').join(' ')).slice(0,80);
+var bmNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+var bmSig=w=>bmNorm((w.parts||[]).map(p=>p.t||'').join(' ')).slice(0,80);
 function bmPast(w,wi){if(!w||['check','none','emoji'].includes(w.type))return[];const k=bmNorm(w.title),g=bmSig(w);if(k.length<3)return[];
  return S.scores.filter(s=>s.uid===S.session&&s.date<S.date&&s.val!=null&&s.val!==''&&s.val!=='—'&&(()=>{try{const x=WS(s);return x&&x.type===w.type&&bmNorm(x.title)===k&&bmSig(x)===g}catch(e){return false}})()).sort((a,b)=>b.date.localeCompare(a.date))}
 function bmDelta(w,a,b){const hi=w.type!=='time',x=num(w.type,a.val),y=num(w.type,b.val);if(!isFinite(x)||!isFinite(y))return 0;return hi?x-y:y-x}
@@ -5695,7 +5706,7 @@ function wrapData(y,id=S.session){const inY=d=>!!d&&+d.slice(0,4)===y,D=new Set(
  const all=S.members.map(m=>{const s=new Set();S.scores.forEach(x=>{if(x.uid===m.id&&inY(x.date))s.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===m.id&&inY(l.date))s.add(l.date)});return s.size}).filter(n=>n>0).sort((a,b)=>b-a);
  const rank=D.size?all.findIndex(n=>n<=D.size)+1:0,top=all.length&&rank?Math.max(1,Math.round(rank/all.length*100)):0;
  return{y,n:D.size,topM:topM?MOISN[topM-1]:'',topMn:topM?M[topM]:0,topD:topD!=null?['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][topD]:'',prs,best,bumps,coms,topF:topF?(FN[topF]||topF):'',rank,top,box:all.length}}
-let WRP=null;
+var WRP=null;
 function wrapBanner(){const y=wrapYear();if(!y||!S.session)return'';const d=wrapData(y);if(!d.n)return'';return`<button type="button" class="wrapb wide" data-wrap="1"><span class="wrapbi" aria-hidden="true">🎁</span><span><small>Exclusif · 10 ans de la box</small><b>Ton année ${y} à CFSB</b><em>${d.n} séance${d.n>1?'s':''}${d.prs?' · '+d.prs+' PR':''} · à partager en story</em></span><span class="chev" aria-hidden="true">›</span></button>`}
 function wrapSlides(d){const u=sessUser()||{},fn=esc(u.prenom||'');
  return[
@@ -5726,6 +5737,37 @@ async function wrapShare(){if(!WRP)return;const d=WRP.d;wrapClose();shrTxt=`Mon 
  const f=new File([shrBlob],shrName,{type:'image/png'});const ok=!!(navigator.canShare&&navigator.canShare({files:[f]}));$('shNat').hidden=!ok;$('shNo').hidden=ok}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-wrap]')){wrapOpen();return}if(!WRP)return;
  if(t.closest('[data-wrapx]')){wrapClose();return}if(t.closest('[data-wrapsh]')){wrapShare();return}const n=t.closest('[data-wrapnav]');if(n){const k=WRP.i+ +n.dataset.wrapnav;if(k<0)return;if(k>=WRP.L.length){wrapClose();return}WRP.i=k;wrapDraw()}});
+
+/* ===== Défi des 10 ans : Avant CFSB / Maintenant ===== */
+var AV_END='2027-02-28';var AVF={b:null,a:null,t:'',soc:true,busy:false},AVU={},AVQ=new Set(),avDel=null;
+function avOn(){return TODAY<='2027-02-28'}
+function avMine(){return(S.avap||[]).find(x=>x.uid===S.session)}
+function avBanner(){if(!avOn()||!S.session)return'';const n=(S.avap||[]).length,me=avMine();return`<button type="button" class="avb wide" data-go="avap"><span class="avbi" aria-hidden="true"><i></i><i></i></span><span><small>Défi des 10 ans</small><b>Avant CFSB / Maintenant</b><em>${me?'Ta photo est publiée · voir la galerie':'Montre ton évolution depuis ton arrivée'}${n?' · '+n+' participant'+(n>1?'s':''):''}</em></span><span class="chev" aria-hidden="true">›</span></button>`}
+function avSrc(o){if(!o)return'';AVU=AVU||{};AVQ=AVQ||new Set();if(o.file)return o.file;if(o.path){if(AVU[o.path])return AVU[o.path];if(!AVQ.has(o.path)){AVQ.add(o.path);clearTimeout(avSrc.t);avSrc.t=setTimeout(avFetch,30)}}return''}
+async function avFetch(){const P=[...AVQ].filter(p=>!AVU[p]);AVQ.clear();if(!P.length||!(window.CL&&CL.avUrls))return;const M=await CL.avUrls(P);if(M){Object.assign(AVU,M);if(S.tab==='avap')render()}}
+function avImg(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const k=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+function avPair(x,big){const b=avSrc(x.b),a=avSrc(x.a);return`<div class="avp${big?' big':''}"><figure><span>Avant CFSB</span>${b?`<img src="${b}" alt="Avant CFSB" loading="lazy" decoding="async">`:'<div class="avph"></div>'}</figure><figure><span class="now">Maintenant</span>${a?`<img src="${a}" alt="Maintenant" loading="lazy" decoding="async">`:'<div class="avph"></div>'}</figure></div>`}
+function avapView(){const me=avMine(),L=(S.avap||[]).slice().sort((x,y)=>(y.at||0)-(x.at||0)),staff=S.isAdmin||S.role==='coach';
+ const intro=`<div class="card avhero"><span class="tag">Défi des 10 ans</span><h1 class="wt">Avant CFSB<br>Maintenant</h1><p>Pour les 10 ans de la box, montre ton évolution : une photo de toi <b>avant ton arrivée à CFSB</b>, une photo de toi <b>aujourd’hui</b>, et quelques mots sur ce que la box a changé pour toi.</p><p class="avsm">Forme, confiance, sourire, amis… tout compte, pas seulement le physique. Les plus belles histoires seront mises à l’honneur à la soirée des 10 ans.</p></div>`;
+ let form='';
+ if(!me&&avOn())form=`<form class="card" id="avF"><h2>Ma participation</h2>
+ <div class="avpick">${[['b','Avant CFSB','Une photo d’avant ton arrivée'],['a','Maintenant','Une photo récente']].map(([k,l,h])=>`<label class="avpk${AVF[k]?' on':''}"><input type="file" accept="image/*" data-avpick="${k}" hidden>${AVF[k]?`<img src="${AVF[k]}" alt="${l}">`:`<span class="avpkp" aria-hidden="true">+</span>`}<b>${l}</b><small>${AVF[k]?'Touche pour changer':h}</small></label>`).join('')}</div>
+ <label for="avT">Ce que CFSB a changé pour moi</label><textarea id="avT" maxlength="400" placeholder="ex. Je suis arrivée en 2019 sans pouvoir faire une pompe…">${esc(AVF.t)}</textarea>
+ <label class="cks"><input type="checkbox" id="avSoc"${AVF.soc?' checked':''}> <span>J’accepte que la box partage mes photos et mon texte sur ses réseaux et à la soirée des 10 ans.</span></label>
+ <p class="avsm">Tes photos sont visibles par les membres de la box dans l’appli. Tu peux retirer ta participation à tout moment.</p>
+ <button class="btn"${AVF.busy?' disabled':''}>${AVF.busy?'Publication…':'Publier ma participation'}</button></form>`;
+ const mine=me?`<div class="card"><h2>Ma participation</h2>${avPair(me,true)}${me.t?`<p class="avt">« ${esc(me.t)} »</p>`:''}<p class="avsm">${me.soc?'✓ Partage sur les réseaux de la box accepté':'Visible uniquement dans l’appli'}</p>${avDel===me.id?`<div class="semdel" role="alertdialog"><b>Retirer ta participation ?</b><small>Tes deux photos et ton texte seront supprimés.</small><div class="row"><button type="button" class="ghost" data-avdelno="1">Annuler</button><button type="button" class="btn semdelgo" data-avdelgo="${me.id}">Retirer</button></div></div>`:`<button type="button" class="lnk scdel" data-avdel="${me.id}">🗑️ Retirer ma participation</button>`}</div>`:'';
+ const gal=L.filter(x=>x.uid!==S.session);
+ return`<button class="backb" data-go="lb">‹ Retour</button>`+intro+form+mine+`<div class="card"><h2>La galerie · ${L.length} participant${L.length>1?'s':''}</h2>${gal.length?gal.map(x=>`<div class="ave"><div class="aveh"><span data-prof="${x.uid}" class="avlink">${av(x.uid,36)}</span><b>${esc(dn(x.uid))}</b>${staff&&x.soc?'<span class="avok">OK réseaux</span>':''}</div>${avPair(x)}${x.t?`<p class="avt">« ${esc(x.t)} »</p>`:''}${staff?`<div class="avdl">${['b','a'].map(k=>{const u=avSrc(x[k]);return u?`<a href="${u}" download="${esc(dn(x.uid))} - ${k==='b'?'avant':'maintenant'}.jpg" target="_blank" rel="noopener">⬇️ ${k==='b'?'Avant':'Maintenant'}</a>`:''}).join('')}</div>`:''}</div>`).join(''):(me?'<p class="empty">Les participations des autres membres apparaîtront ici.</p>':'<p class="empty">Sois le premier ou la première à participer !</p>')}</div>`}
+document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.avpick;if(!k)return;const f=e.target.files&&e.target.files[0];if(!f)return;const t=$('avT');if(t)AVF.t=t.value;const d=await avImg(f);if(!d){toast('Image illisible, essaie une autre photo');return}AVF[k]=d;render()});
+document.addEventListener('input',e=>{if(e.target.id==='avT')AVF.t=e.target.value;if(e.target.id==='avSoc')AVF.soc=e.target.checked});
+document.addEventListener('submit',async e=>{if(e.target.id!=='avF')return;e.preventDefault();if(AVF.busy)return;AVF.t=$('avT').value.trim();AVF.soc=$('avSoc').checked;
+ if(!AVF.b||!AVF.a){toast('Ajoute tes deux photos : avant et maintenant');return}
+ AVF.busy=true;render();const id='av'+Date.now().toString(36),up=async(k,d)=>{if(window.CL&&CL.avUp){const blob=await (await fetch(d)).blob();const p=await CL.avUp(S.session+'/'+id+'-'+k+'.jpg',blob);if(!p)return null;AVU[p]=d;return{path:p}}return{file:d}};
+ const b=await up('b',AVF.b),a=await up('a',AVF.a);if(!b||!a){AVF.busy=false;render();toast('Envoi impossible, réessaie dans un instant');return}
+ S.avap=S.avap||[];S.avap.push({id,uid:S.session,b,a,t:AVF.t.slice(0,400),soc:AVF.soc,at:Date.now()});AVF={b:null,a:null,t:'',soc:true,busy:false};save();render();scrollTo(0,0);toast('Merci ! Ta participation est publiée 🎉')},true);
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-avdel]')){avDel=t.closest('[data-avdel]').dataset.avdel;render();return}if(t.closest('[data-avdelno]')){avDel=null;render();return}
+ const g=t.closest('[data-avdelgo]');if(g){const id=g.dataset.avdelgo,x=(S.avap||[]).find(y=>y.id===id);if(!x)return;if(window.CL&&CL.avRemove)await CL.avRemove([x.b&&x.b.path,x.a&&x.a.path].filter(Boolean));S.avap=S.avap.filter(y=>y.id!==id);avDel=null;save();render();toast('Participation retirée')}});
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
@@ -5773,7 +5815,7 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
   const now=on();if(now!==was)requestAnimationFrame(()=>{if(now)document.body.scrollTop=y;else oS(0,y)})}
  upd();addEventListener('resize',upd);addEventListener('orientationchange',()=>setTimeout(upd,60));try{screen.orientation.addEventListener('change',upd)}catch(e){}})();
 /* Notification push « suivi nutrition » : ouvre directement l'espace concerné */
-(function(){let q=null,tb=null;try{const U=new URLSearchParams(location.search);q=U.get('nu');tb=U.get('t')}catch(e){}if(!q&&!['ev','mob','bilan'].includes(tb))return;let n=0;const t=setInterval(()=>{if(++n>75){clearInterval(t);return}if(!S.session||(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready)))return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}if(q){if(chalOf(q))chalOpen(q)}else if(tb==='bilan'){bilYM=null;meSub='bilan';S.tab='me';profile=false;render();scrollTo(0,0)}else{S.tab=tb;mSub='';render();scrollTo(0,0)}},400)})();
+(function(){let q=null,tb=null;try{const U=new URLSearchParams(location.search);q=U.get('nu');tb=U.get('t')}catch(e){}if(!q&&!['ev','mob','bilan','avap'].includes(tb))return;let n=0;const t=setInterval(()=>{if(++n>75){clearInterval(t);return}if(!S.session||(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready)))return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}if(q){if(chalOf(q))chalOpen(q)}else if(tb==='bilan'){bilYM=null;meSub='bilan';S.tab='me';profile=false;render();scrollTo(0,0)}else{S.tab=tb;mSub='';render();scrollTo(0,0)}},400)})();
 </script>
 <script src="cloud.js"></script>
 </body></html>

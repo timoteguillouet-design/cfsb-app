@@ -11,7 +11,7 @@
   // Collections synchronisées : type, et à qui appartient chaque élément
   const ARR = {
     members: d => d.id, scores: d => d.uid, seeks: d => d.uid, logs: d => d.uid, inj: d => d.uid,
-    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, events: null, partners: null
+    notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, avap: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
   const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp'];
@@ -478,6 +478,18 @@
     return error ? null : data.signedUrl;
   };
   CL.ibRemove = async path => { await sb.storage.from('inbody').remove([path]); };
+  // Défi des 10 ans « Avant CFSB / Maintenant » : photos dans le compartiment privé 'avap' (lecture : membres)
+  CL.avUp = async (path, blob) => {
+    const { error } = await sb.storage.from('avap').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (error) { console.warn('avap', error); return null; }
+    return path;
+  };
+  CL.avUrls = async paths => {
+    const { data, error } = await sb.storage.from('avap').createSignedUrls(paths, 3600 * 6);
+    if (error || !data) return null;
+    const M = {}; data.forEach(x => { if (x.signedUrl) M[x.path] = x.signedUrl; }); return M;
+  };
+  CL.avRemove = async paths => { if (paths.length) await sb.storage.from('avap').remove(paths); };
   CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
   CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
 
