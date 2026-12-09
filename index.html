@@ -1288,6 +1288,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 .mmss{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mmss label{position:relative;display:block;margin:0}.mmss input{width:100%;padding-left:44px;padding-right:44px;font-size:22px;font-weight:700;text-align:center}
 .mmss span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;font-weight:600;pointer-events:none}
 #scDelAsk{margin-top:22px;text-decoration:none;display:flex;align-items:center;gap:6px}#scDelAsk .scdi{text-decoration:none}#scDelAsk u{text-underline-offset:4px}
+#view>.mbcard,#view>.avb,#view>.menudge,#view>.wrapb{margin-bottom:0!important}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -4343,9 +4344,9 @@ function meView(){const u=sessUser(),n=sessN(S.session),b=badgeOf(n),back='<butt
  if(meSub==='ib')return back+ibMeView();
  if(meSub==='bilan')return back+bilanView();
  const j=injOf(S.session);
- return mcardHTML(u)
+ return mcardHTML(u)+homeExtras()
  +(u.photo?'':`<button class="card menudge" id="setGo">${av(u.id,44)}<span><b>Ajoute ta photo</b>Elle s’affichera dans le classement du jour.</span><span class="chev" aria-hidden="true" style="margin-left:auto;font-size:24px">›</span></button>`)
- +wrapBanner()+avBanner()+bilanBanner()+homeExtras()
+ +wrapBanner()+avBanner()+bilanBanner()
  +badgeCard()+`<div class="card menu">${mrow('log','data-go="log"','Mon carnet','Toutes tes séances, même hors box')}${mrow('bw','data-mesub="bw"','Mon poids','Suivi mensuel')}${chalOf(u.id)?mrow('ib','data-chal="'+u.id+'"','Mon challenge nutrition','Jour '+Math.min(90,Math.round((pd(TODAY)-pd(chalOf(u.id).start))/864e5)+1)+' sur 90'):''}${ibOf(u.id).length?mrow('ib','data-mesub="ib"','Mes bilans InBody','Dernier : '+ibFmt(ibOf(u.id)[0].date)):''}${mrow('inj','data-mesub="inj"','Limitation physique',j&&j.active?'Visible par les coachs':'Prévenir les coachs')}${mrow('set','id="setGo"','Réglages','Profil, apparence, notifications, données')}</div>`}
 function setView(){const t=thGet();return`<button class="backb" data-meback="1">‹ Retour</button><div class="card thc"><h2>Apparence</h2><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Choisis le thème de l’appli sur ce téléphone.</p><div class="seg">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,l])=>`<button data-th="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><small style="color:var(--mute);display:block;margin-top:6px">« Auto » suit le réglage de ton téléphone.</small></div>`+profView()+notifView()+swImportView()+exportView()+demoSwitch()+accountView()}
 
