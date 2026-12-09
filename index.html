@@ -1240,6 +1240,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 #phc .phcm{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgb(0 0 0/.55);outline:2px solid #fff;outline-offset:-2px}
 #phc .phcz{display:flex;align-items:center;gap:10px;margin:14px 4px 0;font-size:20px;font-weight:700}#phc .phcz input{flex:1}
 #phc .phca{display:flex;gap:10px;margin-top:16px}#phc .phca>*{flex:1;min-height:46px;margin:0!important}
+@keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.bpop{animation:bpop .35s ease-out}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -3816,7 +3817,7 @@ function render(){evTick();try{spCache()}catch(e){}try{setsFix()}catch(e){}if(S.
  if(gate){S.session=null;V.innerHTML=gateView();if(!CLOUD)save();return}
  const u=sessUser();S.me=u.prenom;S.role=u.role==='admin'?'coach':u.role;S.isAdmin=u.role==='admin';if(asAth){S.role='athlete';S.isAdmin=false}
  if(!u.goal||!u.naiss){$('tabs').style.display='none';$('week').style.display='none';$('meBtn').style.display='none';$('tmBtn').style.display='none';$('socBtn').style.display='none';$('logBtn').style.display='none';$('hello').textContent='Salut '+u.prenom+' !';V.innerHTML=goalView(true);save();return}
- if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB){if(MB.done)mbStop();else MBH=true}mbRestore();setTimeout(()=>mbBar(),0);if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,chalinfo:chalInfoView,timer:timerView,skills:skillsView,train:trainView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView}[S.tab])());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
+ if(S.tab==='coach'&&S.role!=='coach')S.tab='lb';if(S.tab==='wod')S.tab='lb';if(S.tab!=='lb')ctaOff();header();if(S.tab!=='mob'&&S.tab!=='prev'&&MB){if(MB.done)mbStop();else MBH=true}mbRestore();setTimeout(()=>mbBar(),0);if(S.tab!=='mind'&&BR)brStop();V.innerHTML=demoBar()+(profile?setView():({me:meView,lb:lbView,pr:prView,ev:boxView,soc:socView,pa:paView,meal:mealView,rec:recView,supp:suppView,quiz:quizView,ergo:ergoView,gym:gymView,mob:mobView,mind:mindView,prev:prevView,tools:toolsView,mlog:mlogView,perf:perfView,log:logView,coach:coachView,info:infoView,fond:fondView,chal:chalView,chalinfo:chalInfoView,timer:timerView,skills:skillsView,train:trainView,calc:calcView,gloss:glossView,mrec:mrecView,nutri:nutriView,refer:referView,party:partyView}[S.tab]||(S.tab='lb',lbView))());if(!profile){tDraw();mbDraw();brDraw()}slRestore();notifUI();tmBar();ctaUI();save()}
 
 /* ===== Refonte : Moi, Réglages, Box, CTA, thème, story ===== */
 
@@ -5346,7 +5347,7 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  if(d.go){profile=false;S.tab=d.go;if(d.go==='lb')lbMode='wod';if(d.go==='gym'){gymId=null;vidOn=null}render();scrollTo(0,0)}
  else if(d.f){lbFilter=d.f;render()}
  else if(d.sx){sexF=d.sx;render()}
- else if(d.bump){const s=S.scores.find(x=>x.id===d.bump);if(s.uid===S.session){toast('Les fist bumps, c’est pour les autres 😉');return}const i=s.bumps.indexOf(S.session);i<0?s.bumps.push(S.session):s.bumps.splice(i,1);render()}
+ else if(d.bump){const s=S.scores.find(x=>x.id===d.bump);if(s.uid===S.session){toast('Les fist bumps, c’est pour les autres 😉');return}const i=s.bumps.indexOf(S.session);i<0?s.bumps.push(S.session):s.bumps.splice(i,1);bumpPaint(s);save()}
  else if(d.det){perfId=d.det;perfBack=S.tab;S.tab='perf';render();scrollTo(0,0)}
  else if(d.cm){perfId=d.cm;perfBack=S.tab;S.tab='perf';render();scrollTo(0,0);const i=V.querySelector('[data-cf] input');i&&i.focus()}
  else if(d.mv){prSel=d.mv;editPR=false;LF.kg='';LF.rows=[];LF.d='';render();scrollTo(0,0)}
@@ -5637,6 +5638,13 @@ function phCrop(f,done){const url=URL.createObjectURL(f),im=new Image();
   o.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
    if(b.dataset.x==='1'){const n=256,c=document.createElement('canvas');c.width=c.height=n;const s=base*z*n/R;c.getContext('2d').drawImage(im,px*n/R,py*n/R,im.width*s,im.height*s);const d=c.toDataURL('image/jpeg',.85);close();done(d)}else close()})};
  im.src=url}
+
+/* Fist bump : on ne met à jour que le bouton touché (pas tout l'écran, sinon les photos clignotent) */
+function bumpPaint(s){const on=s.bumps.includes(S.session),n=s.bumps.length;
+ document.querySelectorAll(`[data-bump="${s.id}"]`).forEach(b=>{b.classList.toggle('on',on);
+  if(b.classList.contains('pfb')){const sv=b.querySelector('svg');b.innerHTML=`${sv?sv.outerHTML:''} ${on?'Fist bump envoyé':'Envoyer un fist bump'} · ${n}`}
+  else{const t=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(t)t.nodeValue=String(n);b.setAttribute('aria-label',`Fist bump (${n})`)}
+  b.classList.remove('bpop');void b.offsetWidth;if(on)b.classList.add('bpop')})}
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
