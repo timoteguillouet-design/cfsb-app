@@ -1241,6 +1241,26 @@ html.ytovon,html.ytovon body{overflow:hidden}
 #phc .phcz{display:flex;align-items:center;gap:10px;margin:14px 4px 0;font-size:20px;font-weight:700}#phc .phcz input{flex:1}
 #phc .phca{display:flex;gap:10px;margin-top:16px}#phc .phca>*{flex:1;min-height:46px;margin:0!important}
 @keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.bpop{animation:bpop .35s ease-out}
+.bmk{display:flex;gap:12px;align-items:flex-start;margin:14px 0 2px;padding:12px 14px;border-radius:14px;background:#EEF6FB;border:1px solid #CFE6F3;color:#24243C}
+.bmk .bmki{font-size:22px;line-height:1.2}.bmk small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1C6E8C}
+.bmk b{display:block;font-size:17px;margin-top:2px}.bmk b span{font-weight:500;font-size:13px;color:#55556E}.bmk em{display:block;font-style:normal;font-size:13px;color:#55556E;margin-top:3px}
+.bmr{margin:6px 0 0;font-size:14px;font-weight:600;color:#55556E}.bmr.up{color:#0E8A4A}
+.wrapb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;margin:0 0 12px;background:#24243C;color:#fff;cursor:pointer;font:inherit;position:relative;overflow:hidden}
+.wrapb::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#E41818;opacity:.9}
+.wrapb>*{position:relative;z-index:1}.wrapbi{font-size:30px}.wrapb small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#3CC0E4;font-weight:700}
+.wrapb b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;text-transform:uppercase;line-height:1.05}.wrapb em{display:block;font-style:normal;font-size:13px;color:#C9C9DD}.wrapb .chev{margin-left:auto;font-size:28px}
+#wrp{position:fixed;inset:0;z-index:9999;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 24px);overflow:hidden;background:#24243C;transition:background .4s}
+#wrp.wrs1{background:#E41818}#wrp.wrs2{background:#1C6E8C}#wrp.wrs3{background:#15152A}#wrp.wrs4{background:#24243C}
+.wrbars{display:flex;gap:5px;position:relative;z-index:3}.wrbars i{flex:1;height:4px;border-radius:2px;background:rgb(255 255 255/.3)}.wrbars i.done,.wrbars i.on{background:#fff}
+.wrx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 28px);z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.25);color:#fff;font-size:20px;cursor:pointer}
+.wrbody{position:relative;z-index:3;margin:auto 0;pointer-events:none;animation:wrin .5s ease-out}.wrbody .btn{pointer-events:auto}
+@keyframes wrin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.wrk{display:block;font-size:13px;font-weight:700;letter-spacing:.16em;opacity:.85}.wrbody h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:40px;line-height:1.02;text-transform:uppercase;margin:12px 0 0}
+.wrn{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:150px;line-height:.9;margin-top:24px}.wrw{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:96px;line-height:.9;margin-top:24px;text-transform:uppercase}
+.wrl{margin:6px 0 0;font-size:20px;font-weight:600}.wrs{margin:22px 0 0;font-size:17px;line-height:1.4;opacity:.95}.wrq{margin:22px 0 0;font-style:italic;font-size:18px;opacity:.9}.wrhi{color:#3CC0E4}
+.wrsh{margin-top:26px;width:100%;background:#fff!important;color:#24243C!important}
+.wrprev,.wrnext{position:absolute;top:0;bottom:0;z-index:2;border:0;background:transparent;cursor:pointer}.wrprev{left:0;width:30%}.wrnext{right:0;width:70%}
+.wrlogo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);width:54px;opacity:.9;z-index:1}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -4301,7 +4321,7 @@ function meView(){const u=sessUser(),n=sessN(S.session),b=badgeOf(n),back='<butt
  const j=injOf(S.session);
  return mcardHTML(u)
  +(u.photo?'':`<button class="card menudge" id="setGo">${av(u.id,44)}<span><b>Ajoute ta photo</b>Elle s’affichera dans le classement du jour.</span><span class="chev" aria-hidden="true" style="margin-left:auto;font-size:24px">›</span></button>`)
- +bilanBanner()+homeExtras()
+ +wrapBanner()+bilanBanner()+homeExtras()
  +badgeCard()+`<div class="card menu">${mrow('log','data-go="log"','Mon carnet','Toutes tes séances, même hors box')}${mrow('bw','data-mesub="bw"','Mon poids','Suivi mensuel')}${chalOf(u.id)?mrow('ib','data-chal="'+u.id+'"','Mon challenge nutrition','Jour '+Math.min(90,Math.round((pd(TODAY)-pd(chalOf(u.id).start))/864e5)+1)+' sur 90'):''}${ibOf(u.id).length?mrow('ib','data-mesub="ib"','Mes bilans InBody','Dernier : '+ibFmt(ibOf(u.id)[0].date)):''}${mrow('inj','data-mesub="inj"','Limitation physique',j&&j.active?'Visible par les coachs':'Prévenir les coachs')}${mrow('set','id="setGo"','Réglages','Profil, apparence, notifications, données')}</div>`}
 function setView(){const t=thGet();return`<button class="backb" data-meback="1">‹ Retour</button><div class="card thc"><h2>Apparence</h2><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Choisis le thème de l’appli sur ce téléphone.</p><div class="seg">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,l])=>`<button data-th="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><small style="color:var(--mute);display:block;margin-top:6px">« Auto » suit le réglage de ton téléphone.</small></div>`+profView()+notifView()+swImportView()+exportView()+demoSwitch()+accountView()}
 
@@ -5018,6 +5038,7 @@ function wodBlock(i=0){
  ${mine?(scDelAsk===mine.id?`<div class="semdel" role="alertdialog" aria-label="Confirmer la suppression"><b>Supprimer ton score ?</b><small>Il disparaîtra du classement, avec ses fist bumps et commentaires. Le record lié sera aussi retiré.</small><div class="row"><button type="button" class="ghost" id="scDelNo">Annuler</button><button type="button" class="btn semdelgo" data-scdel="${mine.id}">Supprimer</button></div></div>`:`<button type="button" class="lnk scdel" id="scDelAsk">🗑️ Supprimer mon score</button>`):''}</form>`;
  return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="tag">${n>1?'Workout '+(i+1)+' / '+n:'WOD du jour'}</span><span class="wodd">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
  ${((PS)=>PS.map(p=>`<div class="part">${PS.length>1?`<h3>${esc(p.n)}</h3>`:''}<pre style="margin-top:10px">${mvLink(esc(p.t))}</pre></div>`).join(''))(wodParts(w))}
+ ${bmBlock(w,i,mine)}
  ${w.imgs&&w.imgs.length?`<div class="wimgs n${Math.min(w.imgs.length,2)}">${w.imgs.map((u,i)=>`<button data-wimg="${i}" data-wiw="${WA.indexOf(w)}" aria-label="Agrandir l'image ${i+1}"><img loading="lazy" decoding="async" src="${u}" alt="Image du WOD ${i+1}"></button>`).join('')}</div>`:''}
  ${((WI0)=>wYts(w).map((u,i,A)=>`<div class="vplayer">${vidOn==='w'+S.date+'-'+WI0+'_'+i?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(u)}?autoplay=1&playsinline=1&rel=0${IOSN?'&fs=0':''}" title="Vidéo du WOD" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:`<button class="vposter vdark" data-vid="w${S.date}-${WI0}_${i}" aria-label="Lire la vidéo" style="background-image:linear-gradient(rgb(0 0 0/.35),rgb(0 0 0/.35)),url(https://i.ytimg.com/vi/${ytId(u)}/hqdefault.jpg);background-size:cover;background-position:center"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vcap">▶ Vidéo du WOD${A.length>1?' '+(i+1)+'/'+A.length:''}</span></button>`}</div>`).join(''))(i)}
  <div class="meta">${w.link?`<span class="pill" style="background:#eaf2fd;color:var(--blue);border-color:#c5daf6">${esc(linkLabel(w.link))}</span>`:''}${w.fmt?`<span class="pill" style="background:#fdeceb;color:var(--red);border-color:#f3b4b0">${WFLD(w)}</span>`:''}${w.fmt==='max'&&w.type!=='none'?'':`<span class="pill">${w.type==='none'?'Non scoré':'Score : '+TYPES[w.type]}</span>`}${w.cap?`<span class="pill">Time cap ${esc(w.cap)}</span>`:''}</div>
@@ -5034,7 +5055,7 @@ function assidView(){
 function lbView(){
  const sw='';lbMode='wod';
  const WA=WVL(S.date);if(!WA.length)return sw+wodBlock();
- return sw+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
+ return sw+(S.date===TODAY?wrapBanner():'')+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
 function dmBan(){const ym=ymOf(TODAY),u=sessUser()||{};if(u.dm&&u.dm[ym])return'';const c=dmOf(ym),left=Math.round((pd(ymAdd(ym,1)+'-01')-pd(TODAY))/864e5);return`<button type="button" class="dmban wide" data-dmban="1"><span class="i" aria-hidden="true">🔥</span><span><small>Défi du mois · ${left>1?'J-'+left:'dernier jour'}</small><b>${esc(c.n)}</b><em>Moins de 3 min · à faire en fin de séance</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}
 function pwBtn(d){const Z=preWodZones(d);return`<button type="button" class="pwb wide" data-prewod="${d}"><span class="i" aria-hidden="true">🔥</span><span><b>Mobilité pré-WOD · 5 min</b><small>Prépare ton corps au workout du jour</small></span></button>`}
 function lbOne(w,wi,wn){
@@ -5645,6 +5666,66 @@ function bumpPaint(s){const on=s.bumps.includes(S.session),n=s.bumps.length;
   if(b.classList.contains('pfb')){const sv=b.querySelector('svg');b.innerHTML=`${sv?sv.outerHTML:''} ${on?'Fist bump envoyé':'Envoyer un fist bump'} · ${n}`}
   else{const t=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(t)t.nodeValue=String(n);b.setAttribute('aria-label',`Fist bump (${n})`)}
   b.classList.remove('bpop');void b.offsetWidth;if(on)b.classList.add('bpop')})}
+
+/* ===== Retour des benchmarks : ta dernière fois sur ce WOD ===== */
+const bmNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const bmSig=w=>bmNorm((w.parts||[]).map(p=>p.t||'').join(' ')).slice(0,80);
+function bmPast(w,wi){if(!w||['check','none','emoji'].includes(w.type))return[];const k=bmNorm(w.title),g=bmSig(w);if(k.length<3)return[];
+ return S.scores.filter(s=>s.uid===S.session&&s.date<S.date&&s.val!=null&&s.val!==''&&s.val!=='—'&&(()=>{try{const x=WS(s);return x&&x.type===w.type&&bmNorm(x.title)===k&&bmSig(x)===g}catch(e){return false}})()).sort((a,b)=>b.date.localeCompare(a.date))}
+function bmDelta(w,a,b){const hi=w.type!=='time',x=num(w.type,a.val),y=num(w.type,b.val);if(!isFinite(x)||!isFinite(y))return 0;return hi?x-y:y-x}
+function bmBlock(w,wi,mine){try{
+ const lk=w.link||autoLink(w),dfr=d=>pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+ if(lk&&lk.k==='lift'&&w.type==='load'){const v=rm(lk.mv,lk.r);if(!v)return'';return`<div class="bmk"><span class="bmki" aria-hidden="true">🎯</span><div><small>Ton ${lk.r}RM actuel en ${esc(lk.mv)}</small><b>${kgf(v)} kg</b><em>${mine?'':'C’est la barre à battre aujourd’hui.'}</em></div></div>`}
+ const P=bmPast(w,wi);if(!P.length)return'';const last=P[0],best=P.reduce((a,b)=>bmDelta(w,b,a)>0?b:a);
+ let res='';if(mine&&mine.val&&mine.val!=='—'){const d=bmDelta(w,mine,last);res=d>0?`<p class="bmr up">▲ Mieux que la dernière fois. Bravo !</p>`:d<0?`<p class="bmr">Un peu en dessous de la dernière fois. Ce n’est que partie remise 💪</p>`:`<p class="bmr">Pile comme la dernière fois.</p>`;if(d>0&&bmDelta(w,mine,best)>0)res=`<p class="bmr up">🏆 Nouveau record sur ce WOD !</p>`}
+ return`<div class="bmk"><span class="bmki" aria-hidden="true">🔁</span><div><small>Tu l’as déjà fait ${P.length} fois</small><b>Dernière fois : ${fmt(w.type,last.val)} <span>${DIV[last.div]||''} · ${dfr(last.date)}</span></b>${P.length>1?`<em>Ton meilleur : ${fmt(w.type,best.val)} (${DIV[best.div]||''}, ${dfr(best.date)})</em>`:''}${res}</div></div>`}catch(e){return''}}
+
+/* ===== Wrapped : ton année à CFSB ===== */
+function wrapYear(){const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7);return m===12?y:m===1?y-1:null}
+function wrapData(y,id=S.session){const inY=d=>!!d&&+d.slice(0,4)===y,D=new Set(),M={},W={};
+ S.scores.forEach(x=>{if(x.uid===id&&inY(x.date))D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&inY(l.date))D.add(l.date)});
+ D.forEach(d=>{const k=+d.slice(5,7);M[k]=(M[k]||0)+1;const wd=(pd(d).getDay()+6)%7;W[wd]=(W[wd]||0)+1});
+ const topM=Object.keys(M).sort((a,b)=>M[b]-M[a])[0],topD=Object.keys(W).sort((a,b)=>W[b]-W[a])[0];
+ const P=S.prs[id]||{};let prs=0,best=null;Object.keys(P).forEach(mv=>{if(mv.startsWith('__')||mv.startsWith('wk:'))return;const E=(P[mv]||[]).filter(e=>e&&e.d);
+  RMS.forEach(n=>{const kg=e=>{const ok=setsOf(e).filter(z=>+z.r===n).map(z=>+z.kg||0);return ok.length?Math.max(...ok):0};const pb=Math.max(0,...E.filter(e=>+e.d.slice(0,4)<y).map(kg));let cur=pb;
+   E.filter(e=>inY(e.d)).sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{const v=kg(e);if(v>cur){prs++;if(pb>0){const g=Math.round((v-pb)*10)/10;if(!best||g>best.g)best={mv,n,g}}cur=v}})})});
+ let bumps=0,coms=0;const F={};S.scores.forEach(x=>{if(x.uid===id&&inY(x.date)){bumps+=(x.bumps||[]).length;coms+=(x.com||[]).filter(c=>c.u!==id).length;try{const w=WS(x),f=w&&(w.fmt||w.type);if(f)F[f]=(F[f]||0)+1}catch(e){}}});
+ const FN={fortime:'For Time',amrap:'AMRAP',emom:'EMOM',tabata:'Tabata',interval:'Intervalles',max:'Max',strength:'Force',deathby:'Death By',time:'For Time',rounds:'AMRAP',load:'Force',reps:'Reps max'};
+ const topF=Object.keys(F).sort((a,b)=>F[b]-F[a])[0];
+ const all=S.members.map(m=>{const s=new Set();S.scores.forEach(x=>{if(x.uid===m.id&&inY(x.date))s.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===m.id&&inY(l.date))s.add(l.date)});return s.size}).filter(n=>n>0).sort((a,b)=>b-a);
+ const rank=D.size?all.findIndex(n=>n<=D.size)+1:0,top=all.length&&rank?Math.max(1,Math.round(rank/all.length*100)):0;
+ return{y,n:D.size,topM:topM?MOISN[topM-1]:'',topMn:topM?M[topM]:0,topD:topD!=null?['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][topD]:'',prs,best,bumps,coms,topF:topF?(FN[topF]||topF):'',rank,top,box:all.length}}
+let WRP=null;
+function wrapBanner(){const y=wrapYear();if(!y||!S.session)return'';const d=wrapData(y);if(!d.n)return'';return`<button type="button" class="wrapb wide" data-wrap="1"><span class="wrapbi" aria-hidden="true">🎁</span><span><small>Exclusif · 10 ans de la box</small><b>Ton année ${y} à CFSB</b><em>${d.n} séance${d.n>1?'s':''}${d.prs?' · '+d.prs+' PR':''} · à partager en story</em></span><span class="chev" aria-hidden="true">›</span></button>`}
+function wrapSlides(d){const u=sessUser()||{},fn=esc(u.prenom||'');
+ return[
+ `<small class="wrk">${d.y} · TON ANNÉE À CFSB</small><h2>${fn?fn+', ':''}voilà ton année.</h2><div class="wrn" data-cnt="${d.n}">0</div><p class="wrl">séance${d.n>1?'s':''} à la box</p>${d.topM?`<p class="wrs">Ton mois le plus actif : <b>${d.topM}</b> (${d.topMn} séance${d.topMn>1?'s':''})</p>`:''}`,
+ `<small class="wrk">TES RECORDS</small><h2>Tu as repoussé tes limites.</h2><div class="wrn" data-cnt="${d.prs}">0</div><p class="wrl">record${d.prs>1?'s':''} battu${d.prs>1?'s':''}</p>${d.best?`<p class="wrs">Ta plus grosse progression : <b>+${kgf(d.best.g)} kg</b> au ${esc(d.best.mv)}${d.best.n>1?' ('+d.best.n+'RM)':''}</p>`:(d.prs?`<p class="wrs">Chaque record compte. On continue en ${d.y+1} !</p>`:'<p class="wrs">L’année prochaine, on va chercher ton premier PR ensemble.</p>')}`,
+ `<small class="wrk">LA COMMUNAUTÉ</small><h2>Tu n’as jamais été seul.</h2><div class="wrn" data-cnt="${d.bumps}">0</div><p class="wrl">fist bump${d.bumps>1?'s':''} reçu${d.bumps>1?'s':''}</p><p class="wrs">${d.coms?`et <b>${d.coms} commentaire${d.coms>1?'s':''}</b> d’encouragement`:(d.bumps?'C’est ça, la force de la box.':'Envoie-en aux autres, ça revient toujours.')}</p>`,
+ `<small class="wrk">TON STYLE</small><h2>Ton rendez-vous préféré.</h2><div class="wrw">${d.topD||'—'}</div><p class="wrl">ton jour préféré pour venir</p>${d.topF?`<p class="wrs">Ton format favori : <b>${esc(d.topF)}</b></p>`:''}`,
+ `<small class="wrk">${d.y} · 10 ANS DE CFSB</small><h2>${d.top&&d.box>2?`Tu fais partie des <b class="wrhi">${d.top} %</b> les plus assidus de la box.`:'Merci d’avoir fait partie de l’aventure.'}</h2><p class="wrs">10 ans de box, et une année de plus ensemble. Merci !</p><p class="wrq">« CrossFit Samarobriva, ça change la vie. »</p><button type="button" class="btn wrsh" data-wrapsh="1">📸 Partager mon année en story</button>`]}
+function wrapOpen(){const y=wrapYear();if(!y)return;const d=wrapData(y);WRP={d,i:0,L:wrapSlides(d)};let o=document.getElementById('wrp');if(!o){o=document.createElement('div');o.id='wrp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ton année à CFSB');document.body.appendChild(o)}document.documentElement.classList.add('ytovon');wrapDraw()}
+function wrapClose(){const o=document.getElementById('wrp');if(o)o.remove();WRP=null;document.documentElement.classList.remove('ytovon')}
+function wrapDraw(){const o=document.getElementById('wrp');if(!o||!WRP)return;const{i,L}=WRP;
+ o.className='wrs'+i;o.innerHTML=`<div class="wrbars">${L.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</div><button type="button" class="wrx" data-wrapx="1" aria-label="Fermer">✕</button><div class="wrbody">${L[i]}</div><button type="button" class="wrprev" data-wrapnav="-1" aria-label="Précédent"></button><button type="button" class="wrnext" data-wrapnav="1" aria-label="Suivant"></button><img class="wrlogo" src="${LOGO}" alt="" aria-hidden="true">`;
+ o.querySelectorAll('[data-cnt]').forEach(el=>{const to=+el.dataset.cnt,t0=performance.now(),dur=900;const f=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+async function wrapPNG(d){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.all([document.fonts.load('800 200px "Barlow Condensed"'),document.fonts.load('600 60px Barlow')])}catch(e){}
+ x.fillStyle='#24243C';x.fillRect(0,0,W,H);x.fillStyle='#E41818';x.fillRect(0,0,W,22);
+ x.save();x.fillStyle='#1B1B30';x.font='800 900px "Barlow Condensed"';x.textAlign='center';x.fillText(String(d.y).slice(2),W/2,1250);x.restore();
+ const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=LOGO});if(logo){const lw=230,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,110,lw,lh)}
+ x.textAlign='center';x.fillStyle='#3CC0E4';x.font='600 46px Barlow';x.fillText('MON ANNÉE '+d.y+' À CFSB',W/2,470);
+ x.fillStyle='#fff';x.font='800 120px "Barlow Condensed"';x.fillText(dn(S.session).toUpperCase(),W/2,590);
+ const R=[[d.n,'séances'],[d.prs,'records battus'],[d.bumps,'fist bumps reçus']];
+ R.forEach(([v,l],k)=>{const yy=800+k*260;x.fillStyle='#fff';x.font='800 210px "Barlow Condensed"';x.fillText(String(v),W/2,yy);x.fillStyle='#cfd0e0';x.font='600 50px Barlow';x.fillText(l,W/2,yy+70)});
+ let yy=1580;x.font='600 46px Barlow';x.fillStyle='#fff';if(d.topD){x.fillText('Jour préféré : '+d.topD,W/2,yy);yy+=66}if(d.top&&d.box>2){x.fillStyle='#3CC0E4';x.fillText('Top '+d.top+' % des plus assidus',W/2,yy)}
+ x.save();x.translate(W/2,H-170);x.rotate(-3*Math.PI/180);x.fillStyle='#E41818';x.fillRect(-330,-58,660,96);x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CFSB · 10 ANS',0,10);x.restore();
+ x.fillStyle='#cfd0e0';x.font='500 40px Barlow';x.fillText('CrossFit Samarobriva, ça change la vie.',W/2,H-50);return c}
+async function wrapShare(){if(!WRP)return;const d=WRP.d;wrapClose();shrTxt=`Mon année ${d.y} à CrossFit Samarobriva : ${d.n} séance${d.n>1?'s':''}${d.prs?', '+d.prs+' PR':''} 💪 #CFSB10ans #CrossFitSamarobriva`;shrName='Mon annee CFSB.png';$('shT').textContent='Partager mon année';
+ const m=$('shr');m.classList.add('on');$('shImg').removeAttribute('src');$('shWait').hidden=false;const c=await wrapPNG(d);$('shImg').src=c.toDataURL('image/png');$('shWait').hidden=true;shrBlob=await new Promise(r=>c.toBlob(r,'image/png'));
+ const f=new File([shrBlob],shrName,{type:'image/png'});const ok=!!(navigator.canShare&&navigator.canShare({files:[f]}));$('shNat').hidden=!ok;$('shNo').hidden=ok}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-wrap]')){wrapOpen();return}if(!WRP)return;
+ if(t.closest('[data-wrapx]')){wrapClose();return}if(t.closest('[data-wrapsh]')){wrapShare();return}const n=t.closest('[data-wrapnav]');if(n){const k=WRP.i+ +n.dataset.wrapnav;if(k<0)return;if(k>=WRP.L.length){wrapClose();return}WRP.i=k;wrapDraw()}});
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
