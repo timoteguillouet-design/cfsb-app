@@ -5794,7 +5794,7 @@ addEventListener('pagehide',navSave);
  const NOQ='[data-qz="quit"],[data-mt="quit"],[data-pvq]';
  function target(){if(document.getElementById('ytov'))return null;const L=[...document.querySelectorAll('.backb,#tback,[data-dmsclose]')].filter(b=>b.offsetParent!==null&&!b.disabled&&!b.matches(NOQ));return L.length?L[L.length-1]:null}
  function hscroll(el){for(;el&&el!==document.body;el=el.parentElement){if(el.matches&&el.matches('input,textarea,select,[type=range],canvas,.ytfs,iframe'))return true;const cs=getComputedStyle(el);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+4)return true}return false}
- function show(d){if(!ind){ind=document.createElement('div');ind.className='swb';ind.textContent='‹';document.body.appendChild(ind)}const p=Math.min(d/110,1);ind.style.opacity=p;ind.style.transform=`translate(${Math.min(d,110)*0.45-40}px,-50%) scale(${.7+.3*p})`;ind.classList.toggle('ok',p>=1)}
+ function show(d){}
  function hide(){if(ind){ind.remove();ind=null}}
  addEventListener('touchstart',e=>{if(e.touches.length!==1){on=false;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dec=0;on=!hscroll(e.target)&&!!target()},{passive:true});
  addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
