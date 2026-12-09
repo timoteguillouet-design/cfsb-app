@@ -16,12 +16,25 @@
       "launchShowDuration": 1200,
       "backgroundColor": "#0f1b3d",
       "showSpinner": false,
-      "androidScaleType": "CENTER_INSIDE"
+      "androidScaleType": "CENTER_INSIDE",
+      "iosSpinnerStyle": "small"
     },
     "SystemBars": {
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover",
       "style": "DARK"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
+  },
+  "ios": {
+    "backgroundColor": "#0f1b3d",
+    "contentInset": "never",
+    "scheme": "CFSB"
   }
 }

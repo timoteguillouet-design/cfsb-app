@@ -5,3 +5,6 @@ native/android/local.properties
 *.jks
 native/android/**/build/
 native/android/.gradle/
+native/ios/App/App/public/
+native/ios/DerivedData/
+*.p8
