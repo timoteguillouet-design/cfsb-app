@@ -8,3 +8,4 @@ native/android/.gradle/
 native/ios/App/App/public/
 native/ios/DerivedData/
 *.p8
+__pycache__/

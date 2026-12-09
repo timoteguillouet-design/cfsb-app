@@ -13,11 +13,13 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1200,
-      "backgroundColor": "#0f1b3d",
+      "launchShowDuration": 0,
+      "backgroundColor": "#24243C",
       "showSpinner": false,
       "androidScaleType": "CENTER_INSIDE",
-      "iosSpinnerStyle": "small"
+      "iosSpinnerStyle": "small",
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 0
     },
     "SystemBars": {
       "insetsHandling": "css",
@@ -33,7 +35,7 @@
     }
   },
   "ios": {
-    "backgroundColor": "#0f1b3d",
+    "backgroundColor": "#24243C",
     "contentInset": "never",
     "scheme": "CFSB"
   }
