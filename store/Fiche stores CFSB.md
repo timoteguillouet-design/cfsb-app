@@ -3,8 +3,8 @@
 Préparée le 7 décembre 2026. À utiliser le jour de la publication.
 
 ## Liens à renseigner
-- Politique de confidentialité : https://cfsb-app-eight.vercel.app/confidentialite
-- Conditions d'utilisation : https://cfsb-app-eight.vercel.app/conditions
+- Politique de confidentialité : https://app.crossfit-samarobriva.fr/confidentialite
+- Conditions d'utilisation : https://app.crossfit-samarobriva.fr/conditions
 - Site : https://crossfit-samarobriva.fr
 - Contact support : crossfitsamarobriva@gmail.com · 07 68 39 82 08
 - Si l'appli passe sur une adresse à toi (ex. app.crossfit-samarobriva.fr), mettre à jour ces liens.

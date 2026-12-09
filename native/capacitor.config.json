@@ -3,7 +3,7 @@
   "appName": "CFSB",
   "webDir": "www",
   "server": {
-    "url": "https://cfsb-app-eight.vercel.app",
+    "url": "https://app.crossfit-samarobriva.fr",
     "androidScheme": "https",
     "errorPath": "offline.html"
   },
