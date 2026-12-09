@@ -1272,6 +1272,8 @@ html.ytovon,html.ytovon body{overflow:hidden}
 .avp img,.avph{width:100%;height:100%;object-fit:cover;display:block}.avp span{position:absolute;left:8px;top:8px;z-index:1;background:#24243C;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px}.avp span.now{background:#E41818}
 .ave{padding:14px 0;border-top:1px solid var(--line,#E5E5EE)}.ave:first-of-type{border-top:0}.aveh{display:flex;align-items:center;gap:10px}.aveh b{font-size:16px}.avok{margin-left:auto;font-size:11px;font-weight:700;color:#0E8A4A;background:#E5F6EC;padding:3px 8px;border-radius:6px}
 .avt{margin:10px 0 0;font-style:italic;line-height:1.45}.avdl{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:600}
+.mmss{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mmss label{position:relative;display:block;margin:0}.mmss input{width:100%;padding-right:48px;font-size:20px;font-weight:700;text-align:left}
+.mmss span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;font-weight:600;pointer-events:none}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -5041,7 +5043,7 @@ function wodBlock(i=0){
  const form=`<form class="card" id="scoreF"><h2>${mine?'Modifier mon score':'Entrer mon score'}</h2>
  ${w.type==='check'||w.type==='none'?`<input type="hidden" id="sv" value="✓"><p style="margin:8px 0 0">${w.type==='none'?'WOD non scoré : valide simplement ta séance.':'Coche ta séance : WOD fait !'}</p>`
  :w.type==='emoji'?`<label>Ton émoji du jour</label><input type="hidden" id="sv" value="${esc(mine?.val||'')}"><div class="emos" id="emoSeg">${EMOS.map(x=>`<button type="button" data-emo="${x}" class="${mine&&mine.val===x?'on':''}">${x}</button>`).join('')}</div>`
- :wSets(w)?setsUI(wSets(w),mine,w):`<label for="sv">${TYPES[w.type]}</label><input id="sv" inputmode="${w.type==='time'||w.type==='rounds'||w.type==='other'?'text':'decimal'}" placeholder="${PH[w.type]}" value="${esc(mine?.val||'')}" required>`}
+ :wSets(w)?setsUI(wSets(w),mine,w):(w.type==='time'||w.type==='hold')?mmssUI(w,mine):`<label for="sv">${TYPES[w.type]}</label><input id="sv" inputmode="${w.type==='time'||w.type==='rounds'||w.type==='other'?'text':'decimal'}" placeholder="${PH[w.type]}" value="${esc(mine?.val||'')}" required>`}
  ${['check','none','emoji'].includes(w.type)?'':`<label>Catégorie</label><div class="seg" id="rxSeg">${divsFor(ageAt(sessUser().naiss,S.date)).map(k=>`<button type="button" data-rx="${k}" class="${(mine&&divsFor(ageAt(sessUser().naiss,S.date)).includes(mine.div)?mine.div:'rx')===k?'on':''}">${DIV[k]}</button>`).join('')}</div>`}
  <label>Ressenti</label><div class="feels" id="feelSeg">${[1,2,3,4].map(n=>`<button type="button" data-feel="${n}" class="${mine&&mine.feel===n?'on':''}" style="--fc:${FEEL[n][1]}">${feelIc(n,26)}<span>${FEEL[n][0]}</span></button>`).join('')}</div>
  <label for="sn">Note (facultatif)</label><input id="sn" maxlength="140" placeholder="Charge utilisée, ressenti…" value="${esc(mine?.note||'')}">
@@ -5291,7 +5293,7 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  if(d.injseen){S.inj.find(j=>j.id===d.injseen).seen=true;render();return}
  if(t.id==='refGo'||d.go==='refer'){S.tab='refer';profile=false;lastRef=null;render();scrollTo(0,0);return}
  if(t.id==='refNew'){lastRef=null;render();return}
- if(d.sco!==undefined||t.id==='scOpen'){wI=d.sco!==undefined?+d.sco:0;scoreOpen=true;render();const i=$('sv');if(i){i.focus();const f=$('scoreF');f&&f.scrollIntoView({block:'center'})}return}
+ if(d.sco!==undefined||t.id==='scOpen'){wI=d.sco!==undefined?+d.sco:0;scoreOpen=true;render();const i=$('svM')||$('sv');if(i){i.focus();const f=$('scoreF');f&&f.scrollIntoView({block:'center'})}return}
  if(t.id==='scClose'){SETD={};scoreOpen=false;scDelAsk=null;render();return}
  if(t.id==='scDelAsk'){const m=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);scDelAsk=m?m.id:null;render();return}
  if(t.id==='scDelNo'){scDelAsk=null;render();return}
@@ -5768,6 +5770,15 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='avF')return;e.pre
  S.avap=S.avap||[];S.avap.push({id,uid:S.session,b,a,t:AVF.t.slice(0,400),soc:AVF.soc,at:Date.now()});AVF={b:null,a:null,t:'',soc:true,busy:false};save();render();scrollTo(0,0);toast('Merci ! Ta participation est publiée 🎉')},true);
 document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-avdel]')){avDel=t.closest('[data-avdel]').dataset.avdel;render();return}if(t.closest('[data-avdelno]')){avDel=null;render();return}
  const g=t.closest('[data-avdelgo]');if(g){const id=g.dataset.avdelgo,x=(S.avap||[]).find(y=>y.id===id);if(!x)return;if(window.CL&&CL.avRemove)await CL.avRemove([x.b&&x.b.path,x.a&&x.a.path].filter(Boolean));S.avap=S.avap.filter(y=>y.id!==id);avDel=null;save();render();toast('Participation retirée')}});
+
+/* Score au temps : une case minutes, une case secondes */
+function mmssUI(w,mine){let m='',sc='';const v=String(mine&&mine.val||'').trim();if(/^\d+(:\d+){1,2}$/.test(v)){const p=v.split(':').map(Number);if(p.length===3){m=p[0]*60+p[1];sc=p[2]}else{m=p[0];sc=p[1]}}
+ return`<label for="svM">${String(TYPES[w.type]).replace(/\s*\(min:sec\)/i,'')}</label><div class="mmss"><label><input id="svM" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="7" value="${m}" aria-label="Minutes" autocomplete="off"><span>min</span></label><label><input id="svS" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="45" value="${sc===''?'':String(sc).padStart(2,'0')}" aria-label="Secondes" autocomplete="off"><span>s</span></label></div><input type="hidden" id="sv" value="${esc(v)}">`}
+function mmssSync(){const M=$('svM'),Sx=$('svS'),h=$('sv');if(!M||!Sx||!h)return;const m=M.value.replace(/\D/g,''),sc=Sx.value.replace(/\D/g,'');if(M.value!==m)M.value=m;if(Sx.value!==sc)Sx.value=sc;
+ if(sc&&+sc>59){Sx.setCustomValidity('59 secondes maximum');}else Sx.setCustomValidity('');h.value=m||sc?`${+m||0}:${String(+sc||0).padStart(2,'0')}`:''}
+document.addEventListener('input',e=>{if(e.target.id==='svM'||e.target.id==='svS'){mmssSync();if(e.target.id==='svM'&&e.target.value.length>=2&&+e.target.value>=10){}}});
+document.addEventListener('keydown',e=>{if(e.target.id==='svM'&&(e.key===':'||e.key==='Enter')){e.preventDefault();const n=$('svS');n&&n.focus()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='scoreF')return;const Sx=$('svS');if(Sx&&+Sx.value>59){e.preventDefault();e.stopImmediatePropagation();toast('Les secondes vont de 0 à 59');Sx.focus()}else mmssSync()},true);
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
