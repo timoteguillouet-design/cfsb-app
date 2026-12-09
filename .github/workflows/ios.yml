@@ -1,7 +1,7 @@
 # Compile l'appli iPhone sur un Mac de GitHub et l'envoie sur App Store Connect (TestFlight).
 # Lancement : onglet « Actions » du dépôt › « Appli iPhone » › « Run workflow ».
 # Secrets à créer (Settings › Secrets and variables › Actions) :
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenu complet du fichier .p8 de la clé App Store Connect)
+#   ASC_KEY_P8 (contenu complet du fichier .p8 de la clé App Store Connect « GitHub CFSB »)
 name: Appli iPhone
 on:
   workflow_dispatch:
@@ -27,12 +27,11 @@ jobs:
       - name: Clé App Store Connect
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID_RAW: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -cd 'A-Z0-9')
+          # Identifiants de la clé « GitHub CFSB » (pas secrets : seul le fichier .p8 l'est)
+          ASC_KEY_ID=A4BV2UNF49
           echo "ASC_KEY_ID=$ASC_KEY_ID" >> "$GITHUB_ENV"
-          echo "ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID_RAW" | tr -cd 'a-f0-9-')" >> "$GITHUB_ENV"
+          echo "ASC_ISSUER_ID=aa85588d-bd60-44d9-8d6c-1ee51a83c0ed" >> "$GITHUB_ENV"
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
       - name: Vérification de la clé (sans l'afficher)
