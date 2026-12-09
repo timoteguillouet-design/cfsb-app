@@ -4105,7 +4105,7 @@ const DMS=[
  ['thb','Barre olympique','Max thrusters','1 minute de thrusters à la barre : 43 / 30 kg.','reps','reps'],
  ['grace','Barre olympique','Mini Grace','15 clean & jerks à 43 / 30 kg le plus vite possible. Plafond : 3 minutes.','time','',180],
  ['isa','Barre olympique','Mini Isabel','15 snatchs à 43 / 30 kg le plus vite possible. Plafond : 3 minutes.','time','',180]
-].map(([id,cat,n,d,t,u,cap])=>({id,cat,n,d,t,u,cap}));
+].map(([id,cat,n,d,t,u,cap])=>{const m=d.match(/^(\d+) minutes?/)||d.match(/(\d+) minutes?/);if(t==='reps'&&m&&/^Max /.test(n))n='AMRAP\u00a0'+m[1]+'\u00a0min '+n.slice(4).replace(/ en \d+ minutes?$/,'').replace(/^./,c=>c.toUpperCase());else if(t==='time')n='For\u00a0time '+n;return{id,cat,n,d,t,u,cap}});
 const dmAuto=ym=>{const[y,m]=ym.split('-').map(Number),k=y*12+m-1;return DMS[((k*17)%DMS.length+DMS.length)%DMS.length]};
 const DMFIX={'2026-12':'bxj'};// mois déjà lancés : on ne change pas le défi en cours de route
 const dmOf=ym=>{const p=(S.dmp&&S.dmp[ym])||DMFIX[ym];return(p&&DMS.find(c=>c.id===p))||dmAuto(ym)};
