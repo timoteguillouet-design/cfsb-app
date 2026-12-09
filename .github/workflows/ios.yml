@@ -5,6 +5,9 @@
 name: Appli iPhone
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/ios.yml']
 jobs:
   ios:
     runs-on: macos-15
