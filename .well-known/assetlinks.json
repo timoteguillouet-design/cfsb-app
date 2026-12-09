@@ -1,1 +1,15 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"fr.crossfitsamarobriva.app","sha256_cert_fingerprints":["6A:D2:B6:48:11:8B:E7:CE:58:63:65:A9:8F:D4:B4:98:34:F2:3C:C2:81:07:9A:B7:FD:BD:5E:AD:0E:68:C5:40"]}}]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.crossfitsamarobriva.app",
+      "sha256_cert_fingerprints": [
+        "6A:D2:B6:48:11:8B:E7:CE:58:63:65:A9:8F:D4:B4:98:34:F2:3C:C2:81:07:9A:B7:FD:BD:5E:AD:0E:68:C5:40",
+        "D7:39:AC:B5:95:DB:31:EE:C2:5E:49:F3:21:2B:12:17:8F:AE:B6:BE:D3:BD:A2:90:33:CB:26:F7:09:B0:97:75"
+      ]
+    }
+  }
+]
