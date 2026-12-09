@@ -48,24 +48,38 @@ jobs:
           try: print('API App Store Connect :', urllib.request.urlopen(r).status)
           except Exception as e: print('API App Store Connect : ERREUR', getattr(e,'code',e), getattr(e,'read',lambda:b'')()[:300])
           PY
-      # Pas d'iPhone enregistré chez Apple : on compile avec une signature locale (garde les droits push),
-      # puis Xcode signe pour l'App Store au moment de l'envoi (certificat de distribution géré par Apple).
-      - name: Compilation (archive)
+      - name: Signature App Store (certificat temporaire)
+        run: python3 native/ios/ci_sign.py setup
+      - name: Compilation (archive signée)
         run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'native/ios/App/App.xcodeproj/project.pbxproj'
+          s = open(p).read()
+          # Réglages de signature manuelle, uniquement pour la config Release de la cible App
+          blocks = list(re.finditer(r'\{\s*isa = XCBuildConfiguration;.*?name = Release;\s*\}', s, re.S))
+          b = [m for m in blocks if 'CODE_SIGN_ENTITLEMENTS' in m.group(0)][0]
+          t = b.group(0).replace('CODE_SIGN_STYLE = Automatic;',
+              'CODE_SIGN_STYLE = Manual;\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "%s";' % os.environ['CFSB_PROFILE'])
+          open(p, 'w').write(s[:b.start()] + t + s[b.end():])
+          print('Projet réglé pour la signature manuelle')
+          PY
           xcodebuild -project native/ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM=554Y5RRRSR \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} OTHER_CODE_SIGN_FLAGS="--keychain $CFSB_KEYCHAIN" \
             archive
           codesign -d --entitlements - "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" 2>&1 | grep -i "aps-environment" -A1 || echo "ATTENTION : droits push absents"
       - name: Envoi sur App Store Connect
         run: |
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist native/ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           ls -la "$RUNNER_TEMP/export" || true
-      - name: Nettoyage de la clé
+      - name: Nettoyage (certificat temporaire + clé)
         if: always()
-        run: rm -rf "$HOME/.appstoreconnect"
+        run: |
+          python3 native/ios/ci_sign.py cleanup || true
+          security delete-keychain "$CFSB_KEYCHAIN" 2>/dev/null || true
+          rm -rf "$HOME/.appstoreconnect"
