@@ -50,6 +50,14 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>L’appareil photo sert à prendre ta photo de profil et tes photos du Défi 10 ans CFSB.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>L’accès à tes photos sert à choisir ta photo de profil et tes photos du Défi 10 ans CFSB.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>L’appli peut enregistrer dans tes photos les images que tu choisis de partager (bilan, records).</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro n’est utilisé que si tu filmes une vidéo depuis l’appli.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>
