@@ -1291,7 +1291,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 #view>.mbcard,#view>.avb,#view>.menudge,#view>.wrapb{margin-bottom:0!important}
 .pmmod{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:6px 0}.pmmod .ghost{margin:0;font-size:15px;padding:10px}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
-.wtgo{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:left}.wtgo small{margin-left:auto;font-weight:600;color:var(--mute);font-size:13px}
+.wtgo{display:flex;align-items:center;gap:8px;width:calc(100% - 36px);box-sizing:border-box;flex-wrap:wrap;margin:14px 18px 0!important;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:left}.wtgo small{margin-left:auto;font-weight:600;color:var(--mute);font-size:13px}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -5825,7 +5825,7 @@ function wtCfg(w){if(!w||w.type==='none')return null;const t=((wodParts?wodParts
  if(w.type==='time'||/for\s*time/i.test(t)){const c=capM||(t.match(/(?:time\s*cap|cap)\s*:?\s*(\d+)/i)||[])[1];return{type:'fortime',cap:+c||0}}
  return null}
 function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+(c.iwork/60)+"' / "+(c.irest/60)+"' repos",countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);S.tab='timer';render();scrollTo(0,0);setTimeout(()=>{const g=document.getElementById('tGo');g&&g.scrollIntoView({block:'center'})},60)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
