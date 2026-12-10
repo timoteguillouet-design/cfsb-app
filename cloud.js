@@ -281,6 +281,13 @@
       g.after(d);
       d.querySelector('#revF').addEventListener('submit', async ev => {
         ev.preventDefault(); ev.stopPropagation();
+        try {
+          const gc = document.getElementById('gc'), code = gc && gc.value.trim();
+          if (code && !localStorage.getItem('cfsbJoin')) {
+            const v = id => { const x = document.getElementById(id); return x ? x.value.trim() : ''; };
+            localStorage.setItem('cfsbJoin', JSON.stringify({ code, profile: { prenom: v('gp') || 'Démo', nom: v('gn') || 'App Review', sexe: 'H', naiss: '1990-01-01', joined: new Date().toISOString().slice(0, 10), cguAt: new Date().toISOString() } }));
+          }
+        } catch (x) {}
         const er = await CL.reviewLogin(d.querySelector('#revE').value.trim().toLowerCase(), d.querySelector('#revP').value);
         if (er) { toast('Identifiants incorrects'); return; }
         location.reload();
