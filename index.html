@@ -5057,7 +5057,7 @@ function wodBlock(i=0){
  :w.type==='emoji'?`<label>Ton émoji du jour</label><input type="hidden" id="sv" value="${esc(mine?.val||'')}"><div class="emos" id="emoSeg">${EMOS.map(x=>`<button type="button" data-emo="${x}" class="${mine&&mine.val===x?'on':''}">${x}</button>`).join('')}</div>`
  :wSets(w)?setsUI(wSets(w),mine,w):(w.type==='time'||w.type==='hold')?mmssUI(w,mine):`<label for="sv">${TYPES[w.type]}</label><input id="sv" inputmode="${w.type==='time'||w.type==='rounds'||w.type==='other'?'text':'decimal'}" placeholder="${PH[w.type]}" value="${esc(mine?.val||'')}" required>`}
  ${['check','none','emoji'].includes(w.type)?'':`<label>Catégorie</label><div class="seg" id="rxSeg">${divsFor(ageAt(sessUser().naiss,S.date)).map(k=>`<button type="button" data-rx="${k}" class="${(mine&&divsFor(ageAt(sessUser().naiss,S.date)).includes(mine.div)?mine.div:'rx')===k?'on':''}">${DIV[k]}</button>`).join('')}</div>`}
- ${['emoji'].includes(w.type)?'':teamUI(mine)}
+ ${['emoji'].includes(w.type)||!(isTeamW(w)||(mine&&Array.isArray(mine.team)&&mine.team.length))?'':teamUI(mine)}
  <label>Ressenti</label><div class="feels" id="feelSeg">${[1,2,3,4].map(n=>`<button type="button" data-feel="${n}" class="${mine&&mine.feel===n?'on':''}" style="--fc:${FEEL[n][1]}">${feelIc(n,26)}<span>${FEEL[n][0]}</span></button>`).join('')}</div>
  <label for="sn">Note (facultatif)</label><input id="sn" maxlength="140" placeholder="Charge utilisée, ressenti…" value="${esc(mine?.note||'')}">
  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="scClose">Annuler</button><button class="btn" style="margin-top:0">Valider</button></div>
@@ -5844,6 +5844,7 @@ function lastBlock(w,wi){try{if(!w||w.type!=='load')return'';const lk=w.link||au
 var TEAMSEL=null;
 function teamInner(){const L=(TEAMSEL||[]);return`${L.map(u=>`<span class="tmc">${av(u,26)}<b>${esc(dn(u))}</b><button type="button" data-tmdel="${u}" aria-label="Retirer ${esc(dn(u))}">✕</button></span>`).join('')}
  ${L.length<2?`<input id="tmq" autocomplete="off" placeholder="${L.length?'Ajouter un 3e équipier…':'Ajouter un partenaire…'}" aria-label="Chercher un partenaire"><div class="tmsug" id="tmsug"></div>`:''}`}
+function isTeamW(w){try{const tx=String(w.title||'')+' '+(w.parts||[]).map(p=>(p.n||'')+' '+(p.t||'')).join(' ');return/partenaire|partner|\bteams?\b|binôme|trinôme|par équipe|en équipe/i.test(tx)}catch(e){return false}}
 function teamUI(mine){if(TEAMSEL===null)TEAMSEL=mine&&Array.isArray(mine.team)?mine.team.filter(u=>u!==S.session):[];return`<label>En équipe <small style="font-weight:500;color:var(--mute)">· binôme ou trinôme (facultatif)</small></label><div class="tmbox" id="tmBox">${teamInner()}</div><p class="tmn">Le score sera ajouté à tes équipiers. Ils pourront le modifier.</p>`}
 function teamRefresh(){const b=document.getElementById('tmBox');if(b){b.innerHTML=teamInner();const q=document.getElementById('tmq');q&&q.focus()}}
 document.addEventListener('input',e=>{if(e.target.id!=='tmq')return;const q=e.target.value.trim().toLowerCase(),g=document.getElementById('tmsug');if(!g)return;if(q.length<1){g.innerHTML='';return}
