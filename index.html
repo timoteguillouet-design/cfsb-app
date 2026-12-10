@@ -5912,11 +5912,16 @@ function srRun(q){const r=document.getElementById('srr');if(!r)return;const n=sr
  if(mo.length)G.push(['🧘 Mobilité',mo.map(e=>`<button type="button" class="sri" data-srmob="${esc(e.n)}"><b>${esc(e.n)}</b><small>${esc(e.c)}</small></button><div class="srmv" data-srmobv="${esc(e.n)}"></div>`)]);
  const wd=Object.keys(S.wods||{}).filter(d=>wodOk(d)).sort((a,b)=>b.localeCompare(a)).map(d=>[d,WL(d)]).filter(([d,L])=>L.some(w=>w&&(has(w.title)||n.length>=4&&(w.parts||[]).some(p=>has(p.t))))).slice(0,8);
  if(wd.length)G.push(['📅 WOD',wd.map(([d,L])=>{const w=L.find(w=>w&&has(w.title))||L.find(w=>w&&(w.parts||[]).some(p=>has(p.t)))||L[0];const mine=S.scores.find(x=>x.uid===S.session&&x.date===d&&WS(x)===w);return`<button type="button" class="sri" data-srd="${d}"><b>${esc(w.title||'WOD')}</b><small>${pd(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${mine?' · ton score : '+esc(fmt(w.type,mine.val)):''}</small></button>`})]);
+ const cn=[];(S.logs||[]).filter(l=>l.uid===S.session).forEach(l=>{if(has(l.title||'')||has(l.type||'')||n.length>=3&&has(l.txt||''))cn.push({d:l.date,t:l.title||l.type||'Séance',s:l.imp==='sw'?'SugarWOD':'Carnet'})});
+ try{const P=PRS();Object.keys(P).forEach(k=>{if(!Array.isArray(P[k]))return;const nm=k.startsWith('wk:')?k.split(':')[2]:k;if(!has(nm))return;P[k].forEach(e=>{if(e&&e.imp==='sw')cn.push({d:e.d,t:nm,s:'SugarWOD'})})})}catch(_){}
+ cn.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+ if(cn.length)G.push(['📒 Mon carnet',cn.slice(0,8).map(x=>`<button type="button" class="sri" data-srh="${x.d}"><b>${esc(x.t)}</b><small>${pd(x.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${x.s}</small></button>`).concat(cn.length>8?[`<p class="srhint">${cn.length-8} autre${cn.length-8>1?'s':''} : précise ta recherche.</p>`]:[])]);
  const mb=(S.members||[]).filter(m=>!m.hid&&has((m.prenom||'')+' '+(m.nom||'')+' '+(m.surnom||''))).slice(0,6);
  if(mb.length)G.push(['👤 Membres',mb.map(m=>`<button type="button" class="sri sriu" data-srm="${m.id}">${av(m.id,34)}<b>${esc(dn(m.id))}</b></button>`)]);
  r.innerHTML=G.length?G.map(([t,L])=>`<h3>${t}</h3>${L.join('')}`).join(''):'<p class="srhint">Aucun résultat.</p>'}
 document.addEventListener('input',e=>{if(e.target.id==='srq')srRun(e.target.value)});
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#srchBtn')){srOpen();return}if(t.id==='srx'){srClose();return}
+ {const h=t.closest('[data-srh]');if(h){srClose();HISTD=h.dataset.srh;meSub='histd';S.tab='me';profile=false;render();scrollTo(0,0);return}}
  let b=t.closest('[data-srmv]');if(b){srClose();navMark('pr:'+b.dataset.srmv);S.tab='pr';profile=false;meSub='';prSel=b.dataset.srmv;editPR=false;LF.kg='';LF.rows=[];LF.d='';render();scrollTo(0,0);return}
  b=t.closest('[data-srt]');if(b){srClose();const[g,ty]=b.dataset.srt.split(':');if(ty){TC.type=ty;TC.from=null}if(g==='calc')CALC.back=S.tab==='calc'?'tools':S.tab;S.tab=g;profile=false;meSub='';prSel=null;render();scrollTo(0,0);return}
  b=t.closest('[data-srd]');if(b){srClose();S.date=b.dataset.srd;S.tab='lb';profile=false;meSub='';prSel=null;lbMode='wod';render();scrollTo(0,0);return}
