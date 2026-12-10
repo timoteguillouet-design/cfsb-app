@@ -1291,6 +1291,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 #view>.mbcard,#view>.avb,#view>.menudge,#view>.wrapb{margin-bottom:0!important}
 .pmmod{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:6px 0}.pmmod .ghost{margin:0;font-size:15px;padding:10px}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+.wtgo{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:left}.wtgo small{margin-left:auto;font-weight:600;color:var(--mute);font-size:13px}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -5065,7 +5066,7 @@ function wodBlock(i=0){
  ${mine?(scDelAsk===mine.id?`<div class="semdel" role="alertdialog" aria-label="Confirmer la suppression"><b>Supprimer ton score ?</b><small>Il disparaîtra du classement, avec ses fist bumps et commentaires. Le record lié sera aussi retiré.</small><div class="row"><button type="button" class="ghost" id="scDelNo">Annuler</button><button type="button" class="btn semdelgo" data-scdel="${mine.id}">Supprimer</button></div></div>`:`<button type="button" class="lnk scdel" id="scDelAsk"><span class="scdi" aria-hidden="true">🗑️</span><u>Supprimer mon score</u></button>`):''}</form>`;
  return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="tag">${n>1?'Workout '+(i+1)+' / '+n:'WOD du jour'}</span><span class="wodd">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
  ${((PS)=>PS.map(p=>`<div class="part">${PS.length>1?`<h3>${esc(p.n)}</h3>`:''}<pre style="margin-top:10px">${mvLink(esc(p.t))}</pre></div>`).join(''))(wodParts(w))}
- ${bmBlock(w,i,mine)}
+ ${wtBtn(w,i)}${bmBlock(w,i,mine)}
  ${w.imgs&&w.imgs.length?`<div class="wimgs n${Math.min(w.imgs.length,2)}">${w.imgs.map((u,i)=>`<button data-wimg="${i}" data-wiw="${WA.indexOf(w)}" aria-label="Agrandir l'image ${i+1}"><img loading="lazy" decoding="async" src="${u}" alt="Image du WOD ${i+1}"></button>`).join('')}</div>`:''}
  ${((WI0)=>wYts(w).map((u,i,A)=>`<div class="vplayer">${vidOn==='w'+S.date+'-'+WI0+'_'+i?`<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${ytId(u)}?autoplay=1&playsinline=1&rel=0${IOSN?'&fs=0':''}" title="Vidéo du WOD" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:`<button class="vposter vdark" data-vid="w${S.date}-${WI0}_${i}" aria-label="Lire la vidéo" style="background-image:linear-gradient(rgb(0 0 0/.35),rgb(0 0 0/.35)),url(https://i.ytimg.com/vi/${ytId(u)}/hqdefault.jpg);background-size:cover;background-position:center"><span class="vplay"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span><span class="vcap">▶ Vidéo du WOD${A.length>1?' '+(i+1)+'/'+A.length:''}</span></button>`}</div>`).join(''))(i)}
  <div class="meta">${w.link?`<span class="pill" style="background:#eaf2fd;color:var(--blue);border-color:#c5daf6">${esc(linkLabel(w.link))}</span>`:''}${w.fmt?`<span class="pill" style="background:#fdeceb;color:var(--red);border-color:#f3b4b0">${WFLD(w)}</span>`:''}${w.fmt==='max'&&w.type!=='none'?'':`<span class="pill">${w.type==='none'?'Non scoré':'Score : '+TYPES[w.type]}</span>`}${w.cap?`<span class="pill">Time cap ${esc(w.cap)}</span>`:''}</div>
@@ -5809,6 +5810,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-comrep],[d
  ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{if(!ok(e.target))e.preventDefault()},{passive:false}));
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!ok(e.target))e.preventDefault()},{passive:false});
 })();
+/* WOD → chrono pré-réglé */
+function wtCfg(w){if(!w||w.type==='none')return null;const t=((wodParts?wodParts(w):w.parts)||[]).map(p=>p.t).join('\n')+'\n'+(w.title||'')+' '+(w.fmt||''),capM=parseInt(String(w.cap||'').match(/\d+/)||0);let m;
+ if((m=t.match(/tabata/i))){const r=t.match(/(\d+)\s*[×x]\s*\(?\s*(\d+)\s*s[^\d]{1,30}(\d+)\s*s/i);return r?{type:'tabata',trounds:+r[1],work:+r[2],rest:+r[3]}:{type:'tabata',trounds:8,work:20,rest:10}}
+ if((m=t.match(/every\s*(\d+)(?:[:'’]\s*(\d+))?\s*(?:min(?:utes?)?|')?\s*[×x*]\s*(\d+)/i)))return{type:'emom',every:+m[1]*60+(+m[2]||0),rounds:+m[3]};
+ if((m=t.match(/e(\d)mom\s*(\d+)/i)))return{type:'emom',every:+m[1]*60,rounds:Math.round(+m[2]/+m[1])};
+ if((m=t.match(/emom\s*(?:de\s*)?(\d+)/i)))return{type:'emom',every:60,rounds:+m[1]};
+ if((m=t.match(/amrap\s*(?:de\s*)?(\d+)/i)))return{type:'amrap',amrap:+m[1]};
+ if((m=t.match(/(\d+)\s*[×x]\s*(\d+)\s*(?:'|’|min)[^\n]*?\/?\s*(?:\n[^\n]*?)?(\d+)\s*(?:'|’|min)\s*(?:de\s*)?(?:repos|rest|off)/i)))return{type:'interval',irounds:+m[1],iwork:+m[2]*60,irest:+m[3]*60};
+ if((m=t.match(/(?:ladder|en|dans|in)\s*(\d+)\s*(?:'|’|min)/i)))return{type:'countdown',min:+m[1],sec:0};
+
+ if((m=t.match(/death\s*by/i)))return{type:'deathby',dbMax:30};
+ if(/fight\s*gone\s*bad/i.test(t))return{type:'fgb',fgbR:3};
+ if(w.type==='time'||/for\s*time/i.test(t)){const c=capM||(t.match(/(?:time\s*cap|cap)\s*:?\s*(\d+)/i)||[])[1];return{type:'fortime',cap:+c||0}}
+ return null}
+function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+(c.iwork/60)+"' / "+(c.irest/60)+"' repos",countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);S.tab='timer';render();scrollTo(0,0);setTimeout(()=>{const g=document.getElementById('tGo');g&&g.scrollIntoView({block:'center'})},60)});
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
