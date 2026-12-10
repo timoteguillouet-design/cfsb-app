@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><link rel="preload" as="image" href="logo-cfsb2.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CFSB"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0f1b33"><link rel="icon" type="image/png" href="icon-180.png?v=2"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CFSB"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0f1b33"><link rel="icon" type="image/png" href="icon-180.png?v=2"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait">
 <title>CFSB - CrossFit Samarobriva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1290,6 +1290,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 #scDelAsk{margin-top:22px;text-decoration:none;display:flex;align-items:center;gap:6px}#scDelAsk .scdi{text-decoration:none}#scDelAsk u{text-underline-offset:4px}
 #view>.mbcard,#view>.avb,#view>.menudge,#view>.wrapb{margin-bottom:0!important}
 .pmmod{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:6px 0}.pmmod .ghost{margin:0;font-size:15px;padding:10px}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -5803,6 +5804,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-comrep],[d
  if(d.memrep){repSend('[App CFSB] Signalement d’un membre','Membre signalé : '+dn(d.memrep)+'\n\nÀ faire : vérifier ses commentaires et photos dans l’appli, supprimer le contenu et suspendre le compte si besoin.');return}
  if(d.memblk){const u=sessUser();if(!u)return;u.blocked=u.blocked||[];const on=u.blocked.includes(d.memblk);u.blocked=on?u.blocked.filter(x=>x!==d.memblk):[...u.blocked,d.memblk];save();render();try{profModal(d.memblk)}catch(x){}toast(on?'Membre débloqué':'Membre bloqué : tu ne verras plus ses commentaires');return}
 });
+/* Pas de zoom à deux doigts ni double-tap dans l'appli (sauf zones de recadrage photo) */
+(function(){const ok=t=>t&&t.closest&&t.closest('.phcef,#phc,[data-pinch]');
+ ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{if(!ok(e.target))e.preventDefault()},{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!ok(e.target))e.preventDefault()},{passive:false});
+})();
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}
