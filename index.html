@@ -1301,6 +1301,8 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .plrow{display:flex;align-items:center;gap:6px;margin-top:10px;padding:10px;border-radius:14px;background:var(--bg,#eef0f5);overflow-x:auto}.plrow:before{content:"";width:46px;height:10px;border-radius:4px;background:#8A8F9C;flex:none}
 .pl{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.pl i{display:block;width:18px;height:var(--h);border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}.pl b{font-size:13px}
 .pcth{display:block;margin-top:2px;color:var(--mute);font-size:12px}.pctl span{cursor:pointer}
+.tmbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tmbox input{flex:1 1 100%;margin:0}.tmc{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--bg,#eef0f5);border:1px solid var(--line)}.tmc b{font-size:15px}.tmc button{border:0;background:none;font-size:14px;color:var(--mute);cursor:pointer;padding:2px 4px}
+.tmsug{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}.tmsug button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}.tmn{margin:6px 0 0;font-size:13px;color:var(--mute)}.pfteam{margin:8px 0 0;font-weight:600}
 </style>
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -3269,7 +3271,7 @@ function perfView(){const s=S.scores.find(x=>x.id===perfId),w=s&&WS(s);
  <div class="card pfh"><span class="tag">${esc(w.title)} · ${pd(s.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
  <div class="pfr"><span data-prof="${s.uid}" class="avlink" role="link" aria-label="Voir le profil">${av(s.uid,64)}</span><div><h1>${esc(dn(s.uid,s.name))}</h1><small>${DIV[s.div]||''} · ${s.sex==='F'?'Femmes':'Hommes'}</small></div><b class="pfs">${fmt(w.type,s.val)}</b></div>
  ${s.sets&&s.sets.length?`<p class="pftot">${wSetsMode(w)==='best'?'Meilleure barre validée':'Total des barres validées'} : <b>${fmt(w.type,s.val)}</b>${wSetsMode(w)==='best'?'':` · meilleure barre ${setsBest(s.sets)} kg`}</p><div class="pfsets">${s.sets.map((x,i)=>`<div class="pfset ${x.ok?'ok':x.ok===false?'ko':''}"><small>Série ${i+1}</small><b>${x.kg?x.kg+' kg':'—'}</b><span>${x.ok?'✓ Validée':x.ok===false?'✕ Ratée':'—'}</span></div>`).join('')}</div>`:''}
-${s.note||s.feel?`<p class="pfn">${feelTag(s)} ${esc(s.note||'')}</p>`:''}
+${s.note||s.feel?`<p class="pfn">${feelTag(s)} ${esc(s.note||'')}</p>`:''}${Array.isArray(s.team)&&s.team.length>1?`<p class="pfteam">👥 En équipe avec ${s.team.filter(u=>u!==s.uid).map(u=>esc(dn(u))).join(' et ')}</p>`:''}
  ${s.uid===S.session?`<button class="btn" data-share="${s.id}" style="background:var(--ink)">📤 Partager ma perf</button>`:''}${s.uid===S.session?`<p class="pfself">${FI} ${s.bumps.length} fist bump${s.bumps.length>1?'s':''} reçu${s.bumps.length>1?'s':''}</p>`:`<button class="btn pfb${mine?' on':''}" data-bump="${s.id}">${FI} ${mine?'Fist bump envoyé':'Envoyer un fist bump'} · ${s.bumps.length}</button>`}</div>
  <div class="card"><h2>Commentaires · ${s.com.length}</h2>${s.com.length?`<div class="pfc">${s.com.map((c,ci)=>{const k=s.id+'|'+ci,can=c.u===S.session||S.isAdmin||S.role==='coach';if(isBlk(c.u))return'';return`<div><span data-prof="${c.u}" class="avlink">${av(c.u,34)}</span><p><b>${esc(dn(c.u,c.n))}</b>${esc(c.t)}${can?(comDelAsk===k?`<span class="cmdel"><button type="button" class="lnk" data-comdel="${k}" style="color:var(--red);font-weight:700">Confirmer la suppression</button> · <button type="button" class="lnk" data-comno="1">Annuler</button></span>`:`<span class="cmdel"><button type="button" class="lnk" data-comask="${k}" style="color:var(--mute)">${c.u===S.session?'Supprimer':'Supprimer (modération)'}</button></span>`):''}${c.u!==S.session?`<span class="cmdel"><button type="button" class="lnk" data-comrep="${k}" style="color:var(--mute)">🚩 Signaler</button></span>`:''}</p></div>`}).join('')}</div>`:''}
  <form data-cf="${s.id}" class="pff"><input placeholder="Encourage ${esc(dn(s.uid,s.name))}…" maxlength="200" aria-label="Commentaire"><button class="btn" style="margin:0;width:auto">Envoyer</button></form></div>
@@ -5064,6 +5066,7 @@ function wodBlock(i=0){
  :w.type==='emoji'?`<label>Ton émoji du jour</label><input type="hidden" id="sv" value="${esc(mine?.val||'')}"><div class="emos" id="emoSeg">${EMOS.map(x=>`<button type="button" data-emo="${x}" class="${mine&&mine.val===x?'on':''}">${x}</button>`).join('')}</div>`
  :wSets(w)?setsUI(wSets(w),mine,w):(w.type==='time'||w.type==='hold')?mmssUI(w,mine):`<label for="sv">${TYPES[w.type]}</label><input id="sv" inputmode="${w.type==='time'||w.type==='rounds'||w.type==='other'?'text':'decimal'}" placeholder="${PH[w.type]}" value="${esc(mine?.val||'')}" required>`}
  ${['check','none','emoji'].includes(w.type)?'':`<label>Catégorie</label><div class="seg" id="rxSeg">${divsFor(ageAt(sessUser().naiss,S.date)).map(k=>`<button type="button" data-rx="${k}" class="${(mine&&divsFor(ageAt(sessUser().naiss,S.date)).includes(mine.div)?mine.div:'rx')===k?'on':''}">${DIV[k]}</button>`).join('')}</div>`}
+ ${['emoji'].includes(w.type)?'':teamUI(mine)}
  <label>Ressenti</label><div class="feels" id="feelSeg">${[1,2,3,4].map(n=>`<button type="button" data-feel="${n}" class="${mine&&mine.feel===n?'on':''}" style="--fc:${FEEL[n][1]}">${feelIc(n,26)}<span>${FEEL[n][0]}</span></button>`).join('')}</div>
  <label for="sn">Note (facultatif)</label><input id="sn" maxlength="140" placeholder="Charge utilisée, ressenti…" value="${esc(mine?.note||'')}">
  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="scClose">Annuler</button><button class="btn" style="margin-top:0">Valider</button></div>
@@ -5313,7 +5316,7 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  if(t.id==='refGo'||d.go==='refer'){S.tab='refer';profile=false;lastRef=null;render();scrollTo(0,0);return}
  if(t.id==='refNew'){lastRef=null;render();return}
  if(d.sco!==undefined||t.id==='scOpen'){wI=d.sco!==undefined?+d.sco:0;scoreOpen=true;render();const i=$('svM')||$('sv');if(i){i.focus();const f=$('scoreF');f&&f.scrollIntoView({block:'center'})}return}
- if(t.id==='scClose'){SETD={};scoreOpen=false;scDelAsk=null;render();return}
+ if(t.id==='scClose'){SETD={};TEAMSEL=null;scoreOpen=false;scDelAsk=null;render();return}
  if(t.id==='scDelAsk'){const m=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);scDelAsk=m?m.id:null;render();return}
  if(t.id==='scDelNo'){scDelAsk=null;render();return}
  if(d.scdel){const id=d.scdel,x=S.scores.find(y=>y.id===id);if(x&&x.uid===S.session){S.scores=S.scores.filter(y=>y.id!==id);Object.values(S.prs||{}).forEach(P=>Object.keys(P).forEach(k=>{if(Array.isArray(P[k])){P[k]=P[k].filter(e=>e.sid!==id);if(!P[k].length)delete P[k]}}));save()}scDelAsk=null;scoreOpen=false;render();toast('Score supprimé');return}
@@ -5435,7 +5438,7 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
  else if(f.id==='scoreF'){const w=WVL(S.date)[wI]||S.wods[S.date],SETS=wSets(w)?setsRead():null;if(SETS&&!setsBest(SETS)){toast('Indique la charge et coche ✓ sur au moins une série réussie');return}const v=$('sv').value.trim();if(!valid(w.type,v)){toast(w.type==='emoji'?'Choisis un émoji':'Format attendu : '+PH[w.type]);return}
   const div=(f.querySelector('#rxSeg .on')||{dataset:{rx:'rx'}}).dataset.rx,sex=sessUser().sexe||'H',note=$('sn').value.trim(),fo=f.querySelector('#feelSeg .on'),feel=fo?+fo.dataset.feel:null;let s=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&(x.uid===S.session||(!x.uid&&x.name===S.me)));const before=weekCount(S.date),bN0=sessN();
   SETD={};if(s){Object.assign(s,{val:v,div,sex,note,feel});if(SETS)s.sets=SETS.filter(x=>x.kg||x.ok!=null);else delete s.sets}else S.scores.push(Object.assign({id:'s'+Date.now(),uid:S.session,date:S.date,name:S.me,val:v,div,sex,note,feel,bumps:[],com:[]},wI?{w:wI}:(S.date==='2026-12-10'?{w:'0'}:{}),SETS?{sets:SETS.filter(x=>x.kg||x.ok!=null)}:{}));
-  const sc=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);let prMsg=null,prVal='';
+  const sc=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);let prMsg=null,prVal='';try{teamApply(sc)}catch(e){}
   const lk=w.link||autoLink(w);if(lk&&sc){const P=PRS();
    if(lk.k==='lift'){const kg=SETS?setsBest(SETS):parseFloat(String(v).replace(',','.'));P[lk.mv]=(P[lk.mv]||[]).filter(x=>x.sid!==sc.id);LKX=sc.id;const before=rm(lk.mv,lk.r);LKX=null;P[lk.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:lk.r,kg}]});if(kg>0&&rm(lk.mv,lk.r)>(before||0)&&before){prMsg=lk.mv+' ('+lk.r+' RM)';prVal=kg+' kg'}}
    else{const k=lk.n,t=lk.s;P[k]=(P[k]||[]).filter(x=>x.sid!==sc.id);LKX=sc.id;const old=wkBest(k,t);LKX=null;P[k].push({d:S.date,v:t==='load'?String(v).replace(',','.'):v,rx:div==='rx',note,ts:Date.now(),sid:sc.id});const nb=wkBest(k,t);if(old&&t!=='other'&&nb!==old&&nb.rx>=old.rx){prMsg=lk.name;prVal=String(v)+(t==='load'?' kg':'')+(div==='rx'?' · RX':'')}}}
@@ -5860,6 +5863,22 @@ function plOpen(kg){kg=+kg;if(!(kg>0))return;let st=plSet();const u=sessUser()||
 document.addEventListener('click',e=>{const t=e.target;const pb=t.closest('[data-plbar]');if(pb){try{localStorage.setItem('cfsb-plates',JSON.stringify({bar:+pb.dataset.plbar}))}catch(x){}plOpen(pb.dataset.plkg);return}
  if(t.closest('[data-plx]')||t.id==='plov'){document.getElementById('plov').classList.remove('on');return}
  const p=t.closest('[data-plates]');if(p){e.stopPropagation();plOpen(p.dataset.plates)}},true);
+/* Score en binôme / trinôme */
+var TEAMSEL=null;
+function teamInner(){const L=(TEAMSEL||[]);return`${L.map(u=>`<span class="tmc">${av(u,26)}<b>${esc(dn(u))}</b><button type="button" data-tmdel="${u}" aria-label="Retirer ${esc(dn(u))}">✕</button></span>`).join('')}
+ ${L.length<2?`<input id="tmq" autocomplete="off" placeholder="${L.length?'Ajouter un 3e équipier…':'Ajouter un partenaire…'}" aria-label="Chercher un partenaire"><div class="tmsug" id="tmsug"></div>`:''}`}
+function teamUI(mine){if(TEAMSEL===null)TEAMSEL=mine&&Array.isArray(mine.team)?mine.team.filter(u=>u!==S.session):[];return`<label>En équipe <small style="font-weight:500;color:var(--mute)">· binôme ou trinôme (facultatif)</small></label><div class="tmbox" id="tmBox">${teamInner()}</div><p class="tmn">Le score sera ajouté à tes équipiers. Ils pourront le modifier.</p>`}
+function teamRefresh(){const b=document.getElementById('tmBox');if(b){b.innerHTML=teamInner();const q=document.getElementById('tmq');q&&q.focus()}}
+document.addEventListener('input',e=>{if(e.target.id!=='tmq')return;const q=e.target.value.trim().toLowerCase(),g=document.getElementById('tmsug');if(!g)return;if(q.length<1){g.innerHTML='';return}
+ const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const nq=norm(q);
+ const R=(S.members||[]).filter(m=>m.id!==S.session&&!(TEAMSEL||[]).includes(m.id)&&!m.hid&&norm((m.prenom||'')+' '+(m.nom||'')+' '+(m.surnom||'')).includes(nq)).slice(0,6);
+ g.innerHTML=R.length?R.map(m=>`<button type="button" data-tmadd="${m.id}">${av(m.id,28)}<span>${esc(dn(m.id))}</span></button>`).join(''):'<p class="tmn">Aucun membre trouvé.</p>'});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tmadd]');if(a){e.preventDefault();TEAMSEL=(TEAMSEL||[]);if(TEAMSEL.length<2&&!TEAMSEL.includes(a.dataset.tmadd))TEAMSEL.push(a.dataset.tmadd);teamRefresh();return}
+ const d=e.target.closest('[data-tmdel]');if(d){e.preventDefault();TEAMSEL=(TEAMSEL||[]).filter(u=>u!==d.dataset.tmdel);teamRefresh()}},true);
+function teamApply(sc){if(!sc)return;const ids=(TEAMSEL||[]).filter(u=>u&&u!==S.session).slice(0,2);TEAMSEL=null;if(!ids.length){return}
+ sc.team=[S.session,...ids];const wi=+sc.w||0;
+ if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL&&CL.teamScores){CL.teamScores(sc.date,wi,String(sc.val),sc.div||'rx',ids).then(n=>{if(n>0)setTimeout(()=>toast('Score ajouté à '+ids.map(u=>dn(u)).join(' et ')),900);else if(n===0)setTimeout(()=>toast('Tes équipiers avaient déjà un score sur ce WOD'),900)}).catch(()=>toast('Score d’équipe non envoyé, réessaie'));return}
+ ids.forEach(u=>{if(S.scores.some(x=>x.uid===u&&x.date===sc.date&&(+x.w||0)===wi))return;const m=mem(u)||{};S.scores.push(Object.assign({id:'s'+Date.now()+u.slice(-3),uid:u,date:sc.date,name:m.prenom||'',val:sc.val,div:sc.div,sex:m.sexe||'H',note:'',bumps:[],com:[],team:sc.team,by:S.session},wi?{w:wi}:{}))});save()}
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
 function navSnap(){return{at:Date.now(),day:TODAY,tab:S.tab,date:S.date,profile,prSel,mealSel,suppId,gymId,mSub,MZ,MK,recId,mrecId,mrecBack,mlogId,perfId,perfBack,skK,trF,trOpen,chalId,chalBack,meSub,paId,paBack,bilYM,lbMode,lbFilter,y:Math.round(scrollY)}}

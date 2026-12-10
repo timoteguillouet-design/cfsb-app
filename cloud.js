@@ -470,6 +470,10 @@
   CL.backupNow = async () => { const { error } = await sb.rpc('admin_backup_now'); return !error; };
   CL.backupGet = async id => { const { data, error } = await sb.rpc('admin_backup', { p_id: id }); return error ? null : data; };
 
+  CL.teamScores = async (date, w, val, div, uids) => {
+    const { data, error } = await sb.rpc('team_scores', { p_date: date, p_w: w, p_val: val, p_div: div, p_uids: uids });
+    if (error) throw error; return data;
+  };
   CL.sendMail = async m => {
     const id = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
     const { error } = await sb.from('docs').insert({ col: 'mail', id, owner: uid(), data: { ...m, at: new Date().toISOString() } });
