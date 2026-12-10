@@ -1,0 +1,61 @@
+# Compilation de l'appli iPhone CFSB sur un Mac de Codemagic (plan B quand GitHub n'a pas de Mac).
+# Dans Codemagic : Teams › Global variables and secrets › groupe « cfsb_asc » avec la variable secrète
+#   ASC_KEY_P8 = contenu complet du fichier .p8 de la clé App Store Connect « GitHub CFSB »
+workflows:
+  ios-cfsb:
+    name: Appli iPhone CFSB
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - cfsb_asc
+      node: 22
+      xcode: latest
+      vars:
+        ASC_KEY_ID: A4BV2UNF49
+        ASC_ISSUER_ID: aa85588d-bd60-44d9-8d6c-1ee51a83c0ed
+    scripts:
+      - name: Dépendances
+        script: |
+          cd native && npm ci && npx cap sync ios
+      - name: Clé App Store Connect
+        script: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          pip3 install -q --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install -q pyjwt cryptography
+      - name: Signature App Store (certificat temporaire)
+        script: |
+          export RUNNER_TEMP="$CM_BUILD_DIR/tmp" GITHUB_ENV="$CM_BUILD_DIR/tmp/env"
+          mkdir -p "$RUNNER_TEMP" && touch "$GITHUB_ENV"
+          python3 native/ios/ci_sign.py setup
+          cat "$GITHUB_ENV" >> "$CM_ENV"
+      - name: Compilation (archive signée)
+        script: |
+          export RUNNER_TEMP="$CM_BUILD_DIR/tmp"
+          python3 - <<'PY'
+          import os, re
+          p = 'native/ios/App/App.xcodeproj/project.pbxproj'
+          s = open(p).read()
+          blocks = list(re.finditer(r'\{\s*isa = XCBuildConfiguration;.*?name = Release;\s*\}', s, re.S))
+          b = [m for m in blocks if 'CODE_SIGN_ENTITLEMENTS' in m.group(0)][0]
+          t = b.group(0).replace('CODE_SIGN_STYLE = Automatic;',
+              'CODE_SIGN_STYLE = Manual;\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "%s";' % os.environ['CFSB_PROFILE'])
+          open(p, 'w').write(s[:b.start()] + t + s[b.end():])
+          PY
+          xcodebuild -project native/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CURRENT_PROJECT_VERSION=$((100 + BUILD_NUMBER)) OTHER_CODE_SIGN_FLAGS="--keychain $CFSB_KEYCHAIN" \
+            archive
+      - name: Envoi sur App Store Connect
+        script: |
+          export RUNNER_TEMP="$CM_BUILD_DIR/tmp"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Nettoyage
+        script: |
+          export RUNNER_TEMP="$CM_BUILD_DIR/tmp"
+          python3 native/ios/ci_sign.py cleanup || true
+          rm -rf "$HOME/.appstoreconnect"
