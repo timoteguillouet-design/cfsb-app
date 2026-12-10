@@ -1243,7 +1243,7 @@ html.ytovon,html.ytovon body{overflow:hidden}
 @keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.bpop{animation:bpop .35s ease-out}
 .bmk{display:flex;gap:12px;align-items:flex-start;margin:14px 0 2px;padding:12px 14px;border-radius:14px;background:#EEF6FB;border:1px solid #CFE6F3;color:#24243C}
 .bmk .bmki{font-size:22px;line-height:1.2}.bmk small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1C6E8C}
-.bmk b{display:block;font-size:17px;margin-top:2px}.bmk b span{font-weight:500;font-size:13px;color:#55556E}.bmk em{display:block;font-style:normal;font-size:13px;color:#55556E;margin-top:3px}
+.bmk b{display:block;font-size:17px;margin-top:2px}.bmk1{display:inline-flex;align-items:baseline;gap:8px;padding:6px 12px;margin:12px 0 2px;border-radius:10px}.bmk1 b{display:inline;margin:0;font-size:16px}.bmk1 span{font-size:14px;color:#55556E}.bmk b span{font-weight:500;font-size:13px;color:#55556E}.bmk em{display:block;font-style:normal;font-size:13px;color:#55556E;margin-top:3px}
 .bmr{margin:6px 0 0;font-size:14px;font-weight:600;color:#55556E}.bmr.up{color:#0E8A4A}
 .wrapb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;margin:0 0 12px;background:#24243C;color:#fff;cursor:pointer;font:inherit;position:relative;overflow:hidden}
 .wrapb::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#E41818;opacity:.9}
@@ -5701,7 +5701,7 @@ function bmPast(w,wi){if(!w||['check','none','emoji'].includes(w.type))return[];
 function bmDelta(w,a,b){const hi=w.type!=='time',x=num(w.type,a.val),y=num(w.type,b.val);if(!isFinite(x)||!isFinite(y))return 0;return hi?x-y:y-x}
 function bmBlock(w,wi,mine){try{
  const lk=w.link||autoLink(w),dfr=d=>pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
- if(lk&&lk.k==='lift'&&w.type==='load'){const v=rm(lk.mv,lk.r);if(!v)return'';return`<div class="bmk"><span class="bmki" aria-hidden="true">🎯</span><div><small>Ton ${lk.r}RM actuel en ${esc(lk.mv)}</small><b>${kgf(v)} kg</b><em>${mine?'':'C’est la barre à battre aujourd’hui.'}</em></div></div>`}
+ if(lk&&lk.k==='lift'&&w.type==='load'){const v=rm(lk.mv,lk.r);if(!v)return'';return`<div class="bmk bmk1"><b>${kgf(v)} kg</b><span>${lk.r}RM actuel en ${esc(lk.mv.toLowerCase())}</span></div>`}
  const P=bmPast(w,wi);if(!P.length)return'';const last=P[0],best=P.reduce((a,b)=>bmDelta(w,b,a)>0?b:a);
  let res='';if(mine&&mine.val&&mine.val!=='—'){const d=bmDelta(w,mine,last);res=d>0?`<p class="bmr up">▲ Mieux que la dernière fois. Bravo !</p>`:d<0?`<p class="bmr">Un peu en dessous de la dernière fois. Ce n’est que partie remise 💪</p>`:`<p class="bmr">Pile comme la dernière fois.</p>`;if(d>0&&bmDelta(w,mine,best)>0)res=`<p class="bmr up">🏆 Nouveau record sur ce WOD !</p>`}
  return`<div class="bmk"><span class="bmki" aria-hidden="true">🔁</span><div><small>Tu l’as déjà fait ${P.length} fois</small><b>Dernière fois : ${fmt(w.type,last.val)} <span>${DIV[last.div]||''} · ${dfr(last.date)}</span></b>${P.length>1?`<em>Ton meilleur : ${fmt(w.type,best.val)} (${DIV[best.div]||''}, ${dfr(best.date)})</em>`:''}${res}</div></div>`}catch(e){return''}}
