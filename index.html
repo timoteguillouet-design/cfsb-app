@@ -1328,7 +1328,7 @@ let _mvAll=null;function autoLink(w){if(w&&w.type!=='load')return maxLink(w);if(
 function fix1207(){if(!WK||!WK.gym||!S.wods||!S.wods['2026-12-07'])return;if(typeof CLOUD!=='undefined'&&CLOUD&&!(window.CL&&CL.ready))return;const L=WL('2026-12-07');const i=L.findIndex(w=>w&&w.type==='reps'&&/pull/i.test(w.title||''));if(i<0)return;const w=L[i];
  const it=WK.gym.find(x=>x.n==='Pull-Ups (strict) : max reps'),ik=WK.gym.find(x=>x.n==='Pull-Ups (kipping) : max reps');if(!it)return;const k=wkKey('gym',it),kk=ik?wkKey('gym',ik):null;let ch=false;
  if(!w.link||w.link.n!==k){w.link={k:'gym',n:k,name:wkName('gym',it),s:it.s};if(!/strict/i.test(w.title||''))w.title='Max strict pull-ups';(w.parts||[]).forEach(p=>{if(p.n==='WOD'&&!/strict/i.test(p.t))p.t=p.t.replace(/Max pull-ups/i,'Max strict pull-ups')});ch=true}
- if(kk){const ids=new Set((S.scores||[]).filter(x=>x.date==='2026-12-07'&&(x.w||0)===i).map(x=>x.id));Object.keys(S.prs||{}).forEach(u=>{const P=S.prs[u];if(!P||!P[kk])return;const mv=P[kk].filter(e=>e.sid&&ids.has(e.sid));if(!mv.length)return;P[kk]=P[kk].filter(e=>!(e.sid&&ids.has(e.sid)));if(!P[kk].length)delete P[kk];P[k]=(P[k]||[]).filter(e=>!mv.some(m=>m.sid===e.sid)).concat(mv);ch=true})}
+ if(kk){const ids=new Set((S.scores||[]).filter(x=>x.date==='2026-12-07'&&(+x.w||0)===i).map(x=>x.id));Object.keys(S.prs||{}).forEach(u=>{const P=S.prs[u];if(!P||!P[kk])return;const mv=P[kk].filter(e=>e.sid&&ids.has(e.sid));if(!mv.length)return;P[kk]=P[kk].filter(e=>!(e.sid&&ids.has(e.sid)));if(!P[kk].length)delete P[kk];P[k]=(P[k]||[]).filter(e=>!mv.some(m=>m.sid===e.sid)).concat(mv);ch=true})}
  if(ch){save();render()}}
 setInterval(()=>{try{fix1207()}catch(e){}},2500);
 /* Rattrapage : les scores déjà saisis sur un WOD relié (ou reconnu) sont ajoutés aux PR, avec la mention PR ! si c'était un record */
@@ -5001,7 +5001,7 @@ function wodLimit(){const dw=(pd(TODAY).getDay()+6)%7;return add(TODAY,13-dw)}
 function wodOk(d){return S.role==='coach'||d<=wodLimit()}
 const WV=d=>wodOk(d)?S.wods[d]:undefined;
 const wodParts=w=>{const P=(w.parts||[]).filter(p=>!/^\s*(stimulus|versions?|focus|notes?(\s+coachs?)?|logistique|déroulé|target)\s*$/i.test(p.n||''));return P.length?P:(w.parts||[])};
-const WL=d=>{const w=S.wods[d];return w?[w,...(w.more||[])]:[]};const WVL=d=>wodOk(d)?WL(d):[];const scW=(x,i)=>(x.w||0)===i;const WS=x=>WL(x.date)[x.w||0];let wI=0,cwI=0,cwD=null;
+const WL=d=>{const w=S.wods[d];return w?[w,...(w.more||[])]:[]};const WVL=d=>wodOk(d)?WL(d):[];const scW=(x,i)=>(+x.w||0)===i;const WS=x=>WL(x.date)[+x.w||0];let wI=0,cwI=0,cwD=null;
 /* Programmation automatique : l'admin applique prog.json (mis à jour chaque mardi depuis le Google Doc de la box) */
 let progBusy=false,progAt=0;function progHash(x){const t=JSON.stringify(x);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
 async function progSync(){if(progBusy||Date.now()-progAt<6e5)return;if(typeof CLOUD==='undefined'||!CLOUD||!(window.CL&&CL.ready)||!S.session)return;const u=sessUser();if(!u||u.role!=='admin')return;progBusy=true;progAt=Date.now();
@@ -5121,7 +5121,7 @@ const setsOf=e=>e.sets||[{r:1,kg:+e.v}];
 const MANN=[1,2,3,5,10];let editPR=false;
 const MAN=(mv,id=S.session)=>{const P=PRS(id);P.__man=P.__man||{};return P.__man[mv]=P.__man[mv]||{}};
 /* Scores saisis sur les WODs reliés : comptés dans les records et le classement de la box, même si le membre n'a pas rouvert l'appli */
-let LKC=null,LKK='',LKX=null;function lkIndex(){if(!WK)return{};const sg=(S.scores||[]).map(x=>x.id+':'+x.val+':'+(x.w||0)).join('|')+'#'+Object.keys(S.wods||{}).length;if(LKC&&LKK===sg)return LKC;const I={};
+let LKC=null,LKK='',LKX=null;function lkIndex(){if(!WK)return{};const sg=(S.scores||[]).map(x=>x.id+':'+x.val+':'+(+x.w||0)).join('|')+'#'+Object.keys(S.wods||{}).length;if(LKC&&LKK===sg)return LKC;const I={};
  (S.scores||[]).forEach(x=>{try{const w=WS(x);if(!w)return;const lk=w.link||autoLink(w);if(!lk)return;let k,e;
   if(lk.k==='lift'){const kg=x.sets&&x.sets.length?setsBest(x.sets):parseFloat(String(x.val).replace(',','.'));if(!(kg>0))return;k=lk.mv;e={d:x.date,ts:9e15,sid:x.id,sets:[{r:lk.r,kg}]}}
   else{if(x.val==null||x.val==='')return;k=lk.n;e={d:x.date,v:lk.s==='load'?String(x.val).replace(',','.'):x.val,rx:x.div==='rx',note:x.note||'',ts:Date.parse(x.date)||0,sid:x.id}}
@@ -5396,7 +5396,7 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  else if(t.id==='back'){prSel=null;render()}
  else if(d.delpr!==undefined){const P=PRS(),h=P[prSel].slice().sort((a,c)=>c.d.localeCompare(a.d));const x=h[+d.delpr];P[prSel]=P[prSel].filter(y=>y!==x);render()}
  else if(d.day){S.date=d.day;render();scrollTo(0,0)}
- else if(t.id==='delW'){const CL=WL(S.date),i=cwI;if(CL.length<=1){delete S.wods[S.date];S.scores=S.scores.filter(s=>s.date!==S.date)}else{const rest=CL.filter((x,j)=>j!==i).map(x=>{const y=Object.assign({},x);delete y.more;return y});S.wods[S.date]=Object.assign(rest[0],rest.length>1?{more:rest.slice(1)}:{});S.scores=S.scores.filter(s=>!(s.date===S.date&&scW(s,i))).map(s=>{if(s.date===S.date&&(s.w||0)>i){s.w=s.w-1;if(!s.w)delete s.w}return s});cwI=0}render();toast(CL.length>1?'Workout supprimé':'WOD supprimé')}
+ else if(t.id==='delW'){const CL=WL(S.date),i=cwI;if(CL.length<=1){delete S.wods[S.date];S.scores=S.scores.filter(s=>s.date!==S.date)}else{const rest=CL.filter((x,j)=>j!==i).map(x=>{const y=Object.assign({},x);delete y.more;return y});S.wods[S.date]=Object.assign(rest[0],rest.length>1?{more:rest.slice(1)}:{});S.scores=S.scores.filter(s=>!(s.date===S.date&&scW(s,i))).map(s=>{if(s.date===S.date&&(+s.w||0)>i){s.w=+s.w-1;if(!s.w)delete s.w}return s});cwI=0}render();toast(CL.length>1?'Workout supprimé':'WOD supprimé')}
  else if(d.cwi!==undefined){cwI=+d.cwi;WIMGd=null;render()}
 });
 V.addEventListener('keydown',e=>{if(e.target.id==='mcue'&&e.key==='Enter'){e.preventDefault();const b=V.querySelector('[data-mcue]');b&&b.click()}});
@@ -5423,7 +5423,7 @@ V.addEventListener('submit',e=>{if(e.target.id==='bwF'){e.preventDefault();const
  if(f.id==='prof'){const u=sessUser();{const fn=$('pfn').value.trim(),ln=$('pln').value.trim();if(fn)u.prenom=fn;u.nom=ln;const sx=V.querySelector('#pSex .on');if(sx&&sx.dataset.rx!==u.sexe){u.sexe=sx.dataset.rx;(S.scores||[]).forEach(x=>{if(x.uid===u.id&&x.sex!==u.sexe)x.sex=u.sexe});save()}}u.tel=$('ptel').value.trim();if(!CLOUD)u.role=$('prl').value;readGoal(u);u.surnom=$('nk').value.trim();u.since=+$('sy').value||null;if(!u.cfsbOk){const ny=+$('cy').value||null;if(ny!==u.cfsbY){u.cfsbY=ny;u.cfsbOk=false}}u.useNick=$('unk').checked&&!!u.surnom;u.prPublic=$('ppub').checked;u.logPublic=$('lpub').checked;u.fidPublic=$('fpub').checked;profile=false;render();toast('Profil enregistré')}
  else if(f.id==='scoreF'){const w=WVL(S.date)[wI]||S.wods[S.date],SETS=wSets(w)?setsRead():null;if(SETS&&!setsBest(SETS)){toast('Indique la charge et coche ✓ sur au moins une série réussie');return}const v=$('sv').value.trim();if(!valid(w.type,v)){toast(w.type==='emoji'?'Choisis un émoji':'Format attendu : '+PH[w.type]);return}
   const div=(f.querySelector('#rxSeg .on')||{dataset:{rx:'rx'}}).dataset.rx,sex=sessUser().sexe||'H',note=$('sn').value.trim(),fo=f.querySelector('#feelSeg .on'),feel=fo?+fo.dataset.feel:null;let s=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&(x.uid===S.session||(!x.uid&&x.name===S.me)));const before=weekCount(S.date),bN0=sessN();
-  SETD={};if(s){Object.assign(s,{val:v,div,sex,note,feel});if(SETS)s.sets=SETS.filter(x=>x.kg||x.ok!=null);else delete s.sets}else S.scores.push(Object.assign({id:'s'+Date.now(),uid:S.session,date:S.date,name:S.me,val:v,div,sex,note,feel,bumps:[],com:[]},wI?{w:wI}:{},SETS?{sets:SETS.filter(x=>x.kg||x.ok!=null)}:{}));
+  SETD={};if(s){Object.assign(s,{val:v,div,sex,note,feel});if(SETS)s.sets=SETS.filter(x=>x.kg||x.ok!=null);else delete s.sets}else S.scores.push(Object.assign({id:'s'+Date.now(),uid:S.session,date:S.date,name:S.me,val:v,div,sex,note,feel,bumps:[],com:[]},wI?{w:wI}:(S.date==='2026-12-10'?{w:'0'}:{}),SETS?{sets:SETS.filter(x=>x.kg||x.ok!=null)}:{}));
   const sc=S.scores.find(x=>x.date===S.date&&scW(x,wI)&&x.uid===S.session);let prMsg=null,prVal='';
   const lk=w.link||autoLink(w);if(lk&&sc){const P=PRS();
    if(lk.k==='lift'){const kg=SETS?setsBest(SETS):parseFloat(String(v).replace(',','.'));P[lk.mv]=(P[lk.mv]||[]).filter(x=>x.sid!==sc.id);LKX=sc.id;const before=rm(lk.mv,lk.r);LKX=null;P[lk.mv].push({d:S.date,ts:Date.now(),sid:sc.id,sets:[{r:lk.r,kg}]});if(kg>0&&rm(lk.mv,lk.r)>(before||0)&&before){prMsg=lk.mv+' ('+lk.r+' RM)';prVal=kg+' kg'}}
@@ -5491,7 +5491,7 @@ function stOpen(d){if(!stCan()){toast('La programmation est réservée à Timot�
 function stClose(){if(ST.dirty&&!confirmLeave())return;ST.open=false;document.documentElement.classList.remove('stOn');const el=$('studio');if(el)el.remove();render()}
 let stLeaveAsk=0;function confirmLeave(){if(Date.now()-stLeaveAsk<4000){stLeaveAsk=0;return true}stLeaveAsk=Date.now();toast('Modifications non enregistrées : refais l’action pour les abandonner');return false}
 const stFd=(d,o)=>pd(d).toLocaleDateString('fr-FR',o);
-const stNsc=(d,i)=>(S.scores||[]).filter(x=>x.date===d&&(x.w||0)===i).length;
+const stNsc=(d,i)=>(S.scores||[]).filter(x=>x.date===d&&(+x.w||0)===i).length;
 function stTxt(w){return((w.parts||[]).find(p=>p.n==='WOD')||(w.parts||[])[0]||{}).t||''}
 function stFmtL(k){const f=STFMT.find(x=>x[0]===k);return f?f[1]:''}
 function stCard(d,w,i){const sel=ST.d===d&&ST.i===i,n=stNsc(d,i),t=stTxt(w).split('\n').filter(Boolean).slice(0,4);
@@ -5823,8 +5823,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if
 function scKind(v){v=String(v==null?'':v).trim();if(/^\d+:\d{2}(:\d{2})?$/.test(v))return'time';if(/^\d+\s*\+\s*\d+$/.test(v))return'rounds';if(v==='✓')return'none';if(/^\d+([.,]\d+)?$/.test(v))return'num';return''}
 function wKind(w){const t=w&&w.type;return t==='time'||t==='hold'?'time':t==='rounds'?'rounds':t==='none'?'none':t==='emoji'?'':'num'}
 let scWFixAt=0;function scWFix(){if(!S.session||!S.scores||Date.now()-scWFixAt<3000)return;scWFixAt=Date.now();const st=S.isAdmin||S.role==='coach';let ch=0;
- S.scores.forEach(x=>{if(!(st||x.uid===S.session))return;const W=WVL(x.date);if(!W||W.length<2)return;const k=scKind(x.val);if(!k)return;const cur=+(x.w||0),wc=wKind(W[cur]);if(!wc||wc===k||(k==='num'&&wc==='rounds'))return;
-  const ok=W.map((w,i)=>wKind(w)===k?i:-1).filter(i=>i>=0);if(ok.length!==1)return;const n=ok[0];if(S.scores.some(y=>y!==x&&y.date===x.date&&(y.uid||y.name)===(x.uid||x.name)&&+(y.w||0)===n))return;if(n)x.w=n;else delete x.w;ch=1});
+ S.scores.forEach(x=>{if(!(st||x.uid===S.session))return;const W=WVL(x.date);if(!W||W.length<2)return;const k=scKind(x.val);if(!k)return;const cur=+(+x.w||0),wc=wKind(W[cur]);if(!wc||wc===k||(k==='num'&&wc==='rounds'))return;
+  const ok=W.map((w,i)=>wKind(w)===k?i:-1).filter(i=>i>=0);if(ok.length!==1)return;const n=ok[0];if(S.scores.some(y=>y!==x&&y.date===x.date&&(y.uid||y.name)===(x.uid||x.name)&&(+y.w||0)===n))return;if(n)x.w=n;else if(x.date==='2026-12-10')x.w='0';else delete x.w;ch=1});
  if(ch)save()}
 /* Reprendre là où on en était quand on revient dans l'appli (même si le téléphone l'a rechargée en arrière-plan) */
 const NAVK='cfsb-nav';
