@@ -2881,9 +2881,9 @@ function exType(e){if(e._t)return e._t;if(GWT[e.n])return e._t=GWT[e.n];const n=
  else if(HOLD.has(e.n)||HOLD3.has(e.n)||(/étirement|pince|posture|sphinx|tenu|chameau|grenouille|papillon|happy baby|puppy|pigeon|couch stretch|frog stretch|fente basse|fente lézard|grand écart|cobra|chien tête en haut|respiration|auto-embrassade|biceps au mur|triceps|dorsaux|pectoral|sleeper/.test(n)&&!/dynamique|cercles|rotations|balancements|leg swings|marche|contracter/.test(n)))t='passif';
  else if(/pont|bird-dog|superman|isométrie|montées|relevés|équilibre|bottoms-up|halo|scap|table inversée|snow angels sur le ventre|wall slides|à l’élastique|ouverture des doigts|marche latérale|good morning|soulevé/.test(n))t='act';
  return e._t=t}
-var MOBEQ={'Front rack à l’élastique':['pvc','box']};
-function exEqs(e){return MOBEQ[e.n]||[exEq(e)]}
-function exEq(e){if(e._q)return e._q;if(MOBEQ[e.n])return e._q=MOBEQ[e.n][0];const n=e.n.toLowerCase(),c=e.c.toLowerCase();let q='sans';
+function MOBEQF(){return{'Front rack à l’élastique':['pvc','box']}}
+function exEqs(e){return MOBEQF()[e.n]||[exEq(e)]}
+function exEq(e){if(e._q)return e._q;{const o=MOBEQF()[e.n];if(o)return e._q=o[0]}const n=e.n.toLowerCase(),c=e.c.toLowerCase();let q='sans';
  if(/pistolet/.test(n+c))q='pist';else if(/médecine|medecine|ballon/.test(n+c))q='mb';else if(/élastique/.test(n+c))q='ela';else if(/rouleau/.test(n+c))q='roul';else if(/balle/.test(n+c))q='balle';else if(/\bbarre\b|\brig\b/.test(n+c))q='barre';else if(/bâton|serviette/.test(n+c))q='pvc';else if(/disque|kettlebell|haltère|marteau/.test(n+c))q='poids';else if(/\brack\b|barre/.test(n+c))q='barre';else if(/\bbox\b|banc|une marche|sur une table/.test(n+c))q='box';
  return e._q=q}
 const SESS={quo:['Quotidien','À la maison','s_quo.jpg',e=>!['mass','act'].includes(exType(e)),'Un mélange d’étirements actifs et passifs, ciblé sur tes zones à travailler.'],
