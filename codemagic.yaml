@@ -9,7 +9,7 @@ workflows:
     environment:
       groups:
         - cfsb_asc
-      node: 22
+      node: 24
       xcode: latest
       vars:
         ASC_KEY_ID: A4BV2UNF49
