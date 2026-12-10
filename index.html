@@ -2577,7 +2577,7 @@ const LIBALL=[
 ['Mobilisation de cheville à la kettlebell','Fente, kettlebell posée sur le genou avant : avance le genou au-dessus des orteils.',1,'chev'],
 ['Tour du monde à genoux','À genoux, bras tendus, dessine un grand cercle avec le buste autour de toi.',1,'thor epau'],
 ['Cheville à l’élastique, tirée vers l’avant','Élastique derrière la cheville tiré vers l’avant, recule le genou en gardant le talon au sol.',1,'chev'],
-['Front rack à l’élastique','Élastique en hauteur autour du poignet, coude plié vers le haut, éloigne-toi doucement.',1,'epau poig'],
+['Front rack à l’élastique','Coude plié vers le haut, éloigne-toi doucement avec le PVC en main.',1,'epau poig'],
 ['Front rack sur box','À genoux, coudes sur une box, mains derrière la tête : descends la poitrine.',0,'epau poig'],
 ['Ouverture de hanche en T','Fente, mains au sol, tends la jambe arrière et ouvre le bras vers le plafond.',1,'hanc thor'],
 ['Ouverture de hanche en T inversé','Genou arrière au sol, main opposée au sol, ouvre le bras du côté de la jambe avant.',1,'hanc thor'],
@@ -2874,14 +2874,16 @@ const MEQ={sans:'Sans équipement',ela:'Élastique',barre:'Barre / rack',box:'Bo
 const MEQI={sans:'🧍',ela:'🎗️',barre:'➖',box:'📦',balle:'🎾',roul:'🪵',mb:'🏐',pvc:'📏',poids:'🏋️‍♀️',pist:'💆'};
 let MEQS=new Set((()=>{try{return JSON.parse(localStorage.getItem('cfsb-mob-eq')||'[]')}catch(e){return[]}})());MEQS.add('sans');
 let MZS=(()=>{try{const z=JSON.parse(localStorage.getItem('cfsb-mob-z')||'null');if(Array.isArray(z)&&z.length)return z.slice(0,2)}catch(e){}return['hanc']})();
-function mobPool(){return LIBALL.filter(e=>MEQS.has(exEq(e)))}
+function mobPool(){return LIBALL.filter(e=>exEqs(e).every(q=>MEQS.has(q)))}
 function eqPicker(){return`<h2 style="margin-top:16px">Matériel disponible</h2><p class="mnote" style="margin:0 0 8px">Coche ce que tu as sous la main : la séance n’utilisera que ça.</p><div class="eqg">${Object.entries(MEQ).map(([k,v])=>`<button type="button" class="eqb${MEQS.has(k)?' on':''}${k==='sans'?' lock':''}" data-meq="${k}" aria-pressed="${MEQS.has(k)}"><span>${MEQI[k]}</span><small>${v}</small></button>`).join('')}</div>`}
 function exType(e){if(e._t)return e._t;if(GWT[e.n])return e._t=GWT[e.n];const n=e.n.toLowerCase();let t='actif';
  if(/massage|rouleau|à la balle|sur une balle/.test(n))t='mass';
  else if(HOLD.has(e.n)||HOLD3.has(e.n)||(/étirement|pince|posture|sphinx|tenu|chameau|grenouille|papillon|happy baby|puppy|pigeon|couch stretch|frog stretch|fente basse|fente lézard|grand écart|cobra|chien tête en haut|respiration|auto-embrassade|biceps au mur|triceps|dorsaux|pectoral|sleeper/.test(n)&&!/dynamique|cercles|rotations|balancements|leg swings|marche|contracter/.test(n)))t='passif';
  else if(/pont|bird-dog|superman|isométrie|montées|relevés|équilibre|bottoms-up|halo|scap|table inversée|snow angels sur le ventre|wall slides|à l’élastique|ouverture des doigts|marche latérale|good morning|soulevé/.test(n))t='act';
  return e._t=t}
-function exEq(e){if(e._q)return e._q;const n=e.n.toLowerCase(),c=e.c.toLowerCase();let q='sans';
+const MOBEQ={'Front rack à l’élastique':['pvc','box']};
+function exEqs(e){return MOBEQ[e.n]||[exEq(e)]}
+function exEq(e){if(e._q)return e._q;if(MOBEQ[e.n])return e._q=MOBEQ[e.n][0];const n=e.n.toLowerCase(),c=e.c.toLowerCase();let q='sans';
  if(/pistolet/.test(n+c))q='pist';else if(/médecine|medecine|ballon/.test(n+c))q='mb';else if(/élastique/.test(n+c))q='ela';else if(/rouleau/.test(n+c))q='roul';else if(/balle/.test(n+c))q='balle';else if(/\bbarre\b|\brig\b/.test(n+c))q='barre';else if(/bâton|serviette/.test(n+c))q='pvc';else if(/disque|kettlebell|haltère|marteau/.test(n+c))q='poids';else if(/\brack\b|barre/.test(n+c))q='barre';else if(/\bbox\b|banc|une marche|sur une table/.test(n+c))q='box';
  return e._q=q}
 const SESS={quo:['Quotidien','À la maison','s_quo.jpg',e=>!['mass','act'].includes(exType(e)),'Un mélange d’étirements actifs et passifs, ciblé sur tes zones à travailler.'],
@@ -2910,10 +2912,10 @@ function mobDash(){const D=mobData(),T=D.tests,sec=D.secs||0,h=Math.floor(sec/36
  <div class="msbars">${bars}</div>
  <button class="btn msgo" data-mt="go">📊 Retester ma mobilité</button>${tl}</div>
  <div class="mdg one">${timeCard}</div>${(setTimeout(()=>{const m=$('mtl'),on=m&&m.querySelector('.mtc.on');if(on)m.scrollLeft=on.offsetLeft-m.clientWidth/2+on.offsetWidth/2},0),'')}`}
-function libItems(){const q=LQ.trim().toLowerCase();return LIBALL.filter(x=>(!q||x.n.toLowerCase().includes(q)||x.c.toLowerCase().includes(q))&&(!LBF.t||exType(x)===LBF.t)&&(!LBF.q||exEq(x)===LBF.q)&&(!LBF.z||x.z.includes(LBF.z)))}
+function libItems(){const q=LQ.trim().toLowerCase();return LIBALL.filter(x=>(!q||x.n.toLowerCase().includes(q)||x.c.toLowerCase().includes(q))&&(!LBF.t||exType(x)===LBF.t)&&(!LBF.q||exEqs(x).includes(LBF.q))&&(!LBF.z||x.z.includes(LBF.z)))}
 function libList(){const L=libItems();if(!L.length)return'<p class="mnote" style="text-align:center">Aucun exercice ne correspond.</p>';
  return L.map(x=>`<div class="lbi${LOPEN===x.id?' open':''}"><button class="lbh" data-lo="${x.id}">${xThumb(x.n)?`<img src="${xThumb(x.n)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${x.z.map(z=>MZN[z][0].split(' ')[0]).join(' • ')}</small><em>${MTYPE[exType(x)]}${x.u?' · chaque côté':''}</em></span><i aria-hidden="true">›</i></button>
- ${LOPEN===x.id?`<div class="lbd">${xEmbedId(x.n)?ytEmb(xEmbedId(x.n),x.n):""}<p>${esc(x.c)}</p><p class="lbm">${MEQ[exEq(x)]} · ${HOLD3.has(x.n)||HOLD.has(x.n)?'Maintien long possible (jusqu’à '+(HOLD3.has(x.n)?'3':'2')+' min)':'1 min'}</p>${S.isAdmin?pvVid(x.n):''}</div>`:''}</div>`).join('')}
+ ${LOPEN===x.id?`<div class="lbd">${xEmbedId(x.n)?ytEmb(xEmbedId(x.n),x.n):""}<p>${esc(x.c)}</p><p class="lbm">${exEqs(x).map(q=>MEQ[q]).join(' + ')} · ${HOLD3.has(x.n)||HOLD.has(x.n)?'Maintien long possible (jusqu’à '+(HOLD3.has(x.n)?'3':'2')+' min)':'1 min'}</p>${S.isAdmin?pvVid(x.n):''}</div>`:''}</div>`).join('')}
 function libView(){const chip=(k,v,l)=>`<button class="${LBF[k]===v?'on':''}" data-lf="${k}:${v}">${l}</button>`;
  return`<button class="backb" data-msub="">‹ Mobilité</button><div class="lbtop"><h1 class="wt" style="margin:0">Bibliothèque</h1><span id="libn">${libItems().length} exercices</span></div>
  <div class="lbsearch"><span aria-hidden="true">⌕</span><input id="libq" type="search" placeholder="Rechercher un exercice" value="${esc(LQ)}" autocomplete="off"></div>
