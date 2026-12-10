@@ -603,7 +603,7 @@ header{background:var(--head);color:#fff;padding:14px 16px 12px;position:sticky;
 </style>
 <div class="app">
 <header>
- <div class="top"><div class="logo" role="button" tabindex="0" aria-label="Retour au WOD" style="cursor:pointer"><img class="lg" alt="Logo CFSB"><div><b id="hello">CFSB</b><span>CrossFit Samarobriva</span></div></div>
+ <div class="top"><div class="logo" role="button" tabindex="0" aria-label="Retour au WOD" style="cursor:pointer"><img class="lg" alt="Rechercher" title="Rechercher"><div><b id="hello">CFSB</b><span>CrossFit Samarobriva</span></div></div>
  <div style="display:flex;gap:8px"><button class="me" id="tmBtn" aria-label="Outils : timers et calcul"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.9 1.9 0 0 0 2.7 2.7l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.3-.6-.6-2.3z"/></svg><span class="tml">Outils</span></button><button class="me" id="socBtn" aria-label="La box : réseaux, horaires, contact"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.3c2.6.2 4.4 2 5 4.7"/></svg></button><button class="me" id="logBtn" aria-label="Carnet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span class="tml">Carnet</span></button><button class="me" id="meBtn"></button></div></div>
 </header>
 <div class="week" id="week">
@@ -751,7 +751,6 @@ nav button{min-height:46px!important;padding:4px 0!important}nav svg{width:37px!
  <button data-t="lb" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>WOD</span></button>
  <button data-t="pr"><svg viewBox="0 0 24 24"><path d="M6 9H3v6h3M18 9h3v6h-3M6 6v12M18 6v12M6 12h12"/></svg><span>Records</span></button>
  <button data-t="ev"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Box</span></button>
- <button type="button" id="srchBtn" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Chercher</span></button>
  <button data-t="me" id="meTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Moi</span></button>
  <button data-t="coach" id="coachTab"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Coach</span></button>
 </nav>
@@ -5273,7 +5272,7 @@ $('calm').addEventListener('click',e=>{if(e.target.id==='calm'||e.target.id==='c
  if(b.dataset.cd){S.date=b.dataset.cd;$('calm').classList.remove('on');render()}});
 $('dlab').onclick=calOpen;$('mlabB').onclick=calOpen;
 $('logBtn').onclick=()=>{S.tab='log';profile=false;logEdit=null;render();scrollTo(0,0)};
-document.querySelector('.top .logo').onclick=()=>{S.tab='lb';profile=false;meSub='';logEdit=null;wkSel=null;prSel=null;lbMode='wod';render();scrollTo(0,0)};
+document.querySelector('.top .logo').onclick=e=>{if(e&&e.target.closest&&e.target.closest('img.lg')&&S.session&&typeof srOpen==='function'){srOpen();return}S.tab='lb';profile=false;meSub='';logEdit=null;wkSel=null;prSel=null;lbMode='wod';render();scrollTo(0,0)};
 document.addEventListener('click',e=>{const mo=e.target.closest('[data-memopen]');if(mo){memOpen=mo.dataset.memopen==='1';render();if(memOpen)setTimeout(()=>{const q=$('mq');if(q){q.scrollIntoView({block:'start',behavior:'smooth'});q.focus({preventScroll:true})}},60);return}});
 document.addEventListener('click',e=>{const so=e.target.closest('[data-stopen]');if(so){e.preventDefault();stOpen(S.date);return}const no=e.target.closest('[data-nsopen]');if(no){e.preventDefault();nsOpen();return}});
 document.addEventListener('click',e=>{const q=e.target.closest('.qm');if(!q)return;e.preventDefault();e.stopPropagation();const x=q.parentElement.nextElementSibling;if(x&&x.classList.contains('qmx')){x.hidden=!x.hidden;q.setAttribute('aria-expanded',String(!x.hidden));q.textContent=x.hidden?'?':'×'}},true);
