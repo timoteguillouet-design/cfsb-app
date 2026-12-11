@@ -756,7 +756,7 @@ nav button{min-height:46px!important;padding:4px 0!important}nav svg{width:37px!
 </nav>
 <style>
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-.celeb{position:fixed;inset:0;z-index:19;display:none;align-items:center;justify-content:center;background:rgb(0 0 0/.55);padding:20px}.celeb.on{display:flex}
+.bdsh{cursor:pointer;transition:transform .15s}.bdsh:active{transform:scale(.92)}.bdhint{margin:8px 0 0;font-size:12.5px;color:var(--mute);text-align:center}#shr.on{z-index:10060}.celeb{position:fixed;inset:0;z-index:19;display:none;align-items:center;justify-content:center;background:rgb(0 0 0/.55);padding:20px}.celeb.on{display:flex}
 .celeb div{background:var(--card);border-radius:18px;padding:26px 22px;max-width:380px;text-align:center;animation:pop .35s ease-out}
 .celeb h2{font-size:36px;color:var(--red)}.celeb p{margin:10px 0 0;font-size:17px}
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
@@ -2830,8 +2830,8 @@ function mobBadgeCard(){const D=mobData(),sec=D.secs||0,h=Math.floor(sec/3600);
  const got=MOBMS.filter(x=>x<=h),nxt=MOBMS.filter(x=>x>h),nh=nxt[0]||h+1,left=nh*3600-sec,prev=got.length?got[got.length-1]:0,pc=Math.min(100,(sec-prev*3600)/((nh-prev)*3600)*100);
  const show=MOBMS;
  return`<div class="card bdg"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Mes badges mobilité</h2><span class="bdn"><b>${fmtHM(sec)}</b></span></div>
- <div class="bdp"><div><i style="width:${pc}%"></i></div><small>Encore <b>${fmtHM(left)}</b> avant le badge <b>${mobBadge(nh)[1]}</b> (${nh} h)</small></div>
- <div class="bdgr mbdg">${show.map(x=>{const b=mobBadge(x),on=x<=h;return`<div class="${on?'on':''}" title="${b[1]} · ${x} h">${medal(b,on)}<small><b>${b[1]}</b><br>${x} h</small></div>`}).join('')}</div></div>`}
+ ${got.length?'<p class="bdhint" style="margin:0 0 6px">Touche un badge gagné pour le partager 📤</p>':''}<div class="bdp"><div><i style="width:${pc}%"></i></div><small>Encore <b>${fmtHM(left)}</b> avant le badge <b>${mobBadge(nh)[1]}</b> (${nh} h)</small></div>
+ <div class="bdgr mbdg">${show.map(x=>{const b=mobBadge(x),on=x<=h;return`<div class="${on?'on bdsh':''}" title="${b[1]} · ${x} h"${on?` data-bshare="m:${x}" role="button" aria-label="Partager le badge ${b[1]}"`:''}>${medal(b,on)}<small><b>${b[1]}</b><br>${x} h</small></div>`}).join('')}</div></div>`}
 let MCH='g';
 function mobChart(){const T=mobData().tests;if(!T.length)return'';
  const zs=[...new Set(T.flatMap(t=>Object.keys(t.sc)))];const ser=T.map(t=>({d:t.date,v:MCH==='g'?mobGlobal(t.sc):t.sc[MCH]})).filter(p=>p.v!=null);
@@ -2922,6 +2922,41 @@ function ytKick(fr){let k=0;const t=setInterval(()=>{if(!fr.isConnected||fr.data
 document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME'&&f.classList.contains('mbyt'))ytKick(f)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ytgo');if(!b)return;const f=b.parentNode.querySelector('iframe.mbyt');if(f){ytSend(f,'mute');ytSend(f,'playVideo');if(!f.dataset.ok)ytKick(f)}});
 addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}const st=d&&d.info&&(d.info.playerState!=null?d.info.playerState:null);if(st==null)return;document.querySelectorAll('iframe.mbyt').forEach(f=>{if(f.contentWindow!==e.source)return;const h=f.parentNode.querySelector('.ytgo');clearTimeout(f._cv);f.dataset.st=st;if(st===1){f.dataset.ok='1';ytNoCC(f);setTimeout(()=>ytNoCC(f),800);setTimeout(()=>ytNoCC(f),2500);if(h)f._cv=setTimeout(()=>{if(f.dataset.st==='1')h.classList.add('on')},3800)}else if(h)h.classList.remove('on')})});
+var MBLAST=null;
+function shrGo(title,txt,name,mk){shrTxt=txt;shrName=name;const m=$('shr');m.classList.add('on');$('shT').textContent=title;$('shImg').removeAttribute('src');$('shWait').hidden=false;
+ Promise.resolve(mk()).then(async c=>{$('shImg').src=c.toDataURL('image/png');$('shWait').hidden=true;shrBlob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([shrBlob],shrName,{type:'image/png'});const ok=!!(navigator.canShare&&navigator.canShare({files:[f]}));$('shNat').hidden=!ok;$('shNo').hidden=ok}).catch(e=>{$('shWait').textContent='Impossible de créer l’image.'})}
+async function storyBase(c1,c2){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.all([document.fonts.load('800 200px "Barlow Condensed"'),document.fonts.load('600 60px Barlow'),document.fonts.load('700 60px Barlow')])}catch(e){}
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#e1261c';x.fillRect(0,0,W,22);x.fillRect(0,H-22,W,22);
+ const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=LOGO});if(logo){const lw=260,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,130,lw,lh)}
+ x.textAlign='center';x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);return{c,x,W,H}}
+async function mobSessPNG(L){const{c,x,W}=await storyBase('#0f8a72','#06322b');
+ x.fillStyle='#9ff0dc';x.font='700 50px Barlow';x.fillText('SÉANCE DE MOBILITÉ',W/2,640);
+ const mn=Math.max(1,Math.round(L.got/60));x.fillStyle='#fff';x.font='800 300px "Barlow Condensed"';x.fillText(mn+' min',W/2,940);
+ x.font='600 50px Barlow';x.fillStyle='#e6fff8';if(L.t)x.fillText(L.t.length>34?L.t.slice(0,33)+'…':L.t,W/2,1040);
+ x.font='500 46px Barlow';x.fillStyle='#bfeee2';x.fillText(L.n+' exercice'+(L.n>1?'s':'')+' · ✓ terminée',W/2,1110);
+ const bx=160,bw=W-320,by=1230;x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.roundRect(bx,by,bw,26,13);x.fill();x.fillStyle='#ffd24a';x.beginPath();x.roundRect(bx,by,Math.max(26,bw*mobPc(L.sec)/100),26,13);x.fill();
+ x.fillStyle='#fff';x.font='700 54px Barlow';x.fillText('Total : '+fmtHM(L.sec),W/2,1350);const nx=MOBMS.find(v=>v>L.sec/3600);x.font='500 40px Barlow';x.fillStyle='#bfeee2';if(nx)x.fillText('Prochain palier : '+nx+' h',W/2,1415);
+ x.fillStyle='#fff';x.font='600 56px Barlow';x.fillText(dn(S.session,S.me),W/2,1560);return c}
+async function medalImg(b){let sv=medal(b,true,440);if(!/xmlns=/.test(sv))sv=sv.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)})}
+async function badgePNG(k){const[t,v]=k.split(':'),n=+v;const mob=t==='m',b=mob?mobBadge(n):BADGES.find(z=>z[0]===n);const{c,x,W}=await storyBase('#22305c','#0c1226');
+ x.fillStyle='#ffd24a';x.font='700 50px Barlow';x.fillText(mob?'BADGE MOBILITÉ DÉBLOQUÉ':'BADGE DÉBLOQUÉ',W/2,560);
+ const im=await medalImg(b);if(im)x.drawImage(im,(W-440)/2,610,440,440*74/64);
+ x.fillStyle='#fff';x.font='800 130px "Barlow Condensed"';x.fillText(b[1].toUpperCase(),W/2,1290);
+ x.fillStyle='#cfd8e8';x.font='600 54px Barlow';x.fillText(mob?n+' heures de mobilité':n+' séances à la box',W/2,1375);
+ if(!mob&&b[4]){x.font='italic 500 40px Barlow';x.fillStyle='#aebbd6';const q=b[4].replace(/^[^:]+:\s*/,'');const w=q.split(' ');let ln='',y=1470;for(const z of w){const tt=ln?ln+' '+z:z;if(x.measureText(tt).width>820){x.fillText(ln,W/2,y);y+=54;ln=z}else ln=tt}if(ln)x.fillText(ln,W/2,y)}
+ x.fillStyle='#fff';x.font='600 56px Barlow';x.fillText(dn(S.session,S.me),W/2,1640);return c}
+function bshare(k){if(k==='mob'){const L=MBLAST;if(!L)return;shrGo('Partager ma séance',`${Math.max(1,Math.round(L.got/60))} min de mobilité dans la poche 🧘 Total : ${fmtHM(L.sec)} #CrossFitSamarobriva`,'Mobilité CFSB.png',()=>mobSessPNG(L));return}
+ const[t,v]=k.split(':'),n=+v,mob=t==='m',b=mob?mobBadge(n):BADGES.find(z=>z[0]===n);if(!b)return;
+ shrGo('Partager mon badge',mob?`Badge « ${b[1]} » débloqué : ${n} h de mobilité 🏅 #CrossFitSamarobriva`:`Badge « ${b[1]} » débloqué : ${n} séances à la box 🏅 #CrossFitSamarobriva`,'Badge CFSB.png',()=>badgePNG(k))}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bshare]');if(!b)return;e.preventDefault();e.stopPropagation();bshare(b.dataset.bshare)},true);
+/* Nouveau badge : on propose tout de suite de le partager */
+function bdgCheck(){if(!S.session||!sessUser()||$('shr').classList.contains('on'))return;const id=S.session;let seen={};try{seen=JSON.parse(localStorage.getItem('cfsb-bdg-seen')||'{}')}catch(e){}const me=seen[id]||null;
+ const sb=badgeOf(sessN(id)),s0=sb?sb[0]:0,mh=Math.floor((mobData().secs||0)/3600),m0=MOBMS.filter(v=>v<=mh).pop()||0;
+ const save=()=>{seen[id]={s:s0,m:m0};try{localStorage.setItem('cfsb-bdg-seen',JSON.stringify(seen))}catch(e){}};
+ if(!me){save();return}
+ if(s0>me.s){save();setTimeout(()=>{bshare('s:'+s0);$('shT').textContent='🏅 Nouveau badge débloqué !'},500);return}
+ if(m0>me.m){save();setTimeout(()=>{bshare('m:'+m0);$('shT').textContent='🏅 Nouveau badge débloqué !'},MB&&MB.done?3200:500);return}}
 function mrHM(sec){return Math.floor(sec/3600)+'h'+String(Math.floor(sec%3600/60)).padStart(2,'0')}
 function mrAnim(dn,s0,s1){const T=dn.querySelector('.mrtot'),P=dn.querySelector('.mrplus'),B=dn.querySelector('.mrbar i');if(!T||!B)return;const p0=mobPc(s0),p1=mobPc(s1),wrap=p1<p0,dur=Math.min(2600,900+(s1-s0)*3),gm=Math.round((s1-s0)/60);let t0=0,last='';
  P.style.cssText='opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)';
@@ -2932,7 +2967,7 @@ function mrAnim(dn,s0,s1){const T=dn.querySelector('.mrtot'),P=dn.querySelector(
   if(k<1)requestAnimationFrame(step);else{T.textContent=mrHM(s1);B.style.width=p1+'%';T.animate&&T.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});if(wrap&&navigator.vibrate)navigator.vibrate([40,60,40])}};
  setTimeout(()=>{P.style.opacity='1';P.style.transform='scale(1)';T.style.transition='transform .09s';requestAnimationFrame(step)},450)}
 function mbDraw(){const el=$('mrun');if(!el||!MB)return;const N=MB.P.length,x=MB.P[Math.min(MB.i,N-1)];el.classList.toggle('tr',MB.ph==='tr');
- if(MB.done){pipDraw('done','Séance terminée','✓','Bravo !');const D=mobData(),sec=D.secs||0,h=Math.floor(sec/3600);const dn=$('mrdone');if(dn.hidden){dn.hidden=false;dn.innerHTML=`<h1>Bravo !</h1><p>Temps total de mobilité</p><b class="mrtot">${mrHM(Math.max(0,sec-(MB.got||0)))}</b><span class="mrplus">+0 min</span><div class="mrbar"><i style="width:${mobPc(Math.max(0,sec-(MB.got||0)))}%;transition:none"></i></div><div class="mdl"><span>Prochain palier</span><b>🏆 ${MOBMS.find(x=>x>h)||'Max'}${MOBMS.find(x=>x>h)?' h':''}</b></div><button class="btn" data-mb="stop" style="margin-top:30px">Terminer</button>`;mrAnim(dn,Math.max(0,sec-(MB.got||0)),sec)}return}
+ if(MB.done){pipDraw('done','Séance terminée','✓','Bravo !');const D=mobData(),sec=D.secs||0,h=Math.floor(sec/3600);const dn=$('mrdone');if(dn.hidden){dn.hidden=false;dn.innerHTML=`<h1>Bravo !</h1><p>Temps total de mobilité</p><b class="mrtot">${mrHM(Math.max(0,sec-(MB.got||0)))}</b><span class="mrplus">+0 min</span><div class="mrbar"><i style="width:${mobPc(Math.max(0,sec-(MB.got||0)))}%;transition:none"></i></div><div class="mdl"><span>Prochain palier</span><b>🏆 ${MOBMS.find(x=>x>h)||'Max'}${MOBMS.find(x=>x>h)?' h':''}</b></div><button class="btn" data-bshare="mob" style="margin-top:26px;background:#fff;color:#0b6b5c">📤 Partager ma séance</button><button class="btn" data-mb="stop" style="margin-top:10px">Terminer</button>`;MBLAST={got:MB.got||0,n:(MB.P||[]).length,t:MB.title||'',sec};mrAnim(dn,Math.max(0,sec-(MB.got||0)),sec)}return}
  const D=MB.ph==='tr'?MOBT:(x.d||MOBW),left=Math.max(0,D-MB.t);
  $('mbph').textContent=MB.ph==='tr'?(MB.i===0?'Mets-toi en place':'Prochain exercice'):'';$('mbn').textContent=x.n;
  const e=LIBALL.find(z=>z.n===x.n);$('mbmeta').textContent=[(MB.i+1)+'/'+N,fmtD(x.d||MOBW),e?MTYPE[exType(e)]:'',x.s].filter(Boolean).join(' • ');
@@ -3861,7 +3896,7 @@ function codeView(){
 }
 function setsFix(){let ch=0;(S.scores||[]).forEach(x=>{if(!x.sets||!x.sets.length||x.uid!==S.session)return;const w=WS(x);if(!w)return;const v=String(setsScore(x.sets,w)||'');if(v&&x.val!==v){x.val=v;ch++}});if(ch)save()}
 function spCache(){try{if(!S.session)return;const m=(S.members||[]).find(x=>x.id===S.session),w={};for(let k=0;k<8;k++){const d=add(TODAY,k),L=WL(d);if(L.length)w[d]=L.map(x=>x.title||'Workout')}localStorage.setItem('cfsb-sp',JSON.stringify({n:m&&m.prenom||'',w}))}catch(e){}}
-function render(){evTick();try{scWFix()}catch(e){}try{spCache()}catch(e){}try{setsFix()}catch(e){}if(S.inj){const lim=Date.now()-183*864e5;S.inj=S.inj.filter(j=>j.active&&((j.ts||0)>lim||isHand(j)))}
+function render(){setTimeout(()=>{try{bdgCheck()}catch(e){}},900);evTick();try{scWFix()}catch(e){}try{spCache()}catch(e){}try{setsFix()}catch(e){}if(S.inj){const lim=Date.now()-183*864e5;S.inj=S.inj.filter(j=>j.active&&((j.ts||0)>lim||isHand(j)))}
  const gate=!S.session||!sessUser();$('tabs').style.display=gate?'none':'';$('week').style.display=gate?'none':'';$('meBtn').style.display=gate?'none':'';$('tmBtn').style.display=gate?'none':'';$('socBtn').style.display=gate?'none':'';$('logBtn').style.display=gate?'none':'';if(gate)$('hello').textContent='CFSB';
  if(gate&&CLOUD&&window.CL&&CL.loading){let sp={};try{sp=JSON.parse(localStorage.getItem('cfsb-sp')||'{}')}catch(e){}const wt=(sp.w&&sp.w[TODAY])||[],dd=pd(TODAY),dl=dd.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','').toUpperCase()+'. '+String(dd.getDate()).padStart(2,'0')+'.'+String(dd.getMonth()+1).padStart(2,'0');V.innerHTML=`<div class="cfspl sp5 sp5n" role="status" aria-label="CrossFit Samarobriva, chargement"><img class="sp5l" src="logo-cfsb2.png" alt="" decoding="sync"><span class="sp5d s1">${dl}</span><div class="sp5c"><p class="sp5h s1">${sp.n?'Salut '+esc(sp.n)+',':'Salut,'}</p><p class="sp5t s2">Prêt pour<br>aujourd’hui&nbsp;?</p>${wt.length?`<div class="sp5r s3">WOD du jour</div><p class="sp5w s4">${esc(wt[0])}</p>${wt.length>1?`<p class="sp5s s4">${wt.slice(1).map(x=>'+ '+esc(x)).join('<br>')}</p>`:''}`:(TODAY.endsWith('-12-31')||TODAY.endsWith('-01-01')||pd(TODAY).getDay()===0?`<div class="sp5r s3">Repos aujourd’hui</div>`:`<div class="sp5r s3">WOD du jour</div><p class="sp5s s4">Chargement de la programmation…</p>`)}</div><div class="sp5o" aria-hidden="true"><i></i><i></i><i></i></div></div>`;return}
  if(gate){S.session=null;V.innerHTML=gateView();if(!CLOUD)save();return}
@@ -4904,7 +4939,7 @@ function medal(b,on,sz=64){const[n,,c1,c2]=b,id='g'+n;return`<svg class="medal" 
 function badgeCard(id=S.session,own=true){const n=sessN(id),cur=badgeOf(n),nx=BADGES.find(b=>n<b[0]),prev=cur?cur[0]:0;
  return`<div class="card bdg"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>${own?'Mes badges':'Badges'}</h2>${own?`<button type="button" class="bdn bdnb" data-mesub="hist" aria-label="Voir l’historique de mes séances"><b>${n}</b> séance${n>1?'s':''} ›</button>`:`<span class="bdn"><b>${n}</b> séance${n>1?'s':''}</span>`}</div>
  ${nx?`<div class="bdp"><div><i style="width:${Math.min(100,(n-prev)/(nx[0]-prev)*100)}%"></i></div><small>${own?'Encore':'Plus que'} <b>${nx[0]-n}</b> séance${nx[0]-n>1?'s':''} avant <b>${nx[1]}</b> (${nx[0]})</small></div>`:'<p style="margin:8px 0 0;font-weight:700;color:var(--blue)">Tous les badges débloqués. Respect total.</p>'}
- <div class="bdgr">${BADGES.map(b=>`<div class="${n>=b[0]?'on':''}" title="${esc(b[4])}">${medal(b,n>=b[0])}<small>${b[1]}</small></div>`).join('')}</div>${cur?`<p class="bdq">« ${esc(cur[4])} »</p>`:''}
+ <div class="bdgr">${BADGES.map(b=>`<div class="${n>=b[0]?'on':''}${own&&n>=b[0]?' bdsh':''}" title="${esc(b[4])}"${own&&n>=b[0]?` data-bshare="s:${b[0]}" role="button" aria-label="Partager le badge ${esc(b[1])}"`:''}>${medal(b,n>=b[0])}<small>${b[1]}</small></div>`).join('')}</div>${own&&cur?'<p class="bdhint">Touche un badge gagné pour le partager 📤</p>':''}${cur?`<p class="bdq">« ${esc(cur[4])} »</p>`:''}
  ${own?'<p style="margin:8px 0 0;color:var(--mute);font-size:13px">Une séance = un jour où tu as entré un score ou rempli ton carnet.</p>':''}</div>`}
 var HISTD='';
 function histData(){const id=S.session,D={},add=(d,o)=>{if(d)(D[d]=D[d]||[]).push(o)};(S.scores||[]).forEach(x=>{if(x.uid===id)add(x.date,{k:'s',x})});(S.logs||[]).forEach(l=>{if(l.uid===id)add(l.date,{k:'l',x:l})});
