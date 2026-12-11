@@ -3980,7 +3980,7 @@ function stuMsg(m){if(!STU)return;
   else if(m.t==='rtc-want')stuRtcOffer();else if(m.t==='rtc-answer'&&STU.pc){STU.pc.setRemoteDescription(m.sdp).catch(()=>{})}
   else if(m.t==='go'){STU.cur={s:m.s,n:m.n};stuRecStart()}else if(m.t==='stop')stuRecStop(false);else if(m.t==='cancel')stuRecStop(true)}
  else if(STU.mode==='tab'){if(m.t==='cam'){const was=STU.cam;STU.cam={...m,at:Date.now()};if(!was||was.rec!==m.rec||was.q!==m.q||was.err!==m.err)stuTabUI()}
-  else if(m.t==='rtc-offer')stuRtcAnswer(m.sdp);else if(m.t==='saved'){STU.done.add(m.s);stuTabUI()}else if(m.t==='camerr'){STU.camErr=m.e;stuTabUI()}}}
+  else if(m.t==='rtc-offer')stuRtcAnswer(m.sdp);else if(m.t==='rtc-st')stuRtcSt(m.s);else if(m.t==='saved'){STU.done.add(m.s);stuTabUI()}else if(m.t==='camerr'){STU.camErr=m.e;stuTabUI()}}}
 /* ---- Tablette ---- */
 function stuGo(d){if(!STU)return;STU.i=Math.min(STU.L.length-1,Math.max(0,STU.i+d));try{localStorage.setItem('cfsb-stu-i',STU.i)}catch(e){}stuBeat();stuTabUI()}
 function stuMain(){if(!STU||STU.mode!=='tab')return;if(!STU.cam){toast('Téléphone pas connecté : ouvre le Studio en mode caméra');return}if(STU.cam.err&&!STU.rec){toast('Caméra du téléphone : '+STU.cam.err);return}
@@ -3994,7 +3994,7 @@ function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,
  const camS=!c?'<span class="stpill off">📵 Téléphone non connecté</span>':c.err?`<span class="stpill off">⚠️ Caméra : ${esc(c.err)}</span>`:`<span class="stpill on">🎥 Téléphone connecté${c.q?` · ${c.q} envoi${c.q>1?'s':''} en cours`:''}</span>`;
  const body=`<div class="sttop"><b>🎬 Studio</b>${camS}<span class="stucnt">${STU.i+1} / ${STU.L.length} · ${nd} filmé${nd>1?'s':''}</span><button type="button" class="stbt sm" data-stufs title="Plein écran">⛶</button><button type="button" class="stbt sm" data-stlist>☰ Liste</button><button type="button" class="stbt" data-stx>✕</button></div>
  <div class="stmain"><div class="stdemo" data-id="${id||''}">${keep?'':id?`<iframe src="${ytSrc(id,0)}" allow="autoplay; encrypted-media" title="Démo"></iframe>`:'<div class="stnov">Pas de démo vidéo : suis la consigne</div>'}</div>
- <div class="stside2"><div class="stlive"><i id="stlvph">Retour caméra en attente du téléphone…</i></div>
+ <div class="stside2"><div class="stlive"><i id="stlvph">${esc(STU.rtcSt||'Retour caméra en attente du téléphone…')}</i></div>
  <div class="ststate${STU.rec?' rec':''}">${STU.rec?`● REC <b id="sttm">${stuFmt(Math.floor((Date.now()-STU.t0)/1000))}</b>`:'Prêt'}</div>
  <h1>${esc(e.n)}</h1>${x.sd?`<span class="stuside">${x.sd==='Côté gauche'?'⬅️':'➡️'} ${x.sd}</span>`:''}<p class="stcons">${esc(e.c)}</p><p class="stmeta">${MEQI[x.q]||''} ${esc(MEQ[x.q]||'')}${STU.done.has(x.s)?' · <span class="stdone">✓ déjà filmé</span>':''}</p>
  <div class="stbar"><button type="button" class="stbt" data-stb title="${STU.rec?'Annuler la prise':'Précédent'}">${STU.rec?'✕':'◀'}</button><button type="button" class="stbt go${STU.rec?' stop':''}" data-stgo>${STU.rec?'■ Stop':'● Lancer'}</button><button type="button" class="stbt" data-stn title="Passer" ${STU.rec?'disabled':''}>▶</button></div></div></div>`;
@@ -4003,19 +4003,20 @@ function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,
  const box=STU.o.querySelector('.stlive');if(box&&lv){box.innerHTML='';box.appendChild(lv);lv.play&&lv.play().catch(()=>{})}}
 function stuListUI(){if(!STU)return;let g='';STU.o.innerHTML=`<div class="sttop"><b>☰ Tous les exercices</b><span class="stucnt">${STU.done.size} filmés</span><button type="button" class="stbt" data-stback>Retour</button></div><div class="stls">${STU.L.map((x,i)=>{const h=x.q!==g?(g=x.q,`<h3>${MEQI[x.q]||''} ${esc(MEQ[x.q]||x.q)}</h3>`):'';return h+`<button type="button" class="stuli${i===STU.i?' cur':''}" data-stj="${i}"><span>${STU.done.has(x.s)?'✅':'⬜'}</span>${esc(x.e.n)}${x.sd?' · '+x.sd.toLowerCase():''}</button>`}).join('')}</div>`;const c=STU.o.querySelector('.stuli.cur');if(c)c.scrollIntoView({block:'center'})}
 /* ---- Retour vidéo : téléphone -> tablette en WebRTC, signalisation par le canal temps réel ---- */
+function stuRtcSt(t){if(!STU)return;STU.rtcSt=t;const p=document.getElementById('stlvph');if(p)p.textContent=t}
 const STURTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 function stuIce(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
-async function stuRtcOffer(){if(!STU||STU.mode!=='cam'||!STU.stream)return;try{STU.pc&&STU.pc.close()}catch(e){}const pc=new RTCPeerConnection(STURTC);STU.pc=pc;
+async function stuRtcOffer(){if(!STU||STU.mode!=='cam')return;if(!STU.stream){STU.ch.send({t:'rtc-st',s:'Caméra pas encore activée sur le téléphone'});return}try{try{STU.pc&&STU.pc.close()}catch(e){}const pc=new RTCPeerConnection(STURTC);STU.pc=pc;
  STU.stream.getVideoTracks().forEach(t=>pc.addTrack(t,STU.stream));
  try{const sn=pc.getSenders()[0];if(sn){const p=sn.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];p.encodings[0].maxBitrate=2500000;p.encodings[0].scaleResolutionDownBy=1.5;await sn.setParameters(p).catch(()=>{})}}catch(e){}
- await pc.setLocalDescription(await pc.createOffer());await stuIce(pc);STU.ch.send({t:'rtc-offer',sdp:{type:'offer',sdp:pc.localDescription.sdp}})}
-async function stuRtcAnswer(sdp){if(!STU||STU.mode!=='tab')return;try{STU.pc&&STU.pc.close()}catch(e){}const pc=new RTCPeerConnection(STURTC);STU.pc=pc;STU.rtcAt=Date.now();
+ await pc.setLocalDescription(await pc.createOffer());await stuIce(pc);STU.ch.send({t:'rtc-offer',sdp:{type:'offer',sdp:pc.localDescription.sdp}})}catch(e){STU.ch.send({t:'rtc-st',s:'Téléphone : '+(e.message||e)})}}
+async function stuRtcAnswer(sdp){if(!STU||STU.mode!=='tab')return;stuRtcSt('Connexion au téléphone…');try{try{STU.pc&&STU.pc.close()}catch(e){}const pc=new RTCPeerConnection(STURTC);STU.pc=pc;STU.rtcAt=Date.now();
  pc.ontrack=ev=>{let v=document.getElementById('stlv');if(!v){v=document.createElement('video');v.id='stlv';v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','')}
   v.srcObject=ev.streams[0]||new MediaStream([ev.track]);const box=STU&&STU.o.querySelector('.stlive');if(box&&v.parentNode!==box){box.innerHTML='';box.appendChild(v)}v.play().catch(()=>{});STU.live=true};
- pc.onconnectionstatechange=()=>{if(['failed','disconnected','closed'].includes(pc.connectionState)&&STU&&STU.pc===pc){STU.live=false}};
- await pc.setRemoteDescription(sdp);await pc.setLocalDescription(await pc.createAnswer());await stuIce(pc);STU.ch.send({t:'rtc-answer',sdp:{type:'answer',sdp:pc.localDescription.sdp}})}
+ pc.onconnectionstatechange=()=>{stuRtcSt('Connexion : '+({checking:'recherche…',connecting:'en cours…',connected:'établie',failed:'échec (réseau)',disconnected:'coupée',closed:'fermée'}[pc.connectionState]||pc.connectionState));if(['failed','disconnected','closed'].includes(pc.connectionState)&&STU&&STU.pc===pc){STU.live=false}};
+ await pc.setRemoteDescription(sdp);await pc.setLocalDescription(await pc.createAnswer());await stuIce(pc);STU.ch.send({t:'rtc-answer',sdp:{type:'answer',sdp:pc.localDescription.sdp}})}catch(e){stuRtcSt('Tablette : '+(e.message||e))}}
 function stuRtcCheck(){if(!STU||STU.mode!=='tab'||!STU.cam||STU.cam.err)return;const v=document.getElementById('stlv'),ok=STU.pc&&['connected','connecting','new'].includes(STU.pc.connectionState)&&STU.live&&v&&v.readyState>=2;
- if(!ok&&(!STU.rtcAt||Date.now()-STU.rtcAt>6000)){STU.rtcAt=Date.now();STU.ch.send({t:'rtc-want'})}}
+ if(!ok&&(!STU.rtcAt||Date.now()-STU.rtcAt>6000)){STU.rtcAt=Date.now();STU.ch.send({t:'rtc-want'});if(!STU.live)stuRtcSt((STU.rtcSt&&STU.rtcSt.startsWith('Connexion : échec')?STU.rtcSt+' · ':'')+'Demande du retour envoyée au téléphone…')}}
 /* ---- Téléphone ---- */
 function stuCamUI(){STU.o.innerHTML=`<video id="stv" playsinline muted autoplay></video><div class="stctop" id="stct"></div><div class="stccen" id="stcc"><button type="button" class="btn" data-stcam>🎥 Activer la caméra</button><p>Mets le téléphone à l’horizontale sur le trépied et place-toi bien au centre de l’image, puis lance le Studio sur la tablette.</p><button type="button" class="ghost" data-stx>Fermer</button></div>`;stuCamTop()}
 function stuCamTop(){const t=document.getElementById('stct');if(!t||!STU)return;const ok=STU.tabAt&&Date.now()-STU.tabAt<6500;
