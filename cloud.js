@@ -262,9 +262,11 @@
     return error;
   };
   CL.verify = async (email, token) => {
+    // le drapeau « déconnecté » doit être levé AVANT la vérification : Supabase annonce la nouvelle session pendant l'appel
+    let was = null; try { was = localStorage.getItem(OUTK); localStorage.removeItem(OUTK); } catch (e) {}
     const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
     const ok = !error && data && data.session;
-    if (ok) { try { localStorage.removeItem(OUTK); } catch (e) {} }
+    if (!ok && was) { try { localStorage.setItem(OUTK, was); } catch (e) {} }
     return error || (ok ? null : { message: 'no_session' });
   };
   const OUTK = 'cfsbOut';
@@ -275,8 +277,9 @@
   CL.signOut = async () => { CL.ready = false; try { localStorage.setItem(OUTK, '1'); } catch (e) {} await hardOut(); CFSB.S.session = null; CL.user = null; render(); };
   // ---------- Compte de démonstration (vérificateurs des stores), visible seulement si review: true ----------
   CL.reviewLogin = async (email, password) => {
+    let was = null; try { was = localStorage.getItem(OUTK); localStorage.removeItem(OUTK); } catch (e) {}
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (!error) { try { localStorage.removeItem(OUTK); } catch (e) {} }
+    if (error && was) { try { localStorage.setItem(OUTK, was); } catch (e) {} }
     return error;
   };
   if (cfg.review) {
