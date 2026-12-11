@@ -1781,7 +1781,7 @@ async function wodPNG(sc){const w=WS(sc),W=1080,H=1920,c=document.createElement(
  x.fillStyle='#fff';x.font='700 56px Barlow';x.fillText(((DIV[sc.div]||'')+' · '+(sc.sex==='F'?'Femmes':'Hommes')).toUpperCase(),W/2,1190);
  
  x.fillStyle='#fff';x.font='600 60px Barlow';x.fillText(dn(sc.uid,sc.name),W/2,1420);
- x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);return c}
+ x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-150);return c}
 let shrBlob=null,shrTxt='',shrName='WOD CFSB.png';
 async function shareOpen(id){const sc=S.scores.find(z=>z.id===id);if(!sc)return;const w=WS(sc);shrTxt=`${w.title} : ${fmt(w.type,sc.val)} (${DIV[sc.div]||''}) 💪 #CrossFitSamarobriva`;shrName='WOD CFSB.png';$('shT').textContent='Partager ma perf';
  const m=$('shr');m.classList.add('on');$('shImg').removeAttribute('src');$('shWait').hidden=false;
@@ -2335,7 +2335,7 @@ async function quizPNG(n){const W=1080,H=1920,c=document.createElement('canvas')
  x.textAlign='left';x.font='800 330px "Barlow Condensed"';x.fillText(t,(W-tw-sw)/2,1060);x.fillStyle='#bfb3ef';x.font='800 140px "Barlow Condensed"';x.fillText('/20',(W-tw-sw)/2+tw,1060);
  x.textAlign='center';x.fillStyle='#fff';x.font='700 64px Barlow';x.fillText(qzMsg(n)[0].replace(/\s\S+$/,''),W/2,1200);
  x.font='600 60px Barlow';x.fillText(dn(S.session,S.me),W/2,1420);x.fillStyle='#bfb3ef';x.font='500 44px Barlow';x.fillText('Et toi, tu ferais combien ?',W/2,1500);
- x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);return c}
+ x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-150);return c}
 async function quizShare(){const n=QZS.ans.filter(a=>a.ok).length;shrTxt=`J’ai eu ${n}/20 au quiz culture CrossFit de la box 🧠 Et toi ? #CrossFitSamarobriva`;shrName='Quiz CFSB.png';
  const m=$('shr');m.classList.add('on');$('shT').textContent='Partager mon résultat';$('shImg').removeAttribute('src');$('shWait').hidden=false;
  const c=await quizPNG(n);$('shImg').src=c.toDataURL('image/png');$('shWait').hidden=true;shrBlob=await new Promise(r=>c.toBlob(r,'image/png'));
@@ -2938,7 +2938,7 @@ async function storyBase(c1,c2){const W=1080,H=1920,c=document.createElement('ca
  try{await Promise.all([document.fonts.load('800 200px "Barlow Condensed"'),document.fonts.load('600 60px Barlow'),document.fonts.load('700 60px Barlow')])}catch(e){}
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#e1261c';x.fillRect(0,0,W,22);x.fillRect(0,H-22,W,22);
  const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=LOGO});if(logo){const lw=260,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,130,lw,lh)}
- x.textAlign='center';x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);return{c,x,W,H}}
+ x.textAlign='center';x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-150);return{c,x,W,H}}
 async function mobSessPNG(L){const{c,x,W}=await storyBase('#0f8a72','#06322b');
  x.fillStyle='#9ff0dc';x.font='700 50px Barlow';x.fillText('SÉANCE DE MOBILITÉ',W/2,640);
  const mn=L.mn||Math.max(1,Math.round(L.got/60));x.fillStyle='#fff';x.font='800 300px "Barlow Condensed"';x.fillText(mn+' min',W/2,940);
@@ -4593,7 +4593,7 @@ async function storyPNG(pr,val){const W=1080,H=1920,c=document.createElement('ca
  if(val){let vs=170;x.font=`800 ${vs}px "Barlow Condensed"`;const vt=String(val).toUpperCase();while(x.measureText(vt).width>W-120&&vs>60){vs-=8;x.font=`800 ${vs}px "Barlow Condensed"`}x.fillStyle='#ffd24a';x.fillText(vt,W/2,1120);x.fillStyle='#fff'}
  x.font='600 60px Barlow';x.fillStyle='#cfd8e8';x.fillText(dn(S.session),W/2,val?1250:1160);
  x.font='500 44px Barlow';x.fillText(pd(TODAY).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),W/2,val?1325:1235);
- x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-190);x.font='500 40px Barlow';x.fillStyle='#cfd8e8';x.fillText('Saleux · Amiens',W/2,H-130);
+ x.fillStyle='#fff';x.font='800 64px "Barlow Condensed"';x.fillText('CROSSFIT SAMAROBRIVA',W/2,H-150);
  return c}
 $('cSh').onclick=async()=>{const b=$('cSh'),pr=b.dataset.pr;if(!pr)return;
  if(b.dataset.url){const a=document.createElement('a');a.href=b.dataset.url;a.download='PR CFSB.png';document.body.appendChild(a);a.click();a.remove();return}
