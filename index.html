@@ -5240,13 +5240,13 @@ function yearCard(id=S.session){const cy=+TODAY.slice(0,4),y=yrY||cy,B=new Set()
  let st=0,w=new Date(mon(TODAY)+'T12:00:00');if(!W.has(ds(w)))w.setDate(w.getDate()-7);while(W.has(ds(w))){st++;w.setDate(w.getDate()-7)}
  const months=MN.map((nm,m)=>{const f=new Date(y,m,1),off=(f.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();let c='';
   for(let i=0;i<off;i++)c+='<i></i>';
-  for(let d=1;d<=nd;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,cl=B.has(k)?'qyb':C.has(k)?'qyc':k>TODAY?'qyf':'qy0';c+=`<i class="${cl}${k===TODAY?' qyt':''}"></i>`}
+  for(let d=1;d<=nd;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,cl=B.has(k)||C.has(k)?'qyb':k>TODAY?'qyf':'qy0';c+=`<i class="${cl}${k===TODAY?' qyt':''}"></i>`}
   return`<div class="yrm${m===bm?' ybest':''}${y===cy&&m===+TODAY.slice(5,7)-1?' ynow':''}${y===cy&&m>+TODAY.slice(5,7)-1?' yfut':''}"><span>${nm}<em>${pm[m]||''}</em></span><div class="yrg">${c}</div></div>`}).join('');
  const pct=Math.round(inY.length/((y===cy?Math.floor((new Date(TODAY+'T12:00:00')-new Date(y,0,1))/864e5)+1:(y%4?365:366)))*100);
  return`<div class="card yrc"><div class="yrtop"><div><small class="yrk">Mon année</small><div class="yry">${y}</div></div><div class="yrn">${y>y0?`<button type="button" data-yr="${y-1}" aria-label="Année précédente">‹</button>`:''}${y<cy?`<button type="button" data-yr="${y+1}" aria-label="Année suivante">›</button>`:''}</div></div>
  <div class="yrs"><div><b>${inY.length}</b><small>jour${inY.length>1?'s':''} d’entraînement</small></div>${y===cy?`<div class="yrfire"><b>${st}<span>🔥</span></b><small>semaine${st>1?'s':''} d’affilée</small></div>`:`<div><b>${pct}%</b><small>des jours de l’année</small></div>`}<div><b>${bm<0?'–':MN[bm].replace('.','')}</b><small>meilleur mois${best?' · '+best+' j':''}</small></div></div>
  <div class="yrgrid">${months}</div>
- <div class="yrl"><span><i class="qyb"></i>WOD à la box</span><span><i class="qyc"></i>Carnet</span><span><i class="qyt0"></i>Aujourd’hui</span></div>
+ <div class="yrl"><span><i class="qyb"></i>Jour d’entraînement</span><span><i class="qyt0"></i>Aujourd’hui</span></div>
  ${y===cy?`<p class="yrmsg">${st>0?`Ne casse pas la série !<br><b class="yrmb">${st} semaine${st>1?'s':''} d’affilée 🔥</b>`:'Une séance cette semaine et ta série démarre 💪'}</p>`:''}</div>`}
 function badgeCard(id=S.session,own=true){const n=sessN(id),cur=badgeOf(n),nx=BADGES.find(b=>n<b[0]),prev=cur?cur[0]:0;
  return`<div class="card bdg"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>${own?'Mes badges':'Badges'}</h2>${own?`<button type="button" class="bdn bdnb" data-mesub="hist" aria-label="Voir l’historique de mes séances"><b>${n}</b> séance${n>1?'s':''} ›</button>`:`<span class="bdn"><b>${n}</b> séance${n>1?'s':''}</span>`}</div>
