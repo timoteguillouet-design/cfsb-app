@@ -3407,6 +3407,12 @@ function mrecView(){const id=mrecId,m=mem(id);if(!m)return'<div class="card"><p 
  return head+badgeCard(id,false)+`<div class="card"><h2>Force</h2><div class="lb" style="margin-top:6px">${lifts.length?lifts.map(x=>row(mvLink(esc(x.k)),LOAD.has(x.k)?kgf(x.b.v)+' kg':esc(x.b.v))).join(''):'<p class="empty">Aucun record de force.</p>'}</div></div>
  <div class="card"><h2>Benchmarks</h2><div class="lb" style="margin-top:6px">${wks.length?wks.map(x=>row(esc(x.n),wfmt(x.t,x.b.v,x.u),`<span class="rx ${x.b.rx?'':'s'}">${x.b.rx?'RX':'SC'}</span>`)).join(''):'<p class="empty">Aucun benchmark enregistré.</p>'}</div></div>`}
 $('pm').addEventListener('click',e=>{if(e.target.id==='pm'||e.target.id==='pmClose')$('pm').classList.remove('on')});
+/* Fiche ouverte : glisser de gauche à droite pour revenir en arrière */
+(function(){const pm=$('pm');let x0=null,y0=0,dx=0,lock=0;const card=()=>$('pmc');
+ pm.addEventListener('touchstart',e=>{if(!pm.classList.contains('on')||e.touches.length!==1)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[type=range],.seg,iframe,canvas'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=0},{passive:true});
+ pm.addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],ax=t.clientX-x0,ay=t.clientY-y0;if(!lock){if(Math.abs(ax)<10&&Math.abs(ay)<10)return;lock=Math.abs(ax)>Math.abs(ay)*1.3&&ax>0?1:2}if(lock!==1)return;dx=Math.max(0,ax);const c=card();if(c){c.style.transition='none';c.style.transform=`translateX(${dx}px)`;c.style.opacity=String(1-Math.min(.5,dx/600))}},{passive:true});
+ pm.addEventListener('touchend',()=>{if(x0===null)return;const c=card(),go=lock===1&&dx>90;x0=null;if(!c)return;c.style.transition='transform .2s ease,opacity .2s ease';
+  if(go){c.style.transform='translateX(110%)';c.style.opacity='0';setTimeout(()=>{pm.classList.remove('on');c.style.transition='';c.style.transform='';c.style.opacity=''},190)}else{c.style.transform='';c.style.opacity='';setTimeout(()=>{c.style.transition=''},220)}});})();
 const BOX={tel:'07 68 39 82 08',telI:'+33768398208',site:'https://crossfit-samarobriva.fr/',adr:'ZA Le Capron, Route de Taisnil, 80480 Saleux',lat:49.8650245,lng:2.2340071,pid:'ChIJAS7W4VOB50cREIzHCm7pPXk',
  h:[null,['10:00','21:00'],['10:00','20:30'],['10:00','20:30'],['10:00','21:00'],['10:00','19:30'],['10:00','12:30']],
  fb:'https://www.facebook.com/crossfitsamarobriva/',ig:'https://www.instagram.com/crossfit_samarobriva/',yt:'https://www.youtube.com/channel/UCI-b4JfdoDU2ASnJUFFtR-Q'};
