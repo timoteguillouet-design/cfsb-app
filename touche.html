@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test télécommande</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#14152c;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 10px}p{color:#c9cbe0;max-width:420px;line-height:1.45}
+#k{font-size:44px;font-weight:800;margin:24px 0 8px;min-height:54px}#n{color:#a9acc9}#log{font:14px ui-monospace,monospace;color:#a9acc9;margin-top:18px;white-space:pre-line}
+.ok{color:#3ddc84}</style></head>
+<body tabindex="0">
+<h1>Test de la télécommande</h1>
+<p>Relie la télécommande en Bluetooth à cet appareil, touche une fois l'écran, puis appuie sur le bouton de la télécommande.</p>
+<div id="k">En attente…</div><div id="n">0 appui reçu</div><div id="log"></div>
+<script>
+let n=0;const L=[];
+function hit(src){n++;document.getElementById('k').innerHTML='<span class="ok">✓ Reçu</span>';document.getElementById('n').textContent=n+' appui'+(n>1?'s':'')+' reçu'+(n>1?'s':'');L.unshift(src);document.getElementById('log').textContent=L.slice(0,6).join('\n')}
+addEventListener('keydown',e=>{e.preventDefault();hit('touche : '+(e.key||'?')+' / '+(e.code||'?')+' ('+e.keyCode+')')},true);
+// Certaines télécommandes envoient « volume + » : on le voit au changement de volume d'une vidéo silencieuse
+try{navigator.mediaSession&&['play','pause','nexttrack','previoustrack'].forEach(a=>navigator.mediaSession.setActionHandler(a,()=>hit('bouton média : '+a)))}catch(e){}
+document.body.addEventListener('click',()=>document.body.focus());
+</script></body></html>
