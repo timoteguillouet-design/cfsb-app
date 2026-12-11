@@ -5896,7 +5896,15 @@ function avvOpen(id){if(!S.isAdmin)return;const x=(S.avap||[]).find(y=>y.id===id
 function avvClose(){AVV=null;const el=$('avvm');if(el){const v=el.querySelector('video');if(v&&v.src)try{URL.revokeObjectURL(v.src)}catch(x){}el.remove()}document.documentElement.classList.remove('stOn')}
 async function avvBitmap(src){try{let u=src;if(!/^data:/.test(src)){const r=await fetch(src);if(!r.ok)return null;u=URL.createObjectURL(await r.blob())}const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});return im}catch(e){return null}}
 function avvBlur(im){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=36;c.height=64;const g=c.getContext('2d'),k=Math.max(36/iw,64/ih);g.drawImage(im,(36-iw*k)/2,(64-ih*k)/2,iw*k,ih*k);return c}
-function avvPic(g,im,bl,W,H,dark){g.save();g.imageSmoothingEnabled=true;g.drawImage(bl,-40,-40,W+80,H+80);g.fillStyle=`rgba(7,11,31,${dark==null?.45:dark})`;g.fillRect(0,0,W,H);const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.min(W/iw,H/ih),w=iw*k,h=ih*k;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);g.restore()}
+function avvPic(g,im,bl,W,H,dark){g.save();g.imageSmoothingEnabled=true;g.fillStyle='#070b1f';g.fillRect(0,0,W,H);const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.min(W/iw,H/ih),w=iw*k,h=ih*k;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);g.restore()}
+function avvDuo(g,I,W,H,k){const top=60,bot=H-340,gap=28,pad=40,lab=104;const dims=im=>[im.naturalWidth||im.width,im.naturalHeight||im.height];
+ const fitIn=(im,w,h)=>{const[iw,ih]=dims(im),z=Math.min(w/iw,h/ih);return[iw*z,ih*z]};
+ const cw=(W-2*pad-gap)/2,ch=bot-top-lab,rh=(bot-top-gap)/2-lab;
+ const col=[fitIn(I.b,cw,ch),fitIn(I.a,cw,ch)],row=[fitIn(I.b,W-2*pad,rh),fitIn(I.a,W-2*pad,rh)],ar=a=>a[0][0]*a[0][1]+a[1][0]*a[1][1];
+ const boxes=ar(col)>=ar(row)?[[pad,top,cw,bot-top],[pad+cw+gap,top,cw,bot-top]]:[[pad,top,W-2*pad,(bot-top-gap)/2],[pad,top+(bot-top+gap)/2,W-2*pad,(bot-top-gap)/2]];
+ [[I.b,'AVANT','#ffffff','#0b1230'],[I.a,'MAINTENANT','#e1261c','#fff']].forEach(([im,t,bg,fg],i)=>{const[x,y,w,h]=boxes[i],[dw,dh]=fitIn(im,w,h-lab),ox=x+(w-dw)/2,oy=y+lab+(h-lab-dh)/2;
+  g.save();g.globalAlpha=Math.min(1,k*1.2);g.drawImage(im,ox,oy+(1-k)*40,dw,dh);g.font='800 52px "Barlow Condensed"';const tw=g.measureText(t).width+48;
+  g.fillStyle=bg;g.beginPath();g.roundRect(ox+(dw-tw)/2,oy-lab+12,tw,78,39);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(t,ox+dw/2,oy-lab+53);g.restore()});g.textBaseline='alphabetic'}
 function avvGray(im){const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const g=c.getContext('2d');g.drawImage(im,0,0);try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let v=.3*p[i]+.59*p[i+1]+.11*p[i+2];v=Math.min(255,Math.max(0,(v-128)*1.15+120));p[i]=v*1.02;p[i+1]=v;p[i+2]=v*.94}g.putImageData(d,0,0)}catch(e){}return c}
 async function avvLoad(){const V=AVV;if(!V)return;const x=V.x;let b=avSrc(x.b),a=avSrc(x.a);for(let k=0;k<30&&(!b||!a);k++){await new Promise(r=>setTimeout(r,200));b=avSrc(x.b);a=avSrc(x.a)}
  const ib=b&&await avvBitmap(b),ia=a&&await avvBitmap(a);let lg=null;try{lg=await avvBitmap(LOGO)}catch(e){}
@@ -5933,7 +5941,7 @@ function avvDraw(g,T){const V=AVV;if(!V||!V.imgs)return;const{P}=V.D,I=V.imgs,W=
   g.font='600 62px Barlow';const L=avvWrap(g,q,880),n=Math.floor(q.length*Math.min(1,p*1.5)),y0=H/2-L.length*42;let c=0;g.fillStyle='#fff';
   L.forEach((l,i)=>{const r=Math.max(0,Math.min(l.length,n-c));g.fillText(l.slice(0,r),W/2,y0+i*84);c+=l.length+1});
   if(V.name&&first){g.globalAlpha=E((p-.6)*4);g.fillStyle='#ffd0cc';g.font='700 52px Barlow';g.fillText('— '+first,W/2,y0+L.length*84+70);g.globalAlpha=1}}
- if(in_('outro')){const p=u('outro');avvPic(g,I.a,I.ab,W,H);const gr=g.createLinearGradient(0,H*.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.8)');g.fillStyle=gr;g.fillRect(0,H*.6,W,H*.4);
+ if(in_('outro')){const p=u('outro');g.fillStyle='#070b1f';g.fillRect(0,0,W,H);avvDuo(g,I,W,H,E(p*2.5));
   g.textAlign='center';g.globalAlpha=E((p-.15)*3);g.fillStyle='#fff';avvFit(g,'CROSSFIT SAMAROBRIVA','800 #px "Barlow Condensed"',110,W-100);g.fillText('CROSSFIT SAMAROBRIVA',W/2,H-250);g.fillStyle='#ff3b30';avvFit(g,'ÇA CHANGE LA VIE','800 #px "Barlow Condensed"',100,W-100);g.fillText('ÇA CHANGE LA VIE',W/2,H-140);g.globalAlpha=1}
  g.restore()}
 async function avvRun(){const V=AVV;if(!V||!V.imgs||V.busy)return;avvPlan();const mime=vgMime();if(!mime){toast('Ton navigateur ne sait pas enregistrer de vidéo : essaie avec Chrome ou Safari à jour');return}
