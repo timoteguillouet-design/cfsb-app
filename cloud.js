@@ -263,12 +263,20 @@
   };
   CL.verify = async (email, token) => {
     const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-    return error || (data && data.session ? null : { message: 'no_session' });
+    const ok = !error && data && data.session;
+    if (ok) { try { localStorage.removeItem(OUTK); } catch (e) {} }
+    return error || (ok ? null : { message: 'no_session' });
   };
-  CL.signOut = async () => { CL.ready = false; await sb.auth.signOut(); CFSB.S.session = null; CL.user = null; render(); };
+  const OUTK = 'cfsbOut';
+  const hardOut = async () => {
+    try { const { error } = await sb.auth.signOut(); if (error) await sb.auth.signOut({ scope: 'local' }); } catch (e) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} }
+    try { Object.keys(localStorage).filter(k => k === 'cfsb-auth' || /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  };
+  CL.signOut = async () => { CL.ready = false; try { localStorage.setItem(OUTK, '1'); } catch (e) {} await hardOut(); CFSB.S.session = null; CL.user = null; render(); };
   // ---------- Compte de démonstration (vérificateurs des stores), visible seulement si review: true ----------
   CL.reviewLogin = async (email, password) => {
     const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (!error) { try { localStorage.removeItem(OUTK); } catch (e) {} }
     return error;
   };
   if (cfg.review) {
@@ -572,6 +580,8 @@
 
   let started = false;
   sb.auth.onAuthStateChange((ev, session) => {
+    // Après une déconnexion volontaire, on n'accepte plus aucune ancienne session : il faut un nouveau code reçu par mail
+    if (session && localStorage.getItem(OUTK) === '1') { setTimeout(() => { hardOut(); }, 0); if (!started) { started = true; setTimeout(() => start(null), 0); } return; }
     if (ev === 'TOKEN_REFRESHED') return;
     if (ev === 'SIGNED_IN' && started && CL.user && session && session.user.id === CL.user.id) return;
     started = true;
