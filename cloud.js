@@ -509,6 +509,25 @@
     const M = {}; data.forEach(x => { if (x.signedUrl) M[x.path] = x.signedUrl; }); return M;
   };
   CL.avRemove = async paths => { if (paths.length) await sb.storage.from('avap').remove(paths); };
+  // Studio tournage (admin) : vidéos brutes des démos de mobilité dans le compartiment 'studio'
+  CL.stUp = async (path, blob) => {
+    const { error } = await sb.storage.from('studio').upload(path, blob, { contentType: blob.type || 'video/mp4', upsert: true });
+    if (error) { console.warn('studio', error); return error.message || 'erreur'; }
+    return null;
+  };
+  CL.stList = async () => {
+    const out = [];
+    const { data: dirs, error } = await sb.storage.from('studio').list('raw', { limit: 1000 });
+    if (error || !dirs) return null;
+    dirs.forEach(d => { if (!d.id) out.push(d.name); });
+    return out;
+  };
+  CL.stChan = (onMsg) => {
+    const ch = sb.channel('studio-' + uid(), { config: { broadcast: { self: false, ack: false } } });
+    ch.on('broadcast', { event: 'm' }, p => { try { onMsg(p.payload || {}); } catch (e) { console.warn(e); } });
+    ch.subscribe();
+    return { send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
+  };
   CL.getCode = async () => { const { data } = await sb.rpc('get_box_code'); return data || ''; };
   CL.setCode = async c => { const { error } = await sb.rpc('set_box_code', { p_code: c }); return error; };
 
