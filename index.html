@@ -364,7 +364,7 @@ html.stOn,html.stOn body{overflow:hidden}
  .tools2{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tools2 .calcb{min-height:140px;padding:18px!important}
  .gygrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
  .tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .mcars{margin:0 0 6px}
+ .mcars{margin:0 0 6px}.mcar{width:86%;max-width:380px;aspect-ratio:4/5.4;border-radius:26px}.mcar b{font-size:40px}.mcar small{font-size:16px}
  .chph{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 @media(min-width:1180px){.tools2{grid-template-columns:repeat(5,minmax(0,1fr))}.gygrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -3048,11 +3048,12 @@ function mobView(){
   <h2 style="margin-top:16px">Durée</h2><div class="seg">${[8,15,22].map(m=>`<button class="${MD===m?'on':''}" data-md="${m}">${m} min</button>`).join('')}</div>${eqPicker()}<button class="btn" data-mb="free" style="margin-top:16px">▶ Lancer la routine</button></div>
   <div class="card"><h2>Au programme</h2>${P.map(x=>`<div class="ssrow">${xThumb(x.n)?`<img src="${xThumb(x.n)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${x.s||''}</small></span><em class="mdur${x.d>60?' long':''}">${fmtD(x.d)}</em></div>`).join('')}</div>`}
  const card=(k,img,t,s,attr)=>`<button class="mcar" ${attr} style="background-image:linear-gradient(180deg,rgb(0 0 0/0) 40%,rgb(0 0 0/.75)),url(mob/${img})"><b>${t}</b><small>${s}</small></button>`;
- const rOn=!!(sessUser()||{}).mobRem;return(rOn?defiCard():defiCard().replace(/<\/div>$/,remRow()+'</div>'))+`
+ const rOn=!!(sessUser()||{}).mobRem;return`
  <div class="mcars">${card('quo','s_quo.jpg','Quotidien','À la maison','data-mk="quo"')}${card('act','s_act.jpg','Activation','Avant l’entraînement','data-mk="act"')}${card('rec','s_rec.jpg','Récupération','Après l’entraînement','data-mk="rec"')}${card('lib','s_lib.jpg','Bibliothèque','Plus de 350 exercices','data-msub="lib"')}${card('zon','s_zon.jpg','Par zone','Choisis 1 ou 2 parties du corps','data-msub="free"')}</div>
  ${mobDash()}
  ${mobChart()}
  ${mobBadgeCard()}
+ ${rOn?defiCard():defiCard().replace(/<\/div>$/,remRow()+'</div>')}
  ${rOn?`<div class="card mremc">${remRow()}</div>`:''}
  <p class="mnote">Étire-toi sans douleur : une tension agréable, jamais une douleur vive. En cas de douleur persistante, parles-en à un coach ou à un kiné.</p>`}
 
