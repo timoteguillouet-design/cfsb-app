@@ -5931,9 +5931,9 @@ function avvDraw(g,T){const V=AVV;if(!V||!V.imgs)return;const{P}=V.D,I=V.imgs,W=
  if(in_('before'))photo(I.b,I.bb,'before','AVANT','#ffffff','#0b1230',true);
  if(in_('flash')){const p=u('flash');photo(I.a,I.ab,'flash','MAINTENANT','#e1261c','#fff');g.fillStyle=`rgba(255,255,255,${Math.max(0,1-p*1.6)})`;g.fillRect(0,0,W,H)}
  if(in_('after'))photo(I.a,I.ab,'after','MAINTENANT','#e1261c','#fff');
- if(in_('split')){const p=u('split');avvPic(g,I.a,I.ab,W,H);const x=W*(.08+.84*(.5+.5*Math.sin(Math.min(1,p*1.25)*Math.PI*1.5-Math.PI/2)));
+ if(in_('split')){const p=u('split');avvPic(g,I.a,I.ab,W,H);const x=W*(.5-.5*Math.cos(Math.min(1,p*1.25)*Math.PI*2));
   g.save();g.beginPath();g.rect(0,0,x,H);g.clip();avvPic(g,I.b,I.bb,W,H);g.restore();shade();
-  g.fillStyle='#fff';g.fillRect(x-4,0,8,H);g.beginPath();g.arc(x,H/2,50,0,7);g.fill();g.fillStyle='#e1261c';g.font='800 50px "Barlow Condensed"';g.fillText('‹ ›',x,H/2+17);
+  if(x>6&&x<W-6){g.fillStyle='#fff';g.fillRect(x-4,0,8,H);g.beginPath();g.arc(x,H/2,50,0,7);g.fill();g.fillStyle='#e1261c';g.font='800 50px "Barlow Condensed"';g.fillText('‹ ›',x,H/2+17)}
   avvTag(g,'AVANT',50,130,'#fff','#0b1230');g.font='800 58px "Barlow Condensed"';const wN=g.measureText('MAINTENANT').width+56;avvTag(g,'MAINTENANT',W-50-wN,130,'#e1261c','#fff');
   g.textAlign='center';g.globalAlpha=E((p-.45)*3);g.fillStyle='#fff';avvFit(g,'LE CHEMIN PARCOURU','800 #px "Barlow Condensed"',112,W-100);g.fillText('LE CHEMIN PARCOURU',W/2,H-200);g.globalAlpha=1}
  if(V.quote&&in_('quote')){const p=u('quote');avvPic(g,I.a,I.ab,W,H,.5);g.fillStyle='rgba(7,11,31,.72)';g.fillRect(0,0,W,H);g.textAlign='center';
@@ -5955,7 +5955,7 @@ async function avvRun(){const V=AVV;if(!V||!V.imgs||V.busy)return;avvPlan();cons
  V.blob=new Blob(ch,{type:mime.split(';')[0]});V.ext=/mp4/.test(mime)?'mp4':'webm';const vv=$('avvv');vv.src=URL.createObjectURL(V.blob);vv.hidden=false;cv.hidden=true;
  $('avvs').innerHTML='Vidéo prête ('+(V.blob.size/1048576).toFixed(1).replace('.',',')+' Mo). Regarde-la avant de la publier.';
  const f=new File([V.blob],'CFSB 10 ans - '+(dn(V.x.uid)||'avant apres')+'.'+V.ext,{type:V.blob.type});V.file=f;const canSh=!!(navigator.canShare&&navigator.canShare({files:[f]}));
- $('avvbt').innerHTML=`${canSh?'<button type="button" class="btn" data-avvsh>📲 Partager (Instagram, TikTok…)</button>':''}<button type="button" class="${canSh?'ghost':'btn'}" data-avvdl>⬇️ Télécharger</button><button type="button" class="ghost" data-avvrun>↺ Recommencer</button>`}
+ $('avvbt').innerHTML=`${canSh?'<button type="button" class="btn" data-avvsh>📲 Partager (Instagram, enregistrer…)</button>':''}${canSh?'':'<button type="button" class="btn" data-avvdl>⬇️ Télécharger</button>'}<button type="button" class="ghost" data-avvrun>↺ Recommencer</button>`}
 document.addEventListener('click',async e=>{const t=e.target;const o=t.closest&&t.closest('[data-avvid]');if(o){avvOpen(o.dataset.avvid);return}if(!AVV)return;
  if(t.closest('[data-avvx]')){avvClose();return}if(t.closest('[data-avvrun]')){avvRun();return}
  if(t.closest('[data-avvdl]')&&AVV.file){vgDownload(AVV.file,AVV.file.name);return}
