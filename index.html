@@ -5353,7 +5353,7 @@ const mem=id=>S.members.find(m=>m.id===id);
 const PRS=(id=S.session)=>(S.prs[id]=S.prs[id]||{});
 function dn(id,fb){const m=mem(id);if(!m)return fb||'Ancien membre';const p=m.useNick&&m.surnom?m.surnom:(m.prenom+' '+(m.nom||'')).trim();return p}
 function av(id,sz=36){const m=mem(id);const st=`width:${sz}px;height:${sz}px`;if(m&&m.photo)return`<img loading="lazy" decoding="async" class="av" style="${st}" src="${esc(m.photo)}" alt="">`;const t=m?(m.useNick&&m.surnom?m.surnom.slice(0,2):(m.prenom[0]+((m.nom||'')[0]||''))):'?';const hu=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);return`<span class="av" style="${st};font-size:${Math.round(sz*.38)}px;background:hsl(${hu} 45% 42%)" aria-hidden="true">${esc(t.toUpperCase())}</span>`}
-function dnH(id,fb){const m=mem(id),p=esc(dn(id,fb));return S.role==='coach'&&m&&m.useNick&&m.surnom?p+` <small style="display:inline;color:var(--mute)">(${esc((m.prenom+' '+(m.nom||'')).trim())})</small>`:p}
+function dnH(id,fb){return esc(dn(id,fb))}
 function best(m,id=S.session){if(LOAD.has(m)){const v=rm(m,1,id);return v?{v}:null}const h=hist(m,id);if(!h||!h.length)return null;const t=TIMEB.has(m);return h.reduce((a,b)=>{const x=t?num('time',a.v):parseFloat(a.v),y=t?num('time',b.v):parseFloat(b.v);return t?(y<x?b:a):(y>x?b:a)})}
 /* Classement de la box séparé femmes / hommes */
 function lbSex(L,row,empty){if(!L.length)return empty;return[['H','HOMMES'],['F','FEMMES']].map(([k,l])=>{const G=L.filter(x=>(x.m.sexe==='F'?'F':'H')===k);return G.length?`<div class="lbband lbsx">${l}<small>${G.length}</small></div>`+G.map((x,i)=>row(x,i)).join(''):''}).join('')}
