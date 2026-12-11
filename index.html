@@ -586,7 +586,7 @@ html.stuon,html.stuon body{overflow:hidden}html.stuon #rot{display:none!importan
 .stgrid{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;padding:16px;min-height:0}@media(orientation:portrait){.stgrid{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
 .stdemo{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9;align-self:center;position:relative}.stdemo iframe{width:100%;height:100%;border:0;pointer-events:none}.stnov{display:flex;height:100%;align-items:center;justify-content:center;color:#9aa0c8;padding:20px;text-align:center}
 .sttx{display:flex;flex-direction:column;justify-content:center;min-height:0}.sttx h1{font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:6px 0 10px}.sttx p{font-size:clamp(16px,2vw,21px);color:#d6d9ee;margin:0 0 8px;line-height:1.35}
-.steq{color:#9fb7ff;font-weight:700}.stside{color:#ffd58a!important}.stdone{color:#8ff0b0!important}
+.steq{color:#9fb7ff;font-weight:700}.stside{color:#ffd58a!important}.stuside{display:inline-block;align-self:flex-start;margin:0 0 10px!important;padding:6px 14px;border-radius:10px;background:#ffd58a;color:#1b1400!important;font-weight:800;font-size:clamp(18px,2.4vw,26px)!important}.stdone{color:#8ff0b0!important}
 .ststate{margin-top:14px;align-self:flex-start;padding:10px 18px;border-radius:14px;background:#22264f;font-size:22px;font-weight:800;letter-spacing:.02em}.ststate.rec{background:#c81e1e;animation:stp 1.2s infinite}@keyframes stp{50%{opacity:.75}}
 .stbar{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;padding:0 16px 8px}.stbar .stbt{min-height:64px;font-size:20px}.stbt.go{background:#1f5fbf;border-color:#1f5fbf}.stbt.go.stop{background:#c81e1e;border-color:#c81e1e}
 .sthelp{text-align:center;color:#9aa0c8;font-size:14px;margin:0 0 12px}
@@ -3949,7 +3949,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-memsel]');
 /* ===== Studio tournage (admin) : tablette = prompteur, téléphone = caméra, reliés en temps réel ===== */
 const STUEQ=['sans','ela','pvc','box','barre','poids','mb','balle','roul','pist'];
 function stuSlug(n){return n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)}
-function stuList(){return LIBALL.slice().sort((a,b)=>STUEQ.indexOf(exEqs(a)[0])-STUEQ.indexOf(exEqs(b)[0])||(a.z[0]||'').localeCompare(b.z[0]||'')||a.n.localeCompare(b.n,'fr')).map(e=>({e,s:stuSlug(e.n),q:exEqs(e)[0]}))}
+function stuList(){return LIBALL.slice().sort((a,b)=>STUEQ.indexOf(exEqs(a)[0])-STUEQ.indexOf(exEqs(b)[0])||(a.z[0]||'').localeCompare(b.z[0]||'')||a.n.localeCompare(b.n,'fr')).flatMap(e=>{const s=stuSlug(e.n),q=exEqs(e)[0];return e.u?[{e,s:s+'--g',q,sd:'Côté gauche'},{e,s:s+'--d',q,sd:'Côté droit'}]:[{e,s,q}]})}
 let STU=null;
 function stuOpen(mode){if(!S.isAdmin||!window.CL||!CL.stChan){toast('Studio réservé aux admins connectés');return}stuClose();
  const o=document.createElement('div');o.id='stu';o.className='stu';document.body.appendChild(o);document.documentElement.classList.add('stuon');dispatchEvent(new Event('resize'));
@@ -3963,7 +3963,7 @@ async function stuWake(){try{if(navigator.wakeLock&&STU)STU.wl=await navigator.w
 document.addEventListener('visibilitychange',()=>{if(STU&&document.visibilityState==='visible')stuWake()});
 function stuPick(){STU.o.innerHTML=`<div class="stpk"><h1>🎬 Studio tournage</h1><p>Ouvre le Studio sur les deux appareils, connectés avec ton compte admin.</p>
  <button type="button" class="btn" data-stm="tab">📋 Cet appareil est la TABLETTE (prompteur)</button><button type="button" class="btn" data-stm="cam">🎥 Cet appareil est le TÉLÉPHONE (caméra)</button><button type="button" class="ghost" data-stx>Fermer</button></div>`}
-function stuBeat(){if(!STU||!STU.ch)return;if(STU.mode==='cam')STU.ch.send({t:'cam',rec:STU.rec,q:STU.q,err:STU.err||''});else if(STU.mode==='tab'){const x=STU.L[STU.i];STU.ch.send({t:'tab',s:x.s,n:x.e.n});if(STU.cam&&Date.now()-STU.cam.at>6500){STU.cam=null;stuTabUI()}}}
+function stuBeat(){if(!STU||!STU.ch)return;if(STU.mode==='cam')STU.ch.send({t:'cam',rec:STU.rec,q:STU.q,err:STU.err||''});else if(STU.mode==='tab'){const x=STU.L[STU.i];STU.ch.send({t:'tab',s:x.s,n:x.e.n+(x.sd?' · '+x.sd.toLowerCase():'')});if(STU.cam&&Date.now()-STU.cam.at>6500){STU.cam=null;stuTabUI()}}}
 function stuMsg(m){if(!STU)return;
  if(STU.mode==='cam'){if(m.t==='tab'){STU.cur={s:m.s,n:m.n};STU.tabAt=Date.now();stuCamTop()}
   else if(m.t==='go'){STU.cur={s:m.s,n:m.n};stuRecStart()}else if(m.t==='stop')stuRecStop(false);else if(m.t==='cancel')stuRecStop(true)}
@@ -3972,7 +3972,7 @@ function stuMsg(m){if(!STU)return;
 /* ---- Tablette ---- */
 function stuGo(d){if(!STU)return;STU.i=Math.min(STU.L.length-1,Math.max(0,STU.i+d));try{localStorage.setItem('cfsb-stu-i',STU.i)}catch(e){}stuBeat();stuTabUI()}
 function stuMain(){if(!STU||STU.mode!=='tab')return;if(!STU.cam){toast('Téléphone pas connecté : ouvre le Studio en mode caméra');return}if(STU.cam.err&&!STU.rec){toast('Caméra du téléphone : '+STU.cam.err);return}
- const x=STU.L[STU.i];if(!STU.rec){STU.rec=true;STU.t0=Date.now();STU.ch.send({t:'go',s:x.s,n:x.e.n});STU.tk=setInterval(stuTick,250);stuTabUI()}
+ const x=STU.L[STU.i];if(!STU.rec){STU.rec=true;STU.t0=Date.now();STU.ch.send({t:'go',s:x.s,n:x.e.n+(x.sd?' · '+x.sd.toLowerCase():'')});STU.tk=setInterval(stuTick,250);stuTabUI()}
  else{STU.rec=false;clearInterval(STU.tk);STU.ch.send({t:'stop'});STU.pend=x.s;stuGo(1)}}
 function stuBack(){if(!STU||STU.mode!=='tab')return;if(STU.rec){STU.rec=false;clearInterval(STU.tk);STU.ch.send({t:'cancel'});toast('Prise annulée');stuTabUI()}else stuGo(-1)}
 function stuTick(){const e=document.getElementById('sttm');if(e&&STU)e.textContent=stuFmt(Math.floor((Date.now()-STU.t0)/1000))}
@@ -3982,12 +3982,12 @@ function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,
  const camS=!c?'<span class="stpill off">📵 Téléphone non connecté</span>':c.err?`<span class="stpill off">⚠️ Caméra : ${esc(c.err)}</span>`:`<span class="stpill on">🎥 Téléphone connecté${c.q?` · ${c.q} envoi${c.q>1?'s':''} en cours`:''}</span>`;
  const body=`<div class="sttop"><b>🎬 Studio</b>${camS}<span class="stucnt">${STU.i+1} / ${STU.L.length} · ${nd} filmé${nd>1?'s':''}</span><button type="button" class="stbt" data-stlist>☰ Liste</button><button type="button" class="stbt" data-stx>✕</button></div>
  <div class="stgrid"><div class="stdemo" data-id="${id||''}">${keep?'':id?`<iframe src="${ytSrc(id,0)}" allow="autoplay; encrypted-media" title="Démo"></iframe>`:'<div class="stnov">Pas de démo vidéo : suis la consigne</div>'}</div>
- <div class="sttx"><span class="steq">${MEQI[x.q]||''} ${esc(MEQ[x.q]||'')}</span><h1>${esc(e.n)}</h1><p>${esc(e.c)}</p>${e.u?'<p class="stside">↔️ Exercice des deux côtés</p>':''}${STU.done.has(x.s)?'<p class="stdone">✓ Déjà filmé : refilmer remplacera la vidéo</p>':''}
+ <div class="sttx"><span class="steq">${MEQI[x.q]||''} ${esc(MEQ[x.q]||'')}</span><h1>${esc(e.n)}</h1><p>${esc(e.c)}</p>${x.sd?`<p class="stuside">${x.sd==='Côté gauche'?'⬅️':'➡️'} ${x.sd}</p>`:''}${STU.done.has(x.s)?'<p class="stdone">✓ Déjà filmé : refilmer remplacera la vidéo</p>':''}
  <div class="ststate${STU.rec?' rec':''}">${STU.rec?`● ENREGISTREMENT <b id="sttm">${stuFmt(Math.floor((Date.now()-STU.t0)/1000))}</b>`:'Prêt'}</div></div></div>
  <div class="stbar"><button type="button" class="stbt big2" data-stb>${STU.rec?'✕ Annuler la prise':'◀ Précédent'}</button><button type="button" class="stbt go${STU.rec?' stop':''}" data-stgo>${STU.rec?'■ Stop et suivant':'● Lancer'}</button><button type="button" class="stbt big2" data-stn ${STU.rec?'disabled':''}>Passer ▶</button></div>
  <p class="sthelp">Télécommande : <b>bouton bas</b> = lancer / arrêter · <b>bouton haut</b> = annuler la prise ou revenir</p>`;
  if(keep){const d=vs;vs.remove();STU.o.innerHTML=body;STU.o.querySelector('.stdemo').replaceWith(d)}else STU.o.innerHTML=body}
-function stuListUI(){if(!STU)return;let g='';STU.o.innerHTML=`<div class="sttop"><b>☰ Tous les exercices</b><span class="stucnt">${STU.done.size} filmés</span><button type="button" class="stbt" data-stback>Retour</button></div><div class="stls">${STU.L.map((x,i)=>{const h=x.q!==g?(g=x.q,`<h3>${MEQI[x.q]||''} ${esc(MEQ[x.q]||x.q)}</h3>`):'';return h+`<button type="button" class="stuli${i===STU.i?' cur':''}" data-stj="${i}"><span>${STU.done.has(x.s)?'✅':'⬜'}</span>${esc(x.e.n)}</button>`}).join('')}</div>`;const c=STU.o.querySelector('.stuli.cur');if(c)c.scrollIntoView({block:'center'})}
+function stuListUI(){if(!STU)return;let g='';STU.o.innerHTML=`<div class="sttop"><b>☰ Tous les exercices</b><span class="stucnt">${STU.done.size} filmés</span><button type="button" class="stbt" data-stback>Retour</button></div><div class="stls">${STU.L.map((x,i)=>{const h=x.q!==g?(g=x.q,`<h3>${MEQI[x.q]||''} ${esc(MEQ[x.q]||x.q)}</h3>`):'';return h+`<button type="button" class="stuli${i===STU.i?' cur':''}" data-stj="${i}"><span>${STU.done.has(x.s)?'✅':'⬜'}</span>${esc(x.e.n)}${x.sd?' · '+x.sd.toLowerCase():''}</button>`}).join('')}</div>`;const c=STU.o.querySelector('.stuli.cur');if(c)c.scrollIntoView({block:'center'})}
 /* ---- Téléphone ---- */
 function stuCamUI(){STU.o.innerHTML=`<video id="stv" playsinline muted autoplay></video><div class="stctop" id="stct"></div><div class="stccen" id="stcc"><button type="button" class="btn" data-stcam>🎥 Activer la caméra</button><p>Mets le téléphone à l’horizontale sur le trépied et place-toi bien au centre de l’image, puis lance le Studio sur la tablette.</p><button type="button" class="ghost" data-stx>Fermer</button></div>`;stuCamTop()}
 function stuCamTop(){const t=document.getElementById('stct');if(!t||!STU)return;const ok=STU.tabAt&&Date.now()-STU.tabAt<6500;
