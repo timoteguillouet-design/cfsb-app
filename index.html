@@ -583,10 +583,15 @@ html.stuon,html.stuon body{overflow:hidden}html.stuon #rot{display:none!importan
 .sttop{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#15183a;flex-wrap:wrap}.sttop b{font-size:18px}.stucnt{margin-left:auto;color:#b8bcd8;font-weight:600}
 .stpill{padding:5px 11px;border-radius:999px;font-size:14px;font-weight:700;background:#2a2f5a}.stpill.on{background:#14532d;color:#bff5cf}.stpill.off{background:#5a1a1a;color:#ffd0d0}
 .stbt{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #3a4078;background:#1d2148;color:#fff;font-weight:700;font-size:16px}.stbt:disabled{opacity:.4}
+.sthead{display:flex;align-items:center;gap:14px;padding:10px 16px 0}.sthl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;flex:1}.sthead h1{font-size:clamp(22px,3vw,34px);line-height:1.1;margin:0}
+.stcons{margin:4px 16px 8px;color:#c9cde6;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stbig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px 10px}.stbig .stdemo{height:100%;max-width:100%;aspect-ratio:16/9;width:auto;border-radius:14px}
+.stdone{color:#8ff0b0;font-weight:700;font-size:15px}.ststate{flex:none;padding:8px 16px;border-radius:12px;background:#22264f;font-size:20px;font-weight:800}.ststate.rec{background:#c81e1e;animation:stp 1.2s infinite}
+.stbar .stbt{min-height:54px!important;font-size:18px!important}
 .stgrid{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;padding:16px;min-height:0}@media(orientation:portrait){.stgrid{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
 .stdemo{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9;align-self:center;position:relative}.stdemo iframe{width:100%;height:100%;border:0;pointer-events:none}.stnov{display:flex;height:100%;align-items:center;justify-content:center;color:#9aa0c8;padding:20px;text-align:center}
 .sttx{display:flex;flex-direction:column;justify-content:center;min-height:0}.sttx h1{font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:6px 0 10px}.sttx p{font-size:clamp(16px,2vw,21px);color:#d6d9ee;margin:0 0 8px;line-height:1.35}
-.steq{color:#9fb7ff;font-weight:700}.stside{color:#ffd58a!important}.stuside{display:inline-block;align-self:flex-start;margin:0 0 10px!important;padding:6px 14px;border-radius:10px;background:#ffd58a;color:#1b1400!important;font-weight:800;font-size:clamp(18px,2.4vw,26px)!important}.stdone{color:#8ff0b0!important}
+.steq{color:#9fb7ff;font-weight:700}.stside{color:#ffd58a!important}.stuside{display:inline-block;margin:0!important;padding:6px 14px;border-radius:10px;background:#ffd58a;color:#1b1400!important;font-weight:800;font-size:clamp(18px,2.4vw,26px)!important}.stdone{color:#8ff0b0!important}
 .ststate{margin-top:14px;align-self:flex-start;padding:10px 18px;border-radius:14px;background:#22264f;font-size:22px;font-weight:800;letter-spacing:.02em}.ststate.rec{background:#c81e1e;animation:stp 1.2s infinite}@keyframes stp{50%{opacity:.75}}
 .stbar{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;padding:0 16px 8px}.stbar .stbt{min-height:64px;font-size:20px}.stbt.go{background:#1f5fbf;border-color:#1f5fbf}.stbt.go.stop{background:#c81e1e;border-color:#c81e1e}
 .sthelp{text-align:center;color:#9aa0c8;font-size:14px;margin:0 0 12px}
@@ -3980,10 +3985,10 @@ function stuFmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,id=xEmbedId(e.n),nd=STU.L.filter(y=>STU.done.has(y.s)).length,c=STU.cam;
  const vs=STU.o.querySelector('.stdemo');const keep=vs&&vs.dataset.id===(id||'');
  const camS=!c?'<span class="stpill off">📵 Téléphone non connecté</span>':c.err?`<span class="stpill off">⚠️ Caméra : ${esc(c.err)}</span>`:`<span class="stpill on">🎥 Téléphone connecté${c.q?` · ${c.q} envoi${c.q>1?'s':''} en cours`:''}</span>`;
- const body=`<div class="sttop"><b>🎬 Studio</b>${camS}<span class="stucnt">${STU.i+1} / ${STU.L.length} · ${nd} filmé${nd>1?'s':''}</span><button type="button" class="stbt" data-stlist>☰ Liste</button><button type="button" class="stbt" data-stx>✕</button></div>
- <div class="stgrid"><div class="stdemo" data-id="${id||''}">${keep?'':id?`<iframe src="${ytSrc(id,0)}" allow="autoplay; encrypted-media" title="Démo"></iframe>`:'<div class="stnov">Pas de démo vidéo : suis la consigne</div>'}</div>
- <div class="sttx"><span class="steq">${MEQI[x.q]||''} ${esc(MEQ[x.q]||'')}</span><h1>${esc(e.n)}</h1><p>${esc(e.c)}</p>${x.sd?`<p class="stuside">${x.sd==='Côté gauche'?'⬅️':'➡️'} ${x.sd}</p>`:''}${STU.done.has(x.s)?'<p class="stdone">✓ Déjà filmé : refilmer remplacera la vidéo</p>':''}
- <div class="ststate${STU.rec?' rec':''}">${STU.rec?`● ENREGISTREMENT <b id="sttm">${stuFmt(Math.floor((Date.now()-STU.t0)/1000))}</b>`:'Prêt'}</div></div></div>
+ const body=`<div class="sttop"><b>🎬 Studio</b>${camS}<span class="stucnt">${STU.i+1} / ${STU.L.length} · ${nd} filmé${nd>1?'s':''}</span><button type="button" class="stbt" data-stufs>⛶ Plein écran</button><button type="button" class="stbt" data-stlist>☰ Liste</button><button type="button" class="stbt" data-stx>✕</button></div>
+ <div class="sthead"><div class="sthl"><span class="steq">${MEQI[x.q]||''} ${esc(MEQ[x.q]||'')}</span><h1>${esc(e.n)}</h1>${x.sd?`<span class="stuside">${x.sd==='Côté gauche'?'⬅️':'➡️'} ${x.sd}</span>`:''}${STU.done.has(x.s)?'<span class="stdone">✓ déjà filmé</span>':''}</div><div class="ststate${STU.rec?' rec':''}">${STU.rec?`● REC <b id="sttm">${stuFmt(Math.floor((Date.now()-STU.t0)/1000))}</b>`:'Prêt'}</div></div>
+ <p class="stcons">${esc(e.c)}</p>
+ <div class="stbig"><div class="stdemo" data-id="${id||''}">${keep?'':id?`<iframe src="${ytSrc(id,0)}" allow="autoplay; encrypted-media" title="Démo"></iframe>`:'<div class="stnov">Pas de démo vidéo : suis la consigne</div>'}</div></div>
  <div class="stbar"><button type="button" class="stbt big2" data-stb>${STU.rec?'✕ Annuler la prise':'◀ Précédent'}</button><button type="button" class="stbt go${STU.rec?' stop':''}" data-stgo>${STU.rec?'■ Stop et suivant':'● Lancer'}</button><button type="button" class="stbt big2" data-stn ${STU.rec?'disabled':''}>Passer ▶</button></div>
  <p class="sthelp">Télécommande : <b>bouton bas</b> = lancer / arrêter · <b>bouton haut</b> = annuler la prise ou revenir</p>`;
  if(keep){const d=vs;vs.remove();STU.o.innerHTML=body;STU.o.querySelector('.stdemo').replaceWith(d)}else STU.o.innerHTML=body}
@@ -4009,6 +4014,7 @@ async function stuQueue(){if(!STU||STU.busy)return;STU.busy=true;try{for(;;){if(
   if(er){STU.err='envoi impossible ('+er+')';stuBeat();await new Promise(r=>setTimeout(r,8000));STU&&(STU.err='');continue}
   try{const db=await stuDB();await new Promise(r=>{const t=db.transaction('q','readwrite');t.objectStore('q').delete(it.k);t.oncomplete=r;t.onerror=r})}catch(e){STU._mem=(STU._mem||[]).filter(x=>x.k!==it.k)}
   STU.ch.send({t:'saved',s:it.s})}}finally{if(STU){STU.busy=false;stuCamTop();stuBeat()}}}
+document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-stufs]');if(f){const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()}catch(x){}return}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stm],[data-stx],[data-stgo],[data-stb],[data-stn],[data-stlist],[data-stback],[data-stj],[data-stcam],[data-stuopen]');if(!t)return;
  if(t.dataset.stuopen!==undefined){stuOpen(t.dataset.stuopen||'pick');return}if(!STU)return;
  if(t.dataset.stm){const m=t.dataset.stm;STU.mode=m;if(m==='cam')stuCamUI();else{stuTabUI();CL.stList().then(d=>{if(d&&STU){d.forEach(x=>STU.done.add(x));stuTabUI()}})}}
