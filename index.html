@@ -4018,6 +4018,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 addEventListener('keydown',e=>{if(!STU||STU.mode!=='tab')return;const k=e.key;
  if(['PageDown','ArrowRight','ArrowDown',' ','Enter','MediaPlayPause'].includes(k)){e.preventDefault();e.stopPropagation();if(!STU.kAt||Date.now()-STU.kAt>600){STU.kAt=Date.now();stuMain()}}
  else if(['PageUp','ArrowLeft','ArrowUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();if(!STU.kAt||Date.now()-STU.kAt>600){STU.kAt=Date.now();stuBack()}}},true);
+(function(){let m=null;try{m=new URLSearchParams(location.search).get('studio')}catch(e){}if(!m)return;let n=0;const t=setInterval(()=>{if(++n>240){clearInterval(t);return}if(typeof S==='undefined'||!S.session||!S.isAdmin||!(window.CL&&CL.ready&&CL.stChan))return;clearInterval(t);stuOpen(['tab','cam'].includes(m)?m:'pick')},500)})();
 function studioTeaser(){return`<button type="button" class="card wide memteaser" data-stuopen="pick"><span class="memti">🎬</span><span class="memtx"><b>Studio tournage</b><small>Filmer les démos de mobilité : tablette = prompteur, téléphone = caméra</small></span><span aria-hidden="true">›</span></button>`}
 
 function memTeaser(){const M=S.members.slice().sort((a,b)=>b.joined.localeCompare(a.joined)),nC=M.filter(m=>m.role==='coach'||m.role==='admin').length,nN=M.filter(m=>m.joined>=add(TODAY,-30)).length;
