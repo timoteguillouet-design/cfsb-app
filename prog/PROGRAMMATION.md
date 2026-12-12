@@ -29,4 +29,4 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 - Dans `prog/make.py`, dictionnaire `CARDIO`. Pour l'instant : semaine du 14 au 20 décembre uniquement (Timoté).
 
 ## WOD avec deux scores
-Quand un même WOD a deux scores (ex. temps + reps), NE PAS créer de workout supplémentaire. Garder une seule carte et ajouter `P[jour]["s2"]={"t":"reps"|"cal"|"m"|"kg"|"rounds","l":"libellé"}` : l'adhérent entre le score 1 (type du WOD) et le score 2 dans le même formulaire ; le score 2 s'affiche sous le score principal et départage les égalités. Exception : une partie vraiment séparée (ex. 1RM après repos, liée aux PR) reste un workout à part.
+Quand un même WOD a deux scores (ex. temps + reps), NE PAS créer de workout supplémentaire. Garder une seule carte et ajouter `P[jour]["s2"]={"t":"reps"|"cal"|"m"|"kg"|"rounds","l":"libellé"}` : l'adhérent entre le score 1 (type du WOD) et le score 2 dans le même formulaire ; chaque score a son propre classement (deux classements sous la carte). Exception : une partie vraiment séparée (ex. 1RM après repos, liée aux PR) reste un workout à part.
