@@ -18,7 +18,7 @@
    "more": [
     {
      "fmt": "amrap",
-     "title": "Cardio · AMRAP intervals",
+     "title": "Cardio Samarox",
      "type": "reps",
      "cap": "",
      "parts": [
@@ -50,7 +50,7 @@
    "more": [
     {
      "fmt": "amrap",
-     "title": "Cardio · Team AMRAP 21",
+     "title": "Cardio Samarox",
      "type": "meters",
      "cap": "",
      "parts": [
@@ -88,7 +88,7 @@
     },
     {
      "fmt": "fortime",
-     "title": "Cardio · Negative split",
+     "title": "Cardio Samarox",
      "type": "time",
      "cap": "20 min",
      "parts": [
@@ -119,7 +119,7 @@
    "more": [
     {
      "fmt": "amrap",
-     "title": "Cardio · AMRAP 25",
+     "title": "Cardio Samarox",
      "type": "rounds",
      "cap": "",
      "parts": [

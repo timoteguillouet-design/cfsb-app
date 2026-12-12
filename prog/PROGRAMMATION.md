@@ -25,5 +25,5 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 
 ## Séances Cardio (depuis le 12/12)
 - Source : Google Doc « CARDIO & CORE ABS PROGRAMMATION » (id 1-Nh_Gg9QyVB71Zj5-vzPB-Eby-Cr5kn0UQMzZo89tSo), non accessible par le connecteur Drive : lu via Chrome en vue `/mobilebasic`.
-- 4 séances par semaine (lundi → jeudi). Uniquement la partie « SÉANCE » (jamais le warm-up), ajoutée en workout supplémentaire (`more`) du jour, titre « Cardio · … ».
+- 4 séances par semaine (lundi → jeudi). Uniquement la partie « SÉANCE » (jamais le warm-up), ajoutée en workout supplémentaire (`more`) du jour, titre toujours « Cardio Samarox » (demande de Timoté, pour bien le distinguer du WOD).
 - Dans `prog/make.py`, dictionnaire `CARDIO`. Pour l'instant : semaine du 14 au 20 décembre uniquement (Timoté).
