@@ -6,6 +6,7 @@ import os,json as _j
 import json,html,re
 from playwright.sync_api import sync_playwright
 D=json.load(open('prog/cardio_data.json'));dates=['2026-12-14','2026-12-15','2026-12-16','2026-12-17']
+TITRE='CARDIO & CORE ABS · DU 14 AU 20 DÉCEMBRE'  # à adapter chaque semaine
 def cell(t):
     out=[]
     for line in t.split('\n'):
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
         .wrap{{padding:14px 12px 16px}} .t{{font-size:12px;font-weight:700;letter-spacing:.06em;color:#444;margin:0 0 6px}}
         table{{border-collapse:collapse;width:100%;table-layout:fixed}} td{{border:1px solid #000;padding:6px 7px;vertical-align:top;font-size:14.5px;line-height:1.25}}
         td p{{margin:0}} th{{border:1px solid #000;font-weight:400;font-size:14.5px;padding:6px;text-align:center}}</style></head><body><div class="wrap" id="w">
-        <p class="t">CARDIO & CORE ABS · DU 14 AU 20 DÉCEMBRE</p>
+        <p class="t">{html.escape(TITRE)}</p>
         <table><colgroup><col style="width:24%"><col style="width:33%"><col style="width:43%"></colgroup>
         <tr><th></th><th>WARM UP</th><th>SÉANCE</th></tr>
         <tr><td>{cell(n)}</td><td>{cell(w)}</td><td>{cell(s)}</td></tr></table></div></body></html>"""
