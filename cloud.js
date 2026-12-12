@@ -488,7 +488,8 @@
   CL.sendMail = async m => {
     const id = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
     const { error } = await sb.from('docs').insert({ col: 'mail', id, owner: uid(), data: { ...m, at: new Date().toISOString() } });
-    if (error) { console.warn('mail', error); toast('Envoi impossible pour le moment, réessaie plus tard'); }
+    if (error) { console.warn('mail', error); toast('Envoi impossible pour le moment, réessaie plus tard'); return false; }
+    return true;
   };
   CL.ibUpload = async (path, file) => {
     const { error } = await sb.storage.from('inbody').upload(path, file, { contentType: file.type || 'application/pdf', upsert: false });
