@@ -1637,7 +1637,7 @@ function logAsk(mv,d,val){const old=document.getElementById('lgask');if(old)old.
  b.innerHTML=`<p><b>📒 Ajouter cette séance à ton carnet ?</b><small>${esc(mv)} · ${esc(val)} : elle comptera dans ton objectif de la semaine.</small></p><div><button type="button" class="ghost" data-lga="0">Non</button><button type="button" class="btn" data-lga="1">Oui, l’ajouter</button></div>`;document.body.appendChild(b);
  const done=()=>{b.classList.add('out');setTimeout(()=>b.remove(),250)};const tm=setTimeout(done,12000);
  b.addEventListener('click',e=>{const x=e.target.closest('[data-lga]');if(!x)return;clearTimeout(tm);done();if(x.dataset.lga!=='1')return;const g=sessUser().goal,bf=weekCount(d);
-  S.logs.push({id:'l'+Date.now(),uid:S.session,date:d,type:'Musculation',title:mv,txt:val,dur:'',rpe:0});render();const a=weekCount(d);
+  S.logs.push({id:'l'+Date.now(),uid:S.session,date:d,type:'Force',title:mv,txt:val,dur:'',rpe:0});render();const a=weekCount(d);
   if(g&&bf<g&&a>=g)celebrate('Objectif atteint !',pick(GOAL_MSG).replace('{n}',g));else toast('Séance ajoutée au carnet'+(g&&a<g&&a>bf?` · ${a}/${g} cette semaine`:''))})}
 function prDates(id=S.session){const D=[];try{const P=PRS(id);Object.keys(P).forEach(k=>{if(k.startsWith('__'))return;const L=P[k];if(Array.isArray(L))L.forEach(e=>{if(e&&e.d&&e.d<=TODAY)D.push(e.d)})})}catch(e){}return D}
 function weekCount(d){const x=pd(d),mon=add(d,-((x.getDay()+6)%7)),sun=add(mon,6);return new Set([...S.scores.filter(s=>(s.uid===S.session||(!s.uid&&s.name===S.me))&&s.date>=mon&&s.date<=sun).map(s=>s.date),...S.logs.filter(l=>l.uid===S.session&&l.date>=mon&&l.date<=sun).map(l=>l.date)]).size}
@@ -1674,7 +1674,7 @@ function logSearch(who){const q=norm(logQ.trim());if(q.length<2)return'';
  ...S.scores.filter(x=>x.uid===who&&WS(x)).map(x=>({d:x.date,k:'WOD de la box',t:WS(x).title,x:WS(x).parts.map(p=>p.t).join(' · ')})).filter(r=>norm(r.t+' '+r.x).includes(q))].sort((a,b)=>b.d.localeCompare(a.d));
  const hl=t=>{const T=String(t||''),i=norm(T).indexOf(q);return i<0?esc(T.slice(0,90)):esc(T.slice(Math.max(0,i-30),i))+'<mark>'+esc(T.slice(i,i+q.length))+'</mark>'+esc(T.slice(i+q.length,i+q.length+50))};
  return`<div class="lb" style="margin-top:8px">${R.length?R.map(r=>`<button class="mv" data-gd="${r.d}" style="display:grid;gap:2px;justify-items:start"><small style="color:var(--mute)">${pd(r.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(r.k)}</small><span style="font-weight:600">${hl(r.t)}</span><small style="color:var(--mute);font-size:14px">${hl(r.x)}</small></button>`).join(''):'<p class="empty">Aucune séance ne contient ce mot.</p>'}</div>`}
-const LTYPES=['CrossFit','Haltérophilie','Musculation','Course','Vélo / rameur','Samarox','Natation','Mobilité','Autre'];
+const LTYPES=['CrossFit','Haltérophilie','Force','Renfo','Course','Vélo / rameur','Samarox','Natation','Mobilité','Autre'];
 const RPE=['','Très facile','Facile','Modéré','Dur','À fond'];
 function logWho(){return S.role==='coach'&&logW?logW:S.session}
 function logView(){
@@ -1689,7 +1689,7 @@ function logView(){
  ${sc&&w?`<div class="logent"><span class="pill">WOD de la box</span><b>${esc(w.title)}</b><span>Score : ${fmt(w.type,sc.val)} · ${DIV[sc.div]}</span>${mine?`<div class="row" style="margin-top:6px"><button class="ghost" data-lgsce="${sc.id}">Modifier</button><button class="ghost" data-lgscd="${sc.id}">Annuler la séance</button></div>`:''}</div>`:''}
  ${L.length?L.map(l=>`<div class="logent"><span class="pill">${esc(l.type)}</span><b>${esc(l.title)}</b><span>${l.dur?esc(l.dur)+' min':''}${l.rpe?` · ${RPE[l.rpe]}`:''}</span>${l.txt?`<pre>${esc(l.txt)}</pre>`:''}${mine?`<div class="row" style="margin-top:6px"><button class="ghost" data-elog="${l.id}">Modifier</button><button class="ghost" data-dlog="${l.id}">Supprimer</button></div>`:''}</div>`).join(''):(sc?'':`<p class="empty">Rien de noté ce jour-là.</p>`)}</div>
  ${mine?`<form class="card" id="logF"><h2>${ed?'Modifier la séance':'Ajouter une séance'}</h2><p style="margin:4px 0 0;color:var(--mute);font-size:15px">Pour tout ce que tu fais en dehors de la programmation de la box. Visible par toi et les coachs.</p>
- <label for="lt">Type</label><select id="lt">${LTYPES.map(t=>`<option${(ed?ed.type:'CrossFit')===t?' selected':''}>${t}</option>`).join('')}</select>
+ <label for="lt">Type</label><select id="lt">${LTYPES.map(t=>`<option${(ed?(ed.type==='Musculation'?'Renfo':ed.type):'CrossFit')===t?' selected':''}>${t}</option>`).join('')}</select>
  <label for="ltt">Titre</label><input id="ltt" required maxlength="60" placeholder="ex. Footing, séance haut du corps…" value="${esc(ed?ed.title:'')}">
  <label for="ldu">Durée (min)</label><input id="ldu" inputmode="numeric" maxlength="3" placeholder="ex. 45" value="${esc(ed?ed.dur:'')}">
  <label for="ltx">Contenu</label><textarea id="ltx" placeholder="Exercices, séries, charges, distances, sensations…">${esc(ed?ed.txt:'')}</textarea>
