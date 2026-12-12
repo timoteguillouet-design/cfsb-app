@@ -2674,6 +2674,7 @@ function ergMM(id,v,attr,ki){const p=String(v||'').split(':');let m='',sc='';if(
 function ergMMv(id){const m=$(id+'M'),sc=$(id+'S');if(!m||!sc)return 0;const a=parseInt(m.value,10)||0,b=Math.min(59,parseInt(sc.value,10)||0);return a*60+b}
 function ergMMset(id,v){const m=$(id+'M'),sc=$(id+'S');if(!m||!sc)return;const p=String(v).split(':');if(p.length<2)return;if(document.activeElement!==m)m.value=p.length===3?(+p[0])*60+(+p[1]):p[0];if(document.activeElement!==sc)sc.value=p[p.length-1]}
 function ergEdit(el){const k=el.dataset.erk,M=ERGM[ERG.m],d=+ERG.d,kk=M[2]===2?2:1;if(!d)return;const raw=String(el.value).replace(',','.');let t=0;
+ if(k==='cal'){const c=parseFloat(raw),t0=parseT(ERG.t);if(!(c>0)||!(t0>0))return;const W=(c*3600/t0-300)/(4*0.8604);if(!(W>0)){toast('Trop peu de calories pour ce temps');return}const nd=Math.round(t0*kk/Math.cbrt(2.8/W));if(!(nd>0))return;ERG.d=nd;const di=$('erd');if(di)di.value=nd;const V=ergVals(t0,nd);ergMMset('erp',fmtS(V.pace));document.querySelectorAll('[data-erk]').forEach(x=>{if(x!==el&&x.dataset.erk!=='pace')x.value=ergFmt(x.dataset.erk,V[x.dataset.erk])});const tb=$('ergtab');if(tb)tb.innerHTML=ergTab(V.pace);return}
  if(k==='pace'){const p=ergMMv('erp');if(p>0)t=p*d/M[1]}
  else if(k==='kmh'){const v=parseFloat(raw);if(v>0)t=d/(v/3.6)}
  else if(k==='w'){const w=parseFloat(raw);if(w>0)t=d*Math.cbrt(2.8/w)/kk}
