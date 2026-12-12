@@ -2,28 +2,28 @@
 -- CFSB · Rappel du feedback de la semaine (suivi nutrition)
 -- À coller dans Supabase > SQL Editor > Run (une seule fois).
 -- Nécessite public.push_send et public.push_sent (mise-a-jour.sql).
---   • Le dimanche à partir de 18 h (heure de Paris)
---   • Pour chaque membre dont le challenge nutrition est actif
---   • Seulement s'il n'a envoyé aucun feedback depuis 6 jours
---   • Une seule fois par membre et par dimanche
+--   • Au jour et à l'heure choisis ensemble par le coach et l'adhérent
+--     (réglage « Rappel du feedback » dans le suivi nutrition : fbDay 1-7, fbHour HH:MM)
+--   • Pas de réglage = pas de rappel
+--   • Seulement s'il n'a envoyé aucun feedback depuis 5 jours
+--   • Une seule fois par membre et par semaine
 -- + notifications à chaque réponse sous un feedback (en bas du fichier)
 -- =====================================================================
 
 create or replace function public.push_fbremind() returns void
 language plpgsql security definer set search_path = public as $$
-declare loc timestamp := now() at time zone 'Europe/Paris'; today date := loc::date; r record;
+declare loc timestamp := now() at time zone 'Europe/Paris'; today date := loc::date; hm text := to_char(loc, 'HH24:MI'); r record;
 begin
-  if extract(isodow from loc) <> 7 or extract(hour from loc) < 18 or extract(hour from loc) >= 21 then return; end if;
   for r in
     select owner, data from public.docs
      where col = 'chal' and owner is not null
        and coalesce(data->>'on', 'true') <> 'false'
-       and coalesce(data->>'start', '') ~ '^\d{4}-\d{2}-\d{2}$'
-       and (data->>'start')::date <= today - 3
-       and (data->>'start')::date > today - 100
+       and coalesce(data->>'fbDay', '') ~ '^[1-7]$' and (data->>'fbDay')::int = extract(isodow from loc)::int
+       and coalesce(data->>'fbHour', '') ~ '^\d{2}:\d{2}$'
+       and data->>'fbHour' <= hm and (data->>'fbHour')::time > (loc::time - interval '2 hours')
        and not exists (
          select 1 from jsonb_array_elements(case when jsonb_typeof(data->'fb') = 'array' then data->'fb' else '[]' end) f
-          where coalesce(f->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$' and (f->>'date')::date > today - 6)
+          where coalesce(f->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$' and (f->>'date')::date > today - 5)
        and not exists (select 1 from public.push_sent p where p.id = 'fbr:' || docs.owner || ':' || today)
   loop
     insert into public.push_sent (id) values ('fbr:' || r.owner || ':' || today) on conflict do nothing;
@@ -35,7 +35,15 @@ end $$;
 revoke execute on function public.push_fbremind() from public, anon, authenticated;
 
 select cron.unschedule(jobid) from cron.job where jobname = 'cfsb-push-fbremind';
-select cron.schedule('cfsb-push-fbremind', '*/10 16-19 * * 0', $$select public.push_fbremind()$$);
+select cron.schedule('cfsb-push-fbremind', '*/5 * * * *', $$select public.push_fbremind()$$);
+
+-- Réglage décidé le 12/12 : Marjorie et Marie-Astrid → samedi 8 h 00
+update public.docs c set data = c.data || jsonb_build_object('fbDay', 6, 'fbHour', '08:00')
+  from public.docs m
+ where c.col = 'chal' and coalesce(c.data->>'on', 'true') <> 'false'
+   and m.col = 'members' and m.id = c.owner::text
+   and (m.data->>'prenom' ilike 'marjorie%' or m.data->>'prenom' ilike 'marie%astrid%')
+returning m.data->>'prenom' as prenom, m.data->>'nom' as nom;
 
 -- =====================================================================
 -- Réponses aux feedbacks de la semaine
