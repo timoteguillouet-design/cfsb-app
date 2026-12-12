@@ -5892,6 +5892,8 @@ async function progSync(){if(progBusy||Date.now()-progAt<6e5)return;if(typeof CL
    if(w)S.wods[d]=Object.assign(JSON.parse(JSON.stringify(w)),{_src:'prog',_ph:h});else delete S.wods[d];A[d]=h;ch++});
   Object.keys(S.wods).forEach(d=>{if(d>=TODAY&&pd(d).getDay()===0&&!(S.scores||[]).some(x=>x.date===d)){delete S.wods[d];ch++}});localStorage.setItem('cfsb-prog',JSON.stringify(A));if(ch){save();render()}}catch(e){console.warn('prog',e)}finally{progBusy=false}}
 setInterval(()=>{try{progSync()}catch(e){}},4000);
+/* 12/12 (Timoté) : recherche de partenaires des CFSB Games fermée — appliqué une fois par l'admin */
+setInterval(()=>{try{if(!S.isAdmin||localStorage.getItem('cfsb-fix-seekgames'))return;const L=(S.events||[]).filter(e=>/cfsb\s*games/i.test(e.n||''));if(!L.length)return;let ch=0;L.forEach(e=>{if(e.seek){e.seek=false;ch++}});localStorage.setItem('cfsb-fix-seekgames','1');if(ch){save();render()}}catch(e){}},5000);
 /* Journées spéciales (fêtes, causes, événements de la box) : données dans days.json, dessinées à la demande de Timoté */
 const SPTH={noel:{bg:'radial-gradient(circle at 80% 0%,#2e8b57 0%,transparent 55%),linear-gradient(165deg,#8e0e14 0%,#c8231a 55%,#7a0b10 100%)',deco:'snow',ac:'#ffe3a3',tile:'rgba(46,139,87,.55)'},
  ny:{bg:'radial-gradient(circle at 15% 0%,rgba(255,214,102,.35) 0%,transparent 45%),radial-gradient(circle at 90% 20%,rgba(143,211,255,.25) 0%,transparent 40%),linear-gradient(165deg,#0a1230 0%,#14224d 55%,#0b1433 100%)',deco:'stars',ac:'#ffd666',tile:'rgba(255,214,102,.22)',gold:1},
