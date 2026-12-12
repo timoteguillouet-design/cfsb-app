@@ -27,3 +27,6 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 - Source : Google Doc « CARDIO & CORE ABS PROGRAMMATION » (id 1-Nh_Gg9QyVB71Zj5-vzPB-Eby-Cr5kn0UQMzZo89tSo), non accessible par le connecteur Drive : lu via Chrome en vue `/mobilebasic`.
 - 4 séances par semaine (lundi → jeudi). Uniquement la partie « SÉANCE » (jamais le warm-up), ajoutée en workout supplémentaire (`more`) du jour, titre toujours « Cardio Samarox » (demande de Timoté, pour bien le distinguer du WOD).
 - Dans `prog/make.py`, dictionnaire `CARDIO`. Pour l'instant : semaine du 14 au 20 décembre uniquement (Timoté).
+
+## WOD avec deux scores
+Quand un même WOD a deux scores (ex. temps + reps), NE PAS créer de workout supplémentaire. Garder une seule carte et ajouter `P[jour]["s2"]={"t":"reps"|"cal"|"m"|"kg"|"rounds","l":"libellé"}` : l'adhérent entre le score 1 (type du WOD) et le score 2 dans le même formulaire ; le score 2 s'affiche sous le score principal et départage les égalités. Exception : une partie vraiment séparée (ex. 1RM après repos, liée aux PR) reste un workout à part.

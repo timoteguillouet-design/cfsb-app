@@ -70,22 +70,14 @@
    "parts": [
     {
      "n": "WOD",
-     "t": "Équipes de 3 · For time + reps\nBikeErg : 400/320 cal en relais (cible de l’équipe)\nEn parallèle : transporter les 5 disques (1 × 20, 2 × 15, 1 × 10, 1 × 5 kg) sur 3 m puis retour, 2 disques maximum à la fois, posés au sol.\nUn passage des 5 disques = 1 rep\n\nScore 1 : temps pour finir les calories"
+     "t": "Équipes de 3 · For time + reps\nBikeErg : 400/320 cal en relais (cible de l’équipe)\nEn parallèle : transporter les 5 disques (1 × 20, 2 × 15, 1 × 10, 1 × 5 kg) sur 3 m puis retour, 2 disques maximum à la fois, posés au sol.\nUn passage des 5 disques = 1 rep\n\nScore 1 : temps pour finir les calories\nScore 2 : reps de disques de l’équipe"
     }
    ],
+   "s2": {
+    "t": "reps",
+    "l": "Reps de disques de l’équipe"
+   },
    "more": [
-    {
-     "fmt": "",
-     "title": "Vegas · reps de disques",
-     "type": "reps",
-     "cap": "",
-     "parts": [
-      {
-       "n": "WOD",
-       "t": "Nombre de passages des 5 disques réalisés pendant le WOD\n\nScore 2 : reps de disques de l’équipe"
-      }
-     ]
-    },
     {
      "fmt": "fortime",
      "title": "Cardio Samarox",
