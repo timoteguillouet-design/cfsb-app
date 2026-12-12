@@ -20,4 +20,4 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 ## Images de la programmation complète (coachs)
 - Le 12/12, Timoté a demandé que les coachs voient, dans l'espace coach (calendrier), **l'image** de la séance complète du doc PROGRA BOX (warm-up, skills, WOD, focus), sans retranscription.
 - `prog/img_make.py` : exporter le doc en PDF (connecteur Drive, `download_file_content` en `application/pdf`) dans `progra.pdf`, adapter la liste `MAP` (titre de séance → date de l'appli, mêmes règles d'ordre que ci-dessus, titres les plus précis en premier), lancer le script : il découpe chaque séance (même sur plusieurs pages) en `img/AAAA-MM-JJ.jpg` + `img/index.json`.
-- Copier `img/*` dans `prog/img/` du dépôt, commit + push. L'appli (coachs et admins) lit `prog/img/index.json` et affiche l'image du jour sélectionné, agrandissable au toucher.
+- Copier `img/*` dans `progimg/` du dépôt, commit + push. L'appli (coachs et admins) lit `progimg/index.json` et affiche l'image du jour sélectionné, agrandissable au toucher.
