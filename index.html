@@ -5389,7 +5389,7 @@ function medal(b,on,sz=64){const[n,,c1,c2]=b,id='g'+n;return`<svg class="medal" 
 let yrY=null;
 function yearCard(id=S.session){const cy=+TODAY.slice(0,4),y=yrY||cy,B=new Set(),C=new Set();
  S.scores.forEach(x=>{if(x.uid===id&&x.date&&x.date<=TODAY)B.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&l.date&&l.date<=TODAY)C.add(l.date)});
- const all=new Set([...B,...C]),yrs=[...all].map(d=>+d.slice(0,4)),y0=Math.min(cy,...yrs);
+ const all=new Set([...B,...C]),yrs=[...all].map(d=>+d.slice(0,4)),sc=+((mem(id)||{}).since)||0,y0=Math.min(cy-1,...yrs,sc>=2015?sc:cy-1);
  const inY=[...all].filter(d=>+d.slice(0,4)===y),MN=['Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
  const pm=Array(12).fill(0);inY.forEach(d=>pm[+d.slice(5,7)-1]++);const best=Math.max(...pm),bm=best?pm.indexOf(best):-1;
  // série : semaines consécutives (lundi→dimanche) avec au moins une séance, en remontant depuis cette semaine
