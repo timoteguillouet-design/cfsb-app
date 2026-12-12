@@ -6464,7 +6464,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-comrep],[d
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!ok(e.target))e.preventDefault()},{passive:false});
 })();
 /* WOD → chrono pré-réglé */
-function wtCfg(w){if(!w||w.type==='none')return null;const t=((wodParts?wodParts(w):w.parts)||[]).map(p=>p.t).join('\n')+'\n'+(w.title||'')+' '+(w.fmt||''),capM=parseInt(String(w.cap||'').match(/\d+/)||0);let m;
+function wtCfg(w){if(!w||w.type==='none')return null;if(w.timer&&w.timer.type)return Object.assign({},w.timer);const t=((wodParts?wodParts(w):w.parts)||[]).map(p=>p.t).join('\n')+'\n'+(w.title||'')+' '+(w.fmt||''),capM=parseInt(String(w.cap||'').match(/\d+/)||0);let m;
  if((m=t.match(/tabata/i))){const r=t.match(/(\d+)\s*[×x]\s*\(?\s*(\d+)\s*s[^\d]{1,30}(\d+)\s*s/i);return r?{type:'tabata',trounds:+r[1],work:+r[2],rest:+r[3]}:{type:'tabata',trounds:8,work:20,rest:10}}
  if((m=t.match(/every\s*(\d+)(?:[:'’]\s*(\d+))?\s*(?:min(?:utes?)?|')?\s*[×x*]\s*(\d+)/i)))return{type:'emom',every:+m[1]*60+(+m[2]||0),rounds:+m[3]};
  if((m=t.match(/e(\d)mom\s*(\d+)/i)))return{type:'emom',every:+m[1]*60,rounds:Math.round(+m[2]/+m[1])};
@@ -6477,7 +6477,8 @@ function wtCfg(w){if(!w||w.type==='none')return null;const t=((wodParts?wodParts
  if(/fight\s*gone\s*bad/i.test(t))return{type:'fgb',fgbR:3};
  if(w.type==='time'||/for\s*time/i.test(t)){const c=capM||(t.match(/(?:time\s*cap|cap)\s*:?\s*(\d+)/i)||[])[1];return{type:'fortime',cap:+c||0}}
  return null}
-function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+(c.iwork/60)+"' / "+(c.irest/60)+"' repos",countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
+const wtS=x=>x%60?(x>=60?Math.floor(x/60)+"'"+String(x%60).padStart(2,'0'):x+"''"):x/60+"'";
+function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+wtS(c.iwork)+' / '+wtS(c.irest)+' repos',countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);TC.from={date:S.date,wi:+b.dataset.wtgo};S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 /* Garde-fou : un score est toujours rattaché au workout de son type (un temps ne va jamais sous une charge) */
 function scKind(v){v=String(v==null?'':v).trim();if(/^\d+:\d{2}(:\d{2})?$/.test(v))return'time';if(/^\d+\s*\+\s*\d+$/.test(v))return'rounds';if(v==='✓')return'none';if(/^\d+([.,]\d+)?$/.test(v))return'num';return''}
