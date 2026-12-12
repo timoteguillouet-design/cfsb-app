@@ -1,12 +1,18 @@
 import fitz,re,json,os
 from PIL import Image
-d=fitz.open('progra.pdf');Z=2.2
-heads=[]
+Z=2.2
+# Usage : python3 prog/img_make.py <progra.pdf> <dossier de sortie>  (pip install pymupdf pillow numpy)
+import sys
+SRC=sys.argv[1] if len(sys.argv)>1 else 'progra.pdf';OUT=sys.argv[2] if len(sys.argv)>2 else 'img'
+d=fitz.open(SRC)
+heads=[];SKIP=set()
 for i,p in enumerate(d):
-  if i==11: continue  # tableau récapitulatif
+  H=[]
   for b in p.get_text('blocks'):
     t=b[4].replace('\n',' ').strip()
-    if re.match(r'(LUNDI|MARDI|MERCREDI|JEUDI|VENDREDI|SAMEDI|DIMANCHE)\s+\d+',t): heads.append((i,b[1]-14,t))
+    if re.match(r'(LUNDI|MARDI|MERCREDI|JEUDI|VENDREDI|SAMEDI|DIMANCHE)\s+\d+',t): H.append((i,b[1]-14,t))
+  if len(H)>=4: SKIP.add(i);continue  # page « tableau récapitulatif » : ignorée
+  heads+=H
 heads.sort()
 TOP,BOT=40,842-40
 def seg(p,y0,y1):
@@ -16,14 +22,15 @@ def trim(im):
   import numpy as np;a=np.asarray(im.convert('L'));rows=np.where(a.min(axis=1)<245)[0]
   return im.crop((0,0,im.width,min(im.height,rows.max()+20))) if len(rows) else None
 out={}
+# MAP : (mot-clé du titre de séance dans le doc, date de l'appli) — mettre les titres les plus précis en premier ; à adapter chaque semaine
 MAP=[('ROW × DOUBLE','2026-12-29'),('GO BIG','2026-12-14'),('JUNGLE','2026-12-15'),('VEGAS','2026-12-16'),('Push press HEAVY','2026-12-17'),('BIG FRESHY','2026-12-18'),('KELLY','2026-12-19'),('DOUBLE-UNDERS','2026-12-21'),('PARTNER OPEN','2026-12-22'),('12 DAYS','2026-12-23'),('TURKISH','2026-12-24'),('SCAREDY','2026-12-28'),('EMOM','2026-12-30'),('ROW X THRUSTERS','2027-01-04')]
-os.makedirs('img',exist_ok=True)
+os.makedirs(OUT,exist_ok=True)
 for n,(p,y,t) in enumerate(heads):
   ep,ey=(heads[n+1][0],heads[n+1][1]) if n+1<len(heads) else (len(d)-1,BOT)
   parts=[];cp,cy=p,max(TOP,y)
   while (cp,cy)<(ep,ey):
     y1=ey if cp==ep else BOT
-    if cp==11: cp+=1;cy=TOP;continue
+    if cp in SKIP: cp+=1;cy=TOP;continue
     if y1-cy>8:
       im=trim(seg(cp,cy,y1))
       if im: parts.append(im)
@@ -34,5 +41,8 @@ for n,(p,y,t) in enumerate(heads):
   W=max(i.width for i in parts);H=sum(i.height for i in parts)
   can=Image.new('RGB',(W,H),'white');yy=0
   for i in parts: can.paste(i,(0,yy));yy+=i.height
-  can.save(f'img/{date}.jpg',quality=82,optimize=False);out[date]=f'prog/img/{date}.jpg'
-json.dump({'source':'PROGRA BOX','dates':sorted(out)},open('img/index.json','w'))
+  can.save(f'{OUT}/{date}.jpg',quality=82,optimize=False);out[date]=f'progimg/{date}.jpg'
+old=set()
+try: old=set(json.load(open(f'{OUT}/index.json'))['dates'])
+except Exception: pass
+json.dump({'source':'PROGRA BOX','dates':sorted(old|set(out))},open(f'{OUT}/index.json','w'))

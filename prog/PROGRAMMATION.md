@@ -19,7 +19,8 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 
 ## Images de la programmation complète (coachs)
 - Le 12/12, Timoté a demandé que les coachs voient, dans l'espace coach (calendrier), **l'image** de la séance complète du doc PROGRA BOX (warm-up, skills, WOD, focus), sans retranscription.
-- `prog/img_make.py` : exporter le doc en PDF (connecteur Drive, `download_file_content` en `application/pdf`) dans `progra.pdf`, adapter la liste `MAP` (titre de séance → date de l'appli, mêmes règles d'ordre que ci-dessus, titres les plus précis en premier), lancer le script : il découpe chaque séance (même sur plusieurs pages) en `img/AAAA-MM-JJ.jpg` + `img/index.json`.
+- `prog/img_make.py` : exporter le doc en PDF (connecteur Drive, `download_file_content` en `application/pdf`), adapter la liste `MAP` (titre de séance → date de l'appli, titres les plus précis en premier), puis `python3 prog/img_make.py <progra.pdf> progimg` depuis la racine du dépôt : il découpe chaque séance (même sur plusieurs pages) en `progimg/AAAA-MM-JJ.jpg` et complète `progimg/index.json`. La page « tableau récapitulatif » est ignorée automatiquement.
+- La tâche planifiée « Programmation CFSB hebdo » (jeudi 17 h 35) fait la programmation ET les images en même temps (demande de Timoté, 12/12).
 - Copier `img/*` dans `progimg/` du dépôt, commit + push. L'appli (coachs et admins) lit `progimg/index.json` et affiche l'image du jour sélectionné, agrandissable au toucher.
 
 ## Séances Cardio (depuis le 12/12)
