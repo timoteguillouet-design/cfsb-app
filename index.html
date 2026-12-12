@@ -1669,10 +1669,12 @@ function celebrate(t,m,pr,val){$('cT').textContent=t;$('cM').textContent=m;$('cS
 $('cOk').onclick=()=>$('celeb').classList.remove('on');
 let logW=null,logEdit=null,logQ='';
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function logSearch(who){const q=norm(logQ.trim());if(q.length<2)return'';
- const R=[...S.logs.filter(l=>l.uid===who&&norm(l.title+' '+l.type+' '+l.txt).includes(q)).map(l=>({d:l.date,k:l.type,t:l.title,x:l.txt})),
- ...S.scores.filter(x=>x.uid===who&&WS(x)).map(x=>({d:x.date,k:'WOD de la box',t:WS(x).title,x:WS(x).parts.map(p=>p.t).join(' · ')})).filter(r=>norm(r.t+' '+r.x).includes(q))].sort((a,b)=>b.d.localeCompare(a.d));
- const hl=t=>{const T=String(t||''),i=norm(T).indexOf(q);return i<0?esc(T.slice(0,90)):esc(T.slice(Math.max(0,i-30),i))+'<mark>'+esc(T.slice(i,i+q.length))+'</mark>'+esc(T.slice(i+q.length,i+q.length+50))};
+function logSearch(who){const q=norm(logQ.trim());if(q.length<2)return'';const QW=q.split(/\s+/).filter(Boolean),ok=t=>{const n=norm(t);return QW.every(w=>n.includes(w))};
+ const seen=new Set(),pt=w=>((wodParts?wodParts(w):w.parts)||[]).map(p=>p.t||'').join(' · ');
+ const R=[...S.logs.filter(l=>l.uid===who&&ok(l.title+' '+l.type+' '+l.txt)).map(l=>({d:l.date,k:l.type,t:l.title,x:l.txt})),
+ ...S.scores.filter(x=>x.uid===who&&WS(x)).map(x=>{const w=WS(x);seen.add(x.date+'|'+(+x.w||0));return{d:x.date,k:'WOD de la box · fait',t:w.title,x:pt(w)}}).filter(r=>ok(r.t+' '+r.x)),
+ ...Object.keys(S.wods||{}).filter(d=>d<=TODAY).flatMap(d=>WL(d).map((w,i)=>({d,i,w}))).filter(o=>o.w&&!seen.has(o.d+'|'+o.i)&&o.w.type!=='none'||o.w&&o.w.type==='none'&&!seen.has(o.d+'|'+o.i)).map(o=>({d:o.d,k:'WOD de la box',t:o.w.title||'WOD',x:pt(o.w)})).filter(r=>ok(r.t+' '+r.x))].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,60);
+ const hl=t=>{const T=String(t||''),nT=norm(T),k=QW.find(w=>nT.includes(w))||q,i=nT.indexOf(k);return i<0?esc(T.slice(0,90)):esc(T.slice(Math.max(0,i-30),i))+'<mark>'+esc(T.slice(i,i+k.length))+'</mark>'+esc(T.slice(i+k.length,i+k.length+50))};
  return`<div class="lb" style="margin-top:8px">${R.length?R.map(r=>`<button class="mv" data-gd="${r.d}" style="display:grid;gap:2px;justify-items:start"><small style="color:var(--mute)">${pd(r.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(r.k)}</small><span style="font-weight:600">${hl(r.t)}</span><small style="color:var(--mute);font-size:14px">${hl(r.x)}</small></button>`).join(''):'<p class="empty">Aucune séance ne contient ce mot.</p>'}</div>`}
 const LTYPES=['CrossFit','Haltérophilie','Force','Renfo','Course','Vélo / rameur','Samarox','Natation','Mobilité','Autre'];
 const RPE=['','Très facile','Facile','Modéré','Dur','À fond'];
@@ -1683,7 +1685,7 @@ function logView(){
  const sc=S.scores.find(x=>x.uid===who&&x.date===S.date),w=WV(S.date);
  return`<div class="card wide"><span class="tag">Carnet d'entraînement${mine?'':' · lecture seule'}</span><h1 class="wt" style="text-transform:capitalize">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h1>
  <p style="margin:6px 0 0;color:var(--mute)">${pd(S.date).toLocaleDateString('fr-FR',{month:'long'})} : ${M.length} séance${M.length>1?'s':''} perso · ${Math.floor(mins/60)} h ${String(mins%60).padStart(2,'0')}</p>
- <label for="lq">Rechercher une séance passée</label><input id="lq" type="search" value="${esc(logQ)}" placeholder="ex. deadlift, footing, Murph…">${logSearch(who)}
+ <label for="lq">Rechercher une séance passée</label><input id="lq" type="search" value="${esc(logQ)}" placeholder="Titre ou mouvement : Fran, thrusters, row…">${logSearch(who)}
  ${S.role==='coach'?`<label for="lw">Carnet de</label><select id="lw">${S.members.map(m=>`<option value="${m.id}"${m.id===who?' selected':''}>${esc((m.prenom+' '+(m.nom||'')).trim())}${m.id===S.session?' (moi)':''}</option>`).join('')}</select>`:''}</div>
  <div class="card"><h2>Séances du jour</h2>
  ${sc&&w?`<div class="logent"><span class="pill">WOD de la box</span><b>${esc(w.title)}</b><span>Score : ${fmt(w.type,sc.val)} · ${DIV[sc.div]}</span>${mine?`<div class="row" style="margin-top:6px"><button class="ghost" data-lgsce="${sc.id}">Modifier</button><button class="ghost" data-lgscd="${sc.id}">Annuler la séance</button></div>`:''}</div>`:''}
