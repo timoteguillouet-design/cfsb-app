@@ -1976,8 +1976,8 @@ const MOISN=['janvier','février','mars','avril','mai','juin','juillet','août',
 const ymOf=d=>d.slice(0,7),ymAdd=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')},ymName=ym=>MOISN[+ym.slice(5)-1]+' '+ym.slice(0,4);
 let bilYM=null;
 function bilanData(ym,id=S.session){const inM=d=>!!d&&d.slice(0,7)===ym,bef=d=>!!d&&d.slice(0,7)<ym;
- const D=new Set();S.scores.forEach(x=>{if(x.uid===id&&inM(x.date))D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&inM(l.date))D.add(l.date)});
- const D0=new Set();const pv=ymAdd(ym,-1);S.scores.forEach(x=>{if(x.uid===id&&x.date&&x.date.slice(0,7)===pv)D0.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&l.date&&l.date.slice(0,7)===pv)D0.add(l.date)});
+ const D=new Set();S.scores.forEach(x=>{if(x.uid===id&&inM(x.date))D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&inM(l.date))D.add(l.date)});swPrDays(id).forEach(d=>{if(inM(d))D.add(d)});
+ const D0=new Set();const pv=ymAdd(ym,-1);S.scores.forEach(x=>{if(x.uid===id&&x.date&&x.date.slice(0,7)===pv)D0.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&l.date&&l.date.slice(0,7)===pv)D0.add(l.date)});swPrDays(id).forEach(d=>{if(d.slice(0,7)===pv)D0.add(d)});
  const P=S.prs[id]||{},prs=[];let best=null,bench=0;
  Object.keys(P).forEach(mv=>{if(mv.startsWith('__'))return;const E=(P[mv]||[]).filter(e=>e&&e.d);
   if(mv.startsWith('wk:')){bench+=E.filter(e=>inM(e.d)).length;return}
@@ -5480,12 +5480,13 @@ function nutriView(){if(semOn)return semView();
 
 // ===== Badges : séances enregistrées =====
 const BADGES=[[50,'Recrue','#b87333','#e8b48a','50 séances : tu fais officiellement partie de la troupe CFSB.'],[100,'Athlète','#8d99a8','#dfe5ec','100 séances : la régularité, c’est ce qui fait les athlètes.'],[250,'Athlète méritant','#c99a12','#f6dc7a','250 séances : ton assiduité force le respect de toute la box.'],[500,'Athlète d’élite','#1f6fc9','#8fc1f5','500 séances : tu fais partie du noyau dur de CFSB.'],[750,'Champion','#6d35b8','#c7a6f2','750 séances : un vrai champion de la constance.'],[1000,'Grand Champion','#d01f26','#ff9aa0','1000 séances : un cap que très peu d’athlètes atteignent.'],[1500,'Légende','#1b1f2a','#8a93a6','1500 séances : ton nom fait partie de l’histoire de la box.'],[2000,'Légende CFSB','#0e9f87','#ffd24a','2000 séances : le Clown s’incline. Tu es une légende de Samarobriva.']];
-function sessN(id=S.session){const D=new Set();S.scores.forEach(x=>{if(x.uid===id)D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id)D.add(l.date)});return D.size}
+function swPrDays(id){const P=(S.prs||{})[id]||{},D=[];Object.keys(P).forEach(k=>{if(Array.isArray(P[k]))P[k].forEach(e=>{if(e&&e.imp==='sw'&&e.d)D.push(e.d)})});return D}
+function sessN(id=S.session){const D=new Set();S.scores.forEach(x=>{if(x.uid===id)D.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id)D.add(l.date)});swPrDays(id).forEach(d=>D.add(d));return D.size}
 const badgeOf=n=>BADGES.filter(b=>n>=b[0]).pop()||null;
 function medal(b,on,sz=64){const[n,,c1,c2]=b,id='g'+n;return`<svg class="medal" viewBox="0 0 64 74" width="${sz}" height="${Math.round(sz*74/64)}" aria-hidden="true"><defs><linearGradient id="${id}${on?'':'x'}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${on?c2:'#e6e9ee'}"/><stop offset="1" stop-color="${on?c1:'#c3c9d2'}"/></linearGradient></defs><path d="M18 2h12l6 18H24zM34 2h12l-6 18H28z" fill="${on?c1:'#cfd4db'}" opacity=".9"/><circle cx="32" cy="44" r="27" fill="url(#${id}${on?'':'x'})"/><circle cx="32" cy="44" r="21" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text x="32" y="${n>=1000?50:51}" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="${n>=1000?17:20}" fill="${on?'#fff':'#9aa2ad'}">${n>=1000?(n/1000).toString().replace('.',',')+'K':n}</text></svg>`}
 let yrY=null;
 function yearCard(id=S.session){const cy=+TODAY.slice(0,4),y=yrY||cy,B=new Set(),C=new Set();
- S.scores.forEach(x=>{if(x.uid===id&&x.date&&x.date<=TODAY)B.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&l.date&&l.date<=TODAY)C.add(l.date)});
+ S.scores.forEach(x=>{if(x.uid===id&&x.date&&x.date<=TODAY)B.add(x.date)});(S.logs||[]).forEach(l=>{if(l.uid===id&&l.date&&l.date<=TODAY)C.add(l.date)});swPrDays(id).forEach(d=>{if(d<=TODAY)C.add(d)});
  const all=new Set([...B,...C]),yrs=[...all].map(d=>+d.slice(0,4)),sc=+((mem(id)||{}).since)||0,y0=Math.min(cy-1,...yrs,sc>=2015?sc:cy-1);
  const inY=[...all].filter(d=>+d.slice(0,4)===y),MN=['Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
  const pm=Array(12).fill(0);inY.forEach(d=>pm[+d.slice(5,7)-1]++);const best=Math.max(...pm),bm=best?pm.indexOf(best):-1;
@@ -5506,7 +5507,7 @@ function badgeCard(id=S.session,own=true){const n=sessN(id),cur=badgeOf(n),nx=BA
  return`<div class="card bdg"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>${own?'Mes badges':'Badges'}</h2>${own?`<button type="button" class="bdn bdnb" data-mesub="hist" aria-label="Voir l’historique de mes séances"><b>${n}</b> séance${n>1?'s':''} <small class="bdnt">au total</small> ›</button>`:`<span class="bdn"><b>${n}</b> séance${n>1?'s':''}</span>`}</div>
  ${nx?`<div class="bdp"><div><i style="width:${Math.min(100,(n-prev)/(nx[0]-prev)*100)}%"></i></div><small>${own?'Encore':'Plus que'} <b>${nx[0]-n}</b> séance${nx[0]-n>1?'s':''} avant <b>${nx[1]}</b> (${nx[0]})</small></div>`:'<p style="margin:8px 0 0;font-weight:700;color:var(--blue)">Tous les badges débloqués. Respect total.</p>'}
  <div class="bdgr">${BADGES.map(b=>`<div class="${n>=b[0]?'on':''}${own&&n>=b[0]?' bdsh':''}" title="${esc(b[4])}"${own&&n>=b[0]?` data-bshare="s:${b[0]}" role="button" aria-label="Partager le badge ${esc(b[1])}"`:''}>${medal(b,n>=b[0])}<small>${b[1]}</small></div>`).join('')}</div>${own&&cur?'<p class="bdhint">Touche un badge gagné pour le partager 📤</p>':''}${cur?`<p class="bdq">« ${esc(cur[4])} »</p>`:''}
- ${own?'<p style="margin:8px 0 0;color:var(--mute);font-size:13px">Une séance = un jour où tu as entré un score ou rempli ton carnet.</p>':''}</div>`}
+ ${own?'<p style="margin:8px 0 0;color:var(--mute);font-size:13px">Une séance = un jour où tu as entré un score, rempli ton carnet ou fait une séance importée de SugarWOD.</p>':''}</div>`}
 var HISTD='';
 function histData(){const id=S.session,D={},add=(d,o)=>{if(d)(D[d]=D[d]||[]).push(o)};(S.scores||[]).forEach(x=>{if(x.uid===id)add(x.date,{k:'s',x})});(S.logs||[]).forEach(l=>{if(l.uid===id)add(l.date,{k:'l',x:l})});
  let P={};try{P=PRS()||{}}catch(_){}Object.keys(P).forEach(k=>{if(!Array.isArray(P[k]))return;P[k].forEach(e=>{if(e&&e.imp==='sw')add(e.d,{k:'p',mv:k,x:e})})});return D}
