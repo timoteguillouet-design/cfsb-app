@@ -237,18 +237,7 @@
   },
   "2026-12-31": null,
   "2027-01-01": null,
-  "2027-01-02": {
-   "fmt": "",
-   "title": "BikeErg Watts",
-   "type": "other",
-   "cap": "",
-   "parts": [
-    {
-     "n": "WOD",
-     "t": "Every 4:00 × 5\nEffort BikeErg à watts soutenus (90 s max)\nPuis back-lever practice\n\nScore : ta meilleure moyenne de watts"
-    }
-   ]
-  },
+  "2027-01-02": null,
   "2027-01-03": null,
   "2027-01-04": {
    "fmt": "fortime",

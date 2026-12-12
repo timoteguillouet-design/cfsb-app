@@ -131,7 +131,7 @@ CARDIO["2026-12-14"]["timer"]={"type":"interval","irounds":8,"iwork":120,"irest"
 for d,c in CARDIO.items():
     if P.get(d): P[d]["more"]=(P[d].get("more") or [])+[c]
 # Box fermée (Timoté, 8 déc.) : pas de WOD
-for d in ["2026-12-31","2027-01-01"]:P[d]=None
+for d in ["2026-12-31","2027-01-01","2027-01-02"]:P[d]=None
 out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-12","from":"2026-12-14","to":"2027-01-04","wods":P}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
