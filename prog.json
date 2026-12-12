@@ -24,9 +24,15 @@
      "parts": [
       {
        "n": "WOD",
-       "t": "2 rounds :\nAMRAP 2' : KB swings\nAMRAP 2' : ski ou Echo bike\n\n2 rounds :\nAMRAP 2' : farmer carry (32/24 kg)\nAMRAP 2' : burpees target\n\n30'' de repos entre chaque AMRAP · 20 min\n\nScore : total de reps et de calories"
+       "t": "2 rounds :\nAMRAP 2' : KB swings\nAMRAP 2' : ski ou Echo bike\n\n2 rounds :\nAMRAP 2' : farmer carry (32/24 kg)\nAMRAP 2' : burpees target\n\n30'' de repos entre chaque AMRAP · 8 × 2' · 20 min\n\nScore : total de reps et de calories"
       }
-     ]
+     ],
+     "timer": {
+      "type": "interval",
+      "irounds": 8,
+      "iwork": 120,
+      "irest": 30
+     }
     }
    ]
   },
