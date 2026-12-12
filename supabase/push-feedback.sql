@@ -6,6 +6,7 @@
 --   • Pour chaque membre dont le challenge nutrition est actif
 --   • Seulement s'il n'a envoyé aucun feedback depuis 6 jours
 --   • Une seule fois par membre et par dimanche
+-- + notifications à chaque réponse sous un feedback (en bas du fichier)
 -- =====================================================================
 
 create or replace function public.push_fbremind() returns void
@@ -35,3 +36,47 @@ revoke execute on function public.push_fbremind() from public, anon, authenticat
 
 select cron.unschedule(jobid) from cron.job where jobname = 'cfsb-push-fbremind';
 select cron.schedule('cfsb-push-fbremind', '*/10 16-19 * * 0', $$select public.push_fbremind()$$);
+
+-- =====================================================================
+-- Réponses aux feedbacks de la semaine
+--   • Un coach répond → l'adhérent reçoit une notification
+--   • L'adhérent répond → son coach référent + les coachs qui ont déjà
+--     répondu sous ce feedback reçoivent une notification
+-- =====================================================================
+create or replace function public.push_on_fbrep() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare coach text; f jsonb; r jsonb; oldrep jsonb; dest uuid[];
+begin
+  if new.col <> 'chal' or tg_op <> 'UPDATE' or new.owner is null then return new; end if;
+  coach := coalesce(nullif(new.data->>'coach', ''), new.data->>'by');
+  for f in select e from jsonb_array_elements(case when jsonb_typeof(new.data->'fb') = 'array' then new.data->'fb' else '[]' end) e loop
+    select x->'rep' into oldrep from jsonb_array_elements(case when jsonb_typeof(old.data->'fb') = 'array' then old.data->'fb' else '[]' end) x
+     where x->>'id' = f->>'id' limit 1;
+    for r in select e2 from jsonb_array_elements(case when jsonb_typeof(f->'rep') = 'array' then f->'rep' else '[]' end) e2
+       where not exists (select 1 from jsonb_array_elements(case when jsonb_typeof(oldrep) = 'array' then oldrep else '[]' end) y
+                          where y->>'at' = e2->>'at' and y->>'by' = e2->>'by')
+    loop
+      if r->>'by' = new.owner::text then
+        select array_agg(distinct u::uuid) into dest from (
+          select coach as u
+          union select e3->>'by' from jsonb_array_elements(f->'rep') e3
+        ) t where u ~ '^[0-9a-f-]{36}$' and u <> new.owner::text;
+        if dest is not null then
+          perform public.push_send(dest, '💬 ' || coalesce(public.nu_first(new.owner), 'Un membre') || ' t''a répondu',
+            left(coalesce(r->>'txt', ''), 160), '/?nu=' || new.owner, 'fbrep-' || new.owner);
+        end if;
+      else
+        perform public.push_send(array[new.owner],
+          '💬 ' || coalesce(public.nu_first(nullif(r->>'by', '')::uuid), 'Ton coach') || ' a répondu à ton feedback',
+          left(coalesce(r->>'txt', ''), 160), '/?nu=' || new.owner, 'fbrep-' || new.owner);
+      end if;
+    end loop;
+  end loop;
+  return new;
+exception when others then
+  return new;   -- une notification ratée ne doit jamais bloquer l'enregistrement
+end $$;
+
+drop trigger if exists docs_push_fbrep on public.docs;
+create trigger docs_push_fbrep after update on public.docs
+for each row when (new.col = 'chal') execute function public.push_on_fbrep();
