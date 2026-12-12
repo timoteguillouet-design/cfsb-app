@@ -30,3 +30,9 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 
 ## WOD avec deux scores
 Quand un même WOD a deux scores (ex. temps + reps), NE PAS créer de workout supplémentaire. Garder une seule carte et ajouter `P[jour]["s2"]={"t":"reps"|"cal"|"m"|"kg"|"rounds","l":"libellé"}` : l'adhérent entre le score 1 (type du WOD) et le score 2 dans le même formulaire ; chaque score a son propre classement (deux classements sous la carte). Exception : une partie vraiment séparée (ex. 1RM après repos, liée aux PR) reste un workout à part.
+
+## Images des séances Cardio (coachs, depuis le 12/12)
+- Timoté veut aussi l'image de la séance Cardio (warm-up + séance) les jours où il y en a une, **juste sous l'image PROGRA BOX** dans l'espace coach.
+- Le doc Cardio n'est pas exportable en PDF : lire la vue `/mobilebasic` dans le navigateur, extraire les lignes du tableau de la semaine dans `prog/cardio_data.json` (texte, gras entre `**`), adapter `dates` et le titre dans `prog/cardio_img.py`, puis `python3 prog/cardio_img.py` depuis la racine du dépôt.
+- Fichiers : `progimg/cardio-AAAA-MM-JJ.jpg`, liste dans la clé `cardio` de `progimg/index.json` (img_make.py la conserve).
+- Pour l'instant : semaine du 14 au 17 décembre uniquement (Timoté).

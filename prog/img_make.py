@@ -42,7 +42,8 @@ for n,(p,y,t) in enumerate(heads):
   can=Image.new('RGB',(W,H),'white');yy=0
   for i in parts: can.paste(i,(0,yy));yy+=i.height
   can.save(f'{OUT}/{date}.jpg',quality=82,optimize=False);out[date]=f'progimg/{date}.jpg'
-old=set()
-try: old=set(json.load(open(f'{OUT}/index.json'))['dates'])
+J={}
+try: J=json.load(open(f'{OUT}/index.json'))
 except Exception: pass
-json.dump({'source':'PROGRA BOX','dates':sorted(old|set(out))},open(f'{OUT}/index.json','w'))
+J['source']='PROGRA BOX';J['dates']=sorted(set(J.get('dates',[]))|set(out))  # garde la clé 'cardio'
+json.dump(J,open(f'{OUT}/index.json','w'))
