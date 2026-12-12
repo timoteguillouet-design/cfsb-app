@@ -16,3 +16,8 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 - `prog/make.py` génère `prog.json` (`wods` : date → workout ou null).
 - L’appli (compte **admin**, à l’ouverture) lit `prog.json` et écrit les WODs dans la base pour les dates à partir d’aujourd’hui, sans toucher un jour où des scores existent déjà ni un jour déjà appliqué avec le même contenu.
 - Mise à jour hebdomadaire : modifier `prog/make.py`, lancer `python3 prog/make.py`, puis commit + push de `prog/make.py` et `prog.json` uniquement. **Ne jamais toucher à index.html** dans cette tâche (et ne jamais publier la version démo).
+
+## Images de la programmation complète (coachs)
+- Le 12/12, Timoté a demandé que les coachs voient, dans l'espace coach (calendrier), **l'image** de la séance complète du doc PROGRA BOX (warm-up, skills, WOD, focus), sans retranscription.
+- `prog/img_make.py` : exporter le doc en PDF (connecteur Drive, `download_file_content` en `application/pdf`) dans `progra.pdf`, adapter la liste `MAP` (titre de séance → date de l'appli, mêmes règles d'ordre que ci-dessus, titres les plus précis en premier), lancer le script : il découpe chaque séance (même sur plusieurs pages) en `img/AAAA-MM-JJ.jpg` + `img/index.json`.
+- Copier `img/*` dans `prog/img/` du dépôt, commit + push. L'appli (coachs et admins) lit `prog/img/index.json` et affiche l'image du jour sélectionné, agrandissable au toucher.
