@@ -116,9 +116,22 @@ P["2027-01-04"]=W("Row × Thrusters × Pull-ups","fortime","time",
  coach="SKILL PULL-UP 14–30 : kipping efficace, presser la barre au retour (kip et butterfly).\nSKILL THRUSTERS : garder la barre sur les clavicules jusqu’à l’extension.\nTEST : 200 m Row / 400 m bike · 10 thrusters (5/5) · 6 pull-ups (3/3).",
  focus="▸ Petites séries avant la perte de technique.\n▸ Garder le trajet de barre et l’amplitude des thrusters.",cap="10 min",
  more=[W("1RM Thruster","strength","load","8 min pour trouver ton 1RM thruster\n\nScore 2 : ta meilleure charge réussie (kg)",link={"k":"lift","mv":"Thruster","r":1})])
+# Séances CARDIO (doc « CARDIO & CORE ABS PROGRAMMATION », Timoté 12/12) : uniquement la partie SÉANCE, ajoutée en workout supplémentaire
+CARDIO={
+ "2026-12-14":W("Cardio · AMRAP intervals","amrap","reps",
+  "2 rounds :\nAMRAP 2' : KB swings\nAMRAP 2' : ski ou Echo bike\n\n2 rounds :\nAMRAP 2' : farmer carry (32/24 kg)\nAMRAP 2' : burpees target\n\n30'' de repos entre chaque AMRAP · 20 min\n\nScore : total de reps et de calories"),
+ "2026-12-15":W("Cardio · Team AMRAP 21","amrap","meters",
+  "Team of 2 · AMRAP 21'\nA : 3 × (10 plate ground-to-overhead + 5 burpees on plate) puis 20 wall-balls (≈ 3')\nB : max distance au ski / Echo bike / bike\nOn échange à chaque passage\n\nInter : 3 burpees + 15 WB · Déb : 6 + 3 + 12\n\nScore : distance totale de l'équipe (m)"),
+ "2026-12-16":W("Cardio · Negative split","fortime","time",
+  "For time · cap 20'\n2 rounds :\n1 000 m row\n20 burpees\n40 wall-balls\n60 sandbag / slamball lunges\n\nObjectif : negative split (meilleur temps au 2e round)\n\nScaling : 800 m · 15 burpees · 30 WB (inter) / 20 WB (déb) · 40 lunges (inter) ou sandbag squats / air lunges (déb)\n\nScore : temps total",cap="20 min"),
+ "2026-12-17":W("Cardio · AMRAP 25","amrap","rounds",
+  "AMRAP 25'\n5 double DB devil's press\n10 reverse lunge step-ups (2 × 15/10 kg)\n15 burpee box jumps\n20 cal bike\n\nObjectif : 4 à 6 rounds\n\nScore : rounds + reps"),
+}
+for d,c in CARDIO.items():
+    if P.get(d): P[d]["more"]=(P[d].get("more") or [])+[c]
 # Box fermée (Timoté, 8 déc.) : pas de WOD
 for d in ["2026-12-31","2027-01-01"]:P[d]=None
-out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-08","from":"2026-12-14","to":"2027-01-04","wods":P}
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-12","from":"2026-12-14","to":"2027-01-04","wods":P}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),sum(1 for v in P.values() if v))
