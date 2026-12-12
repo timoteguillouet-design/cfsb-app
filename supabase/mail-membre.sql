@@ -9,7 +9,11 @@ begin
   if k is null then return new; end if;
   adm := exists(select 1 from public.docs where col = 'members' and id = new.owner::text and data->>'role' = 'admin');
   em := nullif(new.data->>'to', '');
-  if adm and em is null and coalesce(new.data->>'toUid', '') <> '' then
+  -- tout membre peut s'envoyer SES données (à sa propre adresse de connexion uniquement)
+  if coalesce((new.data->>'toSelf')::boolean, false) then
+    select u.email into em from auth.users u where u.id = new.owner;
+    adm := true;
+  elsif adm and em is null and coalesce(new.data->>'toUid', '') <> '' then
     select u.email into em from auth.users u where u.id::text = new.data->>'toUid';
   end if;
   if adm and coalesce(em, '') ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
@@ -18,7 +22,7 @@ begin
     dest := jsonb_build_array(jsonb_build_object('email', 'crossfitsamarobriva@gmail.com', 'name', 'CrossFit Samarobriva'));
   end if;
   body := jsonb_build_object(
-    'sender',      jsonb_build_object('name', case when adm and (new.data ? 'to' or new.data ? 'toUid') then 'CrossFit Samarobriva' else 'Appli CFSB' end, 'email', 'crossfitsamarobriva@gmail.com'),
+    'sender',      jsonb_build_object('name', case when adm and (new.data ? 'to' or new.data ? 'toUid' or new.data ? 'toSelf') then 'CrossFit Samarobriva' else 'Appli CFSB' end, 'email', 'crossfitsamarobriva@gmail.com'),
     'to',          dest,
     'replyTo',     jsonb_build_object('email', coalesce(nullif(new.data->>'replyTo', ''), 'crossfitsamarobriva@gmail.com')),
     'subject',     coalesce(new.data->>'subject', '[App CFSB] Message'),
