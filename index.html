@@ -5616,7 +5616,7 @@ function wodBlock(i=0){
  <label for="sn">Note (facultatif)</label><input id="sn" maxlength="140" placeholder="Charge utilisée, ressenti…" value="${esc(mine?.note||'')}" enterkeyhint="go"></details>
  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="scClose">Annuler</button><button class="btn" style="margin-top:0">Valider</button></div>
  ${mine?(scDelAsk===mine.id?`<div class="semdel" role="alertdialog" aria-label="Confirmer la suppression"><b>Supprimer ton score ?</b><small>Il disparaîtra du classement, avec ses fist bumps et commentaires. Le record lié sera aussi retiré.</small><div class="row"><button type="button" class="ghost" id="scDelNo">Annuler</button><button type="button" class="btn semdelgo" data-scdel="${mine.id}">Supprimer</button></div></div>`:`<button type="button" class="lnk scdel" id="scDelAsk"><span class="scdi" aria-hidden="true">🗑️</span><u>Supprimer mon score</u></button>`):''}</form>`;
- return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="tag">${n>1?'Workout '+(i+1)+' / '+n:'WOD du jour'}</span><span class="wodd">${pd(S.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
+ return`<article class="card wodc"><div class="wodh"><div class="wodk"><span class="wodd">${S.date.slice(8)}.${S.date.slice(5,7)}.${S.date.slice(2,4)}</span></div><h1 class="wt">${esc(w.title)}</h1></div>
  ${((PS)=>PS.map(p=>`<div class="part">${PS.length>1?`<h3>${esc(p.n)}</h3>`:''}<pre style="margin-top:10px">${mvLink(esc(p.t))}</pre></div>`).join(''))(wodParts(w))}
  ${wtBtn(w,i)}${pctBlock(w)}${bmBlock(w,i,mine)}${lastBlock(w,i)}
  ${w.imgs&&w.imgs.length?`<div class="wimgs n${Math.min(w.imgs.length,2)}">${w.imgs.map((u,i)=>`<button data-wimg="${i}" data-wiw="${WA.indexOf(w)}" aria-label="Agrandir l'image ${i+1}"><img loading="lazy" decoding="async" src="${u}" alt="Image du WOD ${i+1}"></button>`).join('')}</div>`:''}
@@ -5635,7 +5635,7 @@ function assidView(){
 function lbView(){
  const sw='';lbMode='wod';
  const WA=WVL(S.date);if(!WA.length)return sw+wodBlock();
- return sw+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')+(S.date>=add(TODAY,-1)?dmBan():'')}
+ return sw+spBanner(S.date)+(S.date>=add(TODAY,-1)?pwBtn(S.date):'')+WA.map((w,i)=>lbOne(w,i,WA.length)).join('')}
 function dmBan(){const ym=ymOf(TODAY),u=sessUser()||{};if(u.dm&&u.dm[ym])return'';const c=dmOf(ym),left=Math.round((pd(ymAdd(ym,1)+'-01')-pd(TODAY))/864e5);return`<button type="button" class="dmban wide" data-dmban="1"><span class="i" aria-hidden="true">🔥</span><span><small>Défi du mois · ${left>1?'J-'+left:'dernier jour'}</small><b>${esc(c.n)}</b><em>Moins de 3 min · à faire en fin de séance</em></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}
 function pwBtn(d){const Z=preWodZones(d);return`<button type="button" class="pwb wide" data-prewod="${d}"><span class="i" aria-hidden="true">🔥</span><span><b>Mobilité pré-WOD · 5 min</b><small>Prépare ton corps au workout du jour</small></span></button>`}
 function lbOne(w,wi,wn){
