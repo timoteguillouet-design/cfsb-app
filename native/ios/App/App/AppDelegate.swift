@@ -3,6 +3,8 @@ import Capacitor
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Pas de fenêtre « Annuler la saisie » quand on secoue le téléphone (pendant un WOD avec le timer)
+        application.applicationSupportsShakeToEdit = false
         return true
     }
 
