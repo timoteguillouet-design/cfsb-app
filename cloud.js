@@ -117,20 +117,20 @@
     return rows;
   }
   async function loadAll() {
-    let rows, ghosts = [];
+    let rows, ghosts = [], sghosts = [];
     const lazy = cfg.lazy !== false;
     if (!lazy) rows = await fetchAll(() => sb.from('docs').select('col,id,data'));
     else {
       const me0 = uid(), co = cutoff();
       const base = await fetchAll(() => sb.from('docs').select('col,id,data').not('col', 'in', '(scores,logs)'));
       const meDoc = base.find(r => r.col === 'members' && r.id === me0), staff = meDoc && ['coach', 'admin'].includes((meDoc.data || {}).role);
-      const sc = await fetchAll(() => staff ? sb.from('docs').select('col,id,data').eq('col', 'scores')
-        : sb.from('docs').select('col,id,data').eq('col', 'scores').or(`owner.eq.${me0},data->>date.gte.${co}`));
+      const sc = await fetchAll(() => sb.from('docs').select('col,id,data').eq('col', 'scores').or(`owner.eq.${me0},data->>date.gte.${co}`));
       const lg = await fetchAll(() => sb.from('docs').select('col,id,data').eq('col', 'logs').or(`owner.eq.${me0},data->>date.gte.${co}`));
       rows = base.concat(sc, lg);
       if (staff) {
         try { const { data, error } = await sb.rpc('log_days', { p_before: co }); if (!error && Array.isArray(data)) ghosts = data; } catch (e) { console.warn('log_days', e); }
       }
+      try { const { data, error } = await sb.rpc('score_days', { p_before: co }); if (!error && Array.isArray(data)) sghosts = data; } catch (e) { console.warn('score_days', e); }
     }
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
     Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
@@ -138,6 +138,10 @@
     rows.forEach(r => { if (r.col === 'members') hidden(r.col, r.id, r.data); });   // repère d'abord le compte démo
     rows.forEach(r => { if (!KNOWN(r.col) || hidden(r.col, r.id, r.data)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
     // Jours d'activité anciens (coachs) : entrées fantômes, jamais renvoyées à la base
+    // Scores anciens des autres membres : format compact (stats justes), détail chargé à la demande
+    sghosts.forEach(([id, u, d, w, v, dv, sx, nb, ca]) => { if (!id || !u || HID.has(String(u))) return; const k = key('scores', String(id)); if (CL.snap.has(k)) return;
+      const o = { id: String(id), uid: u, date: d, val: v, div: dv || 'rx', sex: sx || 'H', note: '', bumps: Array(+nb || 0).fill(0), com: (ca || []).map(at => ({ at: at || null })), _lite: 1 };
+      if (w && +w) o.w = w; CFSB.S.scores.push(o); });
     ghosts.forEach(([u, d, i]) => { if (!u || !d || HID.has(String(u))) return; CFSB.S.logs.push({ id: 'gh:' + u + ':' + d + ':' + i, uid: u, date: d, imp: i || undefined, type: '', title: '', _lite: 1 }); });
     CFSB.S.events = CFSB.S.events || []; CFSB.S.partners = CFSB.S.partners || [];
   }
