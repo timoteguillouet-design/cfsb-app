@@ -4538,7 +4538,7 @@ function msList(k,q){const r=document.querySelector(`[data-msr="${k}"]`);if(!r)r
 document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.msq;if(k){MSEL[k]=null;msList(k,e.target.value)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-msp]');if(!b)return;e.preventDefault();e.stopPropagation();const[k,id]=b.dataset.msp.split('|');MSEL[k]=id;const i=document.querySelector(`[data-msq="${k}"]`);if(i)i.value=dn(id);const r=document.querySelector(`[data-msr="${k}"]`);if(r){r.innerHTML='';r.classList.remove('on')}},true);
 function chalStart(uid,start,coach){S.chal=(S.chal||[]).filter(x=>x.uid!==uid);S.chal.push({id:'chal-'+uid,uid,on:true,start:start||TODAY,by:S.session,coach:coach||S.session,notes:[],photos:[]});save();toast('Challenge nutrition activé pour '+dn(uid))}
-function chalDelete(uid){const L=(S.chal||[]).filter(x=>x.uid===uid);L.forEach(c=>[...(c.photos||[]),...(c.plans||[])].forEach(p=>{if(p.path&&window.CL&&CL.ibRemove)CL.ibRemove(p.path)}));S.chal=(S.chal||[]).filter(x=>x.uid!==uid);save();toast('Espace nutrition supprimé')}
+function chalDelete(uid){const L=(S.chal||[]).filter(x=>x.uid===uid);L.forEach(c=>[...(c.photos||[]),...(c.plans||[])].forEach(p=>{if(p.path&&window.CL&&CL.ibRemove)(!p.ref&&CL.ibRemove(p.path))}));S.chal=(S.chal||[]).filter(x=>x.uid!==uid);save();toast('Espace nutrition supprimé')}
 function chalEnd(uid){const c=chalOf(uid);if(!c)return;c.on=false;c.end=TODAY;save();toast('Challenge terminé')}
 function rdvDates(c){const I=ibOf(c.uid);const D=new Set([...(c.rdv||[]),...I.map(e=>e.date),...(c.photos||[]).map(p=>p.date),...(c.plans||[]).map(p=>p.date)].filter(Boolean));return[...D].sort()}
 function chalMarks(c){const D=rdvDates(c),I=ibOf(c.uid),n=Math.max(4,D.length+1);return Array.from({length:n},(_,k)=>{const d=D[k]||null,e=d?I.find(x=>x.date===d)||null:null;return[k?'RDV '+(k+1):'Départ',d,e]})}
@@ -4583,7 +4583,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ibq]
  if(D.msel){const[u,d]=D.msel.split('|');PHD[u]=d;CHV[u]=d;IBF[u]=Object.assign(IBF[u]||{},{d});shRefresh();return}
  if(D.ibq){const[u,d]=D.ibq.split('|');IBF[u]=Object.assign(IBF[u]||{},{d});PHD[u]=d;shRefresh();return}
  if(D.ibgo){const u=D.ibgo,f=IBF[u],c=chalOf(u),d=c?rdvSel(c):PHD[u];if(!f||!f.f||!d)return;b.disabled=true;b.textContent='Envoi…';if(await ibAdd(u,d,f.f)){delete IBF[u];toast('Bilan enregistré ✓')}shRefresh();return}
- if(D.phdel){const k='ph'+D.phdel;if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const c=chalOf(D.u);if(!c)return;const ph=(c.photos||[]).find(x=>x.id===D.phdel);c.photos=c.photos.filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)CL.ibRemove(ph.path);save();toast('Photo supprimée');shRefresh();return}
+ if(D.phdel){const k='ph'+D.phdel;if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const c=chalOf(D.u);if(!c)return;const ph=(c.photos||[]).find(x=>x.id===D.phdel);c.photos=c.photos.filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)(!ph.ref&&CL.ibRemove(ph.path));save();toast('Photo supprimée');shRefresh();return}
  if(D.phopen){const c=chalOf(D.u),ph=c&&(c.photos||[]).find(x=>x.id===D.phopen);if(!ph)return;const L=(c.photos||[]).filter(x=>x.date===ph.date);lbxOpen(L,L.indexOf(ph),D.u);return}});
 
 /* Plans alimentaires (semainier en photo ou PDF) déposés par le coach, rattachés à une date de bilan */
@@ -4598,7 +4598,7 @@ function plBlock(uid,st){const c=chalOf(uid);if(!c)return'';const d=rdvSel(c),L=
  ${L.length?`<div class="pll dthg">${L.map(p=>`<span class="plw dthw">${dth(p,`data-plopen="${p.id}" data-u="${uid}"`,(p.pdf?'📄 ':'🖼️ ')+pd(p.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))}${st?`<button type="button" class="nsibx" data-pldel="${p.id}" data-u="${uid}" aria-label="Supprimer">🗑️</button>`:''}</span>`).join('')}</div>${UP}`:UP?'':`<p class="nsno" style="margin-top:6px">${st?(d?'Aucun plan alimentaire pour ce rendez-vous.':'Aucun plan alimentaire déposé.'):'Aucun plan alimentaire pour l’instant.'}</p>`}`}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.plup)return;const u=t.dataset.plup,d=PHD[u]||TODAY,F=[...t.files];if(!F.length)return;const lb=t.closest('label');if(lb){lb.classList.add('busy');const sp=lb.querySelector('.plt');if(sp)sp.textContent='⏳ Envoi en cours…';else lb.firstChild.textContent='⏳ Envoi en cours… '}let n=0;for(const f of F){if(await plAdd(u,f,d))n++}toast(n?(n>1?n+' fichiers enregistrés ✓':'Plan alimentaire enregistré ✓'):'Rien n’a été enregistré');shRefresh()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-plopen],[data-pldel]');if(!b)return;const c=chalOf(b.dataset.u);if(!c)return;
- if(b.dataset.pldel){if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const p=(c.plans||[]).find(x=>x.id===b.dataset.pldel);c.plans=c.plans.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)CL.ibRemove(p.path);save();toast('Plan supprimé');shRefresh();return}
+ if(b.dataset.pldel){if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Supprimer ?';b.classList.add('ask');return}const p=(c.plans||[]).find(x=>x.id===b.dataset.pldel);c.plans=c.plans.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)(!p.ref&&CL.ibRemove(p.path));save();toast('Plan supprimé');shRefresh();return}
  const p=(c.plans||[]).find(x=>x.id===b.dataset.plopen);if(!p)return;const u=await bvUrl(p);if(u)window.open(u,'_blank')});
 
 /* Visionneuse photo plein écran */
@@ -4660,7 +4660,7 @@ const CHP={};let chT=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdvdel]');if(!b)return;e.preventDefault();e.stopPropagation();const[u,d]=b.dataset.rdvdel.split('|'),c=chalOf(u);if(!c||!d)return;
  const I=(S.inbody||[]).filter(x=>x.uid===u&&x.date===d),P=(c.photos||[]).filter(x=>x.date===d),L=(c.plans||[]).filter(x=>x.date===d),n=I.length+P.length+L.length;
  if(!(b.classList.contains('chmx')&&!n)&&b.dataset.cf!=='1'){b.dataset.cf='1';b.classList.add('ask');b.textContent=n?`Confirmer : supprimer le RDV et ${n} élément${n>1?'s':''} (${[I.length?I.length+' InBody':'',P.length?P.length+' photo'+(P.length>1?'s':''):'',L.length?L.length+' plan'+(L.length>1?'s':''):''].filter(Boolean).join(', ')})`:'Confirmer l’annulation du rendez-vous';return}
- const rm=x=>{if(x&&x.path&&window.CL&&CL.ibRemove)CL.ibRemove(x.path)};
+ const rm=x=>{if(x&&x.path&&window.CL&&CL.ibRemove)(!x.ref&&CL.ibRemove(x.path))};
  c.rdv=(c.rdv||[]).filter(x=>x!==d);c.photos=(c.photos||[]).filter(x=>x.date!==d);c.plans=(c.plans||[]).filter(x=>x.date!==d);P.forEach(rm);L.forEach(rm);
  const ids=new Set(I.map(x=>x.id));S.inbody=(S.inbody||[]).filter(x=>!ids.has(x.id));I.forEach(rm);
  PHD[u]='';save();toast('Rendez-vous supprimé');shRefresh()},true);
@@ -5035,7 +5035,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.id==='chNoteGo'){const v=$('chNote').value.trim();if(!v)return;const c=chalOf(u);c.notes=(c.notes||[]).concat(Object.assign({id:'n'+Date.now().toString(36),at:Date.now(),by:S.session,txt:v},t.dataset.rdv?{rdv:t.dataset.rdv}:{}));save();render();toast('Conseil publié');return}
  if(t.dataset&&t.dataset.chdel){if(!confirmTwice())return;const c=chalOf(u);c.notes=c.notes.filter(n=>n.id!==t.dataset.chdel);save();render();return}
  if(t.dataset&&t.dataset.chibdel){if(!confirmTwice())return;ibDel(t.dataset.chibdel);render();return}
- if(t.dataset&&t.dataset.chpdel){if(!confirmTwice())return;const c=chalOf(u),p=c.photos.find(x=>x.id===t.dataset.chpdel);c.photos=c.photos.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)CL.ibRemove(p.path);save();render();return}
+ if(t.dataset&&t.dataset.chpdel){if(!confirmTwice())return;const c=chalOf(u),p=c.photos.find(x=>x.id===t.dataset.chpdel);c.photos=c.photos.filter(x=>x!==p);if(p&&p.path&&window.CL&&CL.ibRemove)(!p.ref&&CL.ibRemove(p.path));save();render();return}
  if(t.dataset&&t.dataset.tg&&t.closest('#chTag')){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.id==='chPGo'){t.disabled=true;const tg=document.querySelector('#chTag .on').dataset.tg,ok=await chalAddPhoto(u,$('chPF').files[0],tg,$('chPD').value);t.disabled=false;if(ok)render();return}
  if(t.id==='chIGo'){t.disabled=true;const ok=await ibAdd(u,$('chID').value,$('chIF').files[0]);t.disabled=false;if(ok)render();return}
@@ -6701,7 +6701,7 @@ function nsBind(el){
   if(D.nsdo==='close'){nsClose();return}
   if(D.nsdo==='start'){const u=MSEL.new;if(!u){toast('Choisis d’abord un membre');$('nsNewQ')&&$('nsNewQ').focus();return}MSEL.new=null;chalStart(u,$('nsNewD').value||TODAY,$('nsNewC')&&$('nsNewC').value);nsDraw();return}
   if(D.nsdelsp){if(!bossOk())return;const k='sp'+D.nsdelsp;if(NS.ask!==k){NS.ask=k;nsDraw();return}NS.ask=null;chalDelete(D.nsdelsp);nsDraw();return}
-  if(D.nsphdel){const k='ph'+D.nsphdel;if(NS.ask!==k){NS.ask=k;nsDraw();return}NS.ask=null;const c=chalOf(D.u);if(c){const ph=(c.photos||[]).find(x=>x.id===D.nsphdel);c.photos=(c.photos||[]).filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)CL.ibRemove(ph.path);save();toast('Photo supprimée')}nsDraw();return}
+  if(D.nsphdel){const k='ph'+D.nsphdel;if(NS.ask!==k){NS.ask=k;nsDraw();return}NS.ask=null;const c=chalOf(D.u);if(c){const ph=(c.photos||[]).find(x=>x.id===D.nsphdel);c.photos=(c.photos||[]).filter(x=>x!==ph);if(ph&&ph.path&&window.CL&&CL.ibRemove)(!ph.ref&&CL.ibRemove(ph.path));save();toast('Photo supprimée')}nsDraw();return}
   if(D.nsibdel){const k='ib'+D.nsibdel;if(NS.ask!==k){NS.ask=k;nsDraw();return}NS.ask=null;ibDel(D.nsibdel);nsDraw();return}
   if(D.nspi){const p=D.nspo;let u=p?(nsUrl[p]||chalUrl[p]):null;if(!u&&p&&window.CL&&CL.ibOpen)u=await CL.ibOpen(p);if(!u){const c=chalOf(D.u),ph=c&&(c.photos||[]).find(x=>x.id===D.nspi);u=ph&&ph.file}if(u)window.open(u,'_blank');return}
   if(D.chal){nsClose();return}
