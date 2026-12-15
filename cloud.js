@@ -60,7 +60,7 @@
     const out = new Map();
     const put = (col, id, owner, data) => { if (id == null || id === '') return; out.set(key(col, String(id)), { col, id: String(id), owner, data: strip(col, data) }); };
     for (const [col, own] of Object.entries(ARR)) {
-      (CFSB.S[col] || []).forEach(d => { if (d && d.id != null) put(col, d.id, own ? (own(d) || uid()) : null, d); });
+      (CFSB.S[col] || []).forEach(d => { if (d && d.id != null && !d._lite) put(col, d.id, own ? (own(d) || uid()) : null, d); });
     }
     for (const [col, own] of Object.entries(MAP)) {
       Object.entries(CFSB.S[col] || {}).forEach(([k, d]) => put(col, k, own ? own(k) : null, d));
@@ -99,22 +99,73 @@
     }
   }
 
-  async function loadAll() {
+  // Chargement : tout son propre historique + les scores et carnets de la box des LAZY_DAYS derniers jours.
+  // Au-delà : à la demande (CL.loadDay, CL.loadUser). Coachs : tous les scores + jours d'activité compacts.
+  const LAZY_DAYS = 60;
+  const cutoff = () => { const d = new Date(Date.now() - LAZY_DAYS * 864e5); return d.toISOString().slice(0, 10); };
+  CL.cutoff = cutoff;
+  CL.full = new Set(); CL.days = new Set();
+  async function fetchAll(q) {
     const rows = []; let from = 0;
     for (;;) {
-      const { data, error } = await sb.from('docs').select('col,id,data').order('col').order('id').range(from, from + 999);
+      const { data, error } = await q().order('col').order('id').range(from, from + 999);
       if (error) throw error;
       rows.push(...data);
       if (data.length < 1000) break;
       from += 1000;
     }
+    return rows;
+  }
+  async function loadAll() {
+    let rows, ghosts = [];
+    const lazy = cfg.lazy !== false;
+    if (!lazy) rows = await fetchAll(() => sb.from('docs').select('col,id,data'));
+    else {
+      const me0 = uid(), co = cutoff();
+      const base = await fetchAll(() => sb.from('docs').select('col,id,data').not('col', 'in', '(scores,logs)'));
+      const meDoc = base.find(r => r.col === 'members' && r.id === me0), staff = meDoc && ['coach', 'admin'].includes((meDoc.data || {}).role);
+      const sc = await fetchAll(() => staff ? sb.from('docs').select('col,id,data').eq('col', 'scores')
+        : sb.from('docs').select('col,id,data').eq('col', 'scores').or(`owner.eq.${me0},data->>date.gte.${co}`));
+      const lg = await fetchAll(() => sb.from('docs').select('col,id,data').eq('col', 'logs').or(`owner.eq.${me0},data->>date.gte.${co}`));
+      rows = base.concat(sc, lg);
+      if (staff) {
+        try { const { data, error } = await sb.rpc('log_days', { p_before: co }); if (!error && Array.isArray(data)) ghosts = data; } catch (e) { console.warn('log_days', e); }
+      }
+    }
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
     Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
-    CL.snap.clear();
+    CL.snap.clear(); CL.full = new Set([uid()]); CL.days = new Set();
     rows.forEach(r => { if (r.col === 'members') hidden(r.col, r.id, r.data); });   // repère d'abord le compte démo
     rows.forEach(r => { if (!KNOWN(r.col) || hidden(r.col, r.id, r.data)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
+    // Jours d'activité anciens (coachs) : entrées fantômes, jamais renvoyées à la base
+    ghosts.forEach(([u, d, i]) => { if (!u || !d || HID.has(String(u))) return; CFSB.S.logs.push({ id: 'gh:' + u + ':' + d + ':' + i, uid: u, date: d, imp: i || undefined, type: '', title: '', _lite: 1 }); });
     CFSB.S.events = CFSB.S.events || []; CFSB.S.partners = CFSB.S.partners || [];
   }
+
+  // Historique complet d'un membre (profil, carnet côté coach, suivi nutrition)
+  CL.loadUser = async u => {
+    u = String(u || ''); if (!u || CL.full.has(u) || cfg.lazy === false) return 0;
+    CL.full.add(u);
+    try {
+      const rows = await fetchAll(() => sb.from('docs').select('col,id,data').in('col', ['scores', 'logs']).eq('owner', u));
+      CFSB.S.logs = (CFSB.S.logs || []).filter(l => !(l._lite && String(l.uid) === u));
+      let n = 0;
+      rows.forEach(r => { if (hidden(r.col, r.id, r.data)) return; const k = key(r.col, r.id); if (CL.snap.has(k)) return; apply(r.col, r.id, r.data, false); CL.snap.set(k, J(r.data)); n++; });
+      return n || 1;
+    } catch (e) { CL.full.delete(u); console.warn('loadUser', e); return 0; }
+  };
+  // Classement d'une date ancienne
+  CL.loadDay = async d => {
+    if (!d || cfg.lazy === false || d >= cutoff() || CL.days.has(d)) return 0;
+    CL.days.add(d);
+    try {
+      const rows = await fetchAll(() => sb.from('docs').select('col,id,data').eq('col', 'scores').eq('data->>date', d));
+      let n = 0;
+      rows.forEach(r => { if (hidden(r.col, r.id, r.data)) return; const k = key(r.col, r.id); if (CL.snap.has(k)) return; apply(r.col, r.id, r.data, false); CL.snap.set(k, J(r.data)); n++; });
+      if (n) rerender();
+      return n;
+    } catch (e) { CL.days.delete(d); console.warn('loadDay', e); return 0; }
+  };
 
   function rerender() {
     const a = document.activeElement;
