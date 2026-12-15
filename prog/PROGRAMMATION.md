@@ -11,6 +11,7 @@ Source : Google Doc « PROGRA BOX » (id 1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQ
 - **Uniquement les WODs** : jamais de stimulus, versions, échauffement, skills, logistique, focus, notes de coaching ni accessoires. Seule la partie « WOD » est saisie (workout complet, charges F/H au format 29/43 kg, cap, ligne « Score : … »). S’il y a plusieurs WODs dans la journée, mettre plusieurs workouts (le 2e et suivants dans `more`) ; s’il n’y en a qu’un, un seul.
 - Un workout par score : un 2e score (reps, 1RM…) va dans `more`. Les tests de charge sont reliés aux records avec `link: {k:'lift', mv:'<nom exact de MOVES>', r:<reps>}`.
 - Types de score : time, rounds, reps, load, cal, meters, other, check, none. Formats : fortime, amrap, emom, strength, max, tabata, "".
+- AMRAP (règle de Timoté, 15/12) : AMRAP en tours (plusieurs mouvements qui se répètent) → type `rounds` : l'adhérent a deux cases, rounds et reps. AMRAP sans tours (un seul mouvement, ou total de reps / calories) → type `reps` (ou `cal`) : une seule case.
 
 ## Fonctionnement
 - `prog/make.py` génère `prog.json` (`wods` : date → workout ou null).
