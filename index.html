@@ -6384,7 +6384,7 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  const es=t.closest('[data-ers]');if(es&&TM){const r=+es.dataset.ers;TM.sel=(r===emCur()&&!TM.done)||TM.sel===r?null:r;emDraw();return}}
  if(t.id==='tround'&&TM&&!TM.done){TM.rounds++;beep(1200,.06);tDraw();return}if(t.id==='trminus'&&TM&&!TM.done){if(TM.rounds>0){TM.rounds--;beep(500,.08);tDraw();toast('Round retiré : '+TM.rounds)}return}
  if(t.id==='tstop'&&TM){TM.final=TM.segT;TM.done=true;beep(990,.6);tNatCancel();tUnlock();tDraw();return}
- if(t.id==='tback'){TMH=true;render();scrollTo(0,0);return}if(t.id==='tquit'){clearInterval(tmTick);tNatCancel();tUnlock();TM=null;render();return}
+ if(t.id==='tback'){TMH=true;render();scrollTo(0,0);return}if(t.id==='tquit'){if(TM&&!TM.done&&!confirm('Quitter le timer ? Le chrono en cours sera arrêté.'))return;clearInterval(tmTick);tNatCancel();tUnlock();TM=null;render();return}
  if(d.gm){gateMode=d.gm;render();return}
  if(d.elog){logEdit=d.elog;LGB=null;LGBK=null;LGD=null;render();const f=$('logF');f&&f.scrollIntoView({behavior:'smooth'});return}
  if(d.dlog){const id=d.dlog;askDel('Supprimer cette séance ?','Elle sera retirée de ton carnet d’entraînement.',()=>{S.logs=S.logs.filter(l=>l.id!==id);if(logEdit===id)logEdit=null;render();toast('Séance supprimée')});return}
