@@ -76,6 +76,14 @@
     return doc.owner === uid() || isStaff();
   }
 
+  // Compte de démonstration des vérificateurs Apple/Google : invisible pour tout le monde sauf lui-même
+  const HID = new Set();
+  function hidden(col, id, data) {
+    if (col === 'members' && data && data.prenom === 'Démo' && data.nom === 'App Review' && String(id) !== String(uid())) { HID.add(String(id)); return true; }
+    if (!HID.size || !data || !ARR[col] || col === 'members') return false;
+    try { return HID.has(String(ARR[col](data))); } catch (e) { return false; }
+  }
+
   // Document reçu -> état S
   function apply(col, id, data, del) {
     if (ARR[col] !== undefined) {
@@ -103,7 +111,8 @@
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
     Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
     CL.snap.clear();
-    rows.forEach(r => { if (!KNOWN(r.col)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
+    rows.forEach(r => { if (r.col === 'members') hidden(r.col, r.id, r.data); });   // repère d'abord le compte démo
+    rows.forEach(r => { if (!KNOWN(r.col) || hidden(r.col, r.id, r.data)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
     CFSB.S.events = CFSB.S.events || []; CFSB.S.partners = CFSB.S.partners || [];
   }
 
@@ -126,7 +135,7 @@
     const { data, error } = await sb.from('docs').select('col,id,data').gt('updated_at', since).limit(2000);
     if (error || !data || !data.length) return;
     let ch = false;
-    data.forEach(r => { if (!KNOWN(r.col)) return; const k = key(r.col, r.id), j = J(r.data); if (CL.snap.get(k) === j) return; CL.snap.set(k, j); apply(r.col, r.id, clone(r.data), false); ch = true; });
+    data.forEach(r => { if (!KNOWN(r.col) || hidden(r.col, r.id, r.data)) return; const k = key(r.col, r.id), j = J(r.data); if (CL.snap.get(k) === j) return; CL.snap.set(k, j); apply(r.col, r.id, clone(r.data), false); ch = true; });
     if (ch) rerender();
   }
   CL.catchUp = catchUp;
@@ -141,6 +150,7 @@
     sb.channel('docs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
       const row = p.eventType === 'DELETE' ? p.old : p.new;
       if (!row || !row.col || !KNOWN(row.col)) return;
+      if (p.eventType !== 'DELETE' && hidden(row.col, row.id, row.data)) return;
       const k = key(row.col, row.id);
       if (p.eventType === 'DELETE') { CL.snap.delete(k); apply(row.col, row.id, null, true); }
       else {
