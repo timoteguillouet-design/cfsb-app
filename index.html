@@ -7145,7 +7145,7 @@ function prBackLbl(){const n=NAVBACK;if(!n||n.to!=='pr:'+prSel)return'Tous les m
 var TEAMSEL=null;
 function teamInner(){const L=(TEAMSEL||[]);return`${L.map(u=>`<span class="tmc">${av(u,26)}<b>${esc(dn(u))}</b><button type="button" data-tmdel="${u}" aria-label="Retirer ${esc(dn(u))}">✕</button></span>`).join('')}
  ${L.length<2?`<input id="tmq" autocomplete="off" placeholder="${L.length?'Ajouter un 3e équipier…':'Ajouter un partenaire…'}" aria-label="Chercher un partenaire"><div class="tmsug" id="tmsug"></div>`:''}`}
-function isTeamW(w){try{const tx=String(w.title||'')+' '+(w.parts||[]).map(p=>(p.n||'')+' '+(p.t||'')).join(' ');return/partenaire|partner|\bteams?\b|binôme|trinôme|par équipe|en équipe/i.test(tx)}catch(e){return false}}
+function isTeamW(w){try{const tx=String(w.title||'')+' '+(w.parts||[]).map(p=>(p.n||'')+' '+(p.t||'')).join(' ');return/partenaire|partner|\bteams?\b|binôme|trinôme|trio|par équipes?|en équipes?|équipes? de \d|\bà (2|3|4|deux|trois|quatre)\b/i.test(tx)}catch(e){return false}}
 function teamUI(mine){if(TEAMSEL===null)TEAMSEL=mine&&Array.isArray(mine.team)?mine.team.filter(u=>u!==S.session):[];return`<label>En équipe <small style="font-weight:500;color:var(--mute)">· binôme ou trinôme (facultatif)</small></label><div class="tmbox" id="tmBox">${teamInner()}</div><p class="tmn">Le score sera ajouté à tes équipiers. Ils pourront le modifier.</p>`}
 function teamRefresh(){const b=document.getElementById('tmBox');if(b){b.innerHTML=teamInner();const q=document.getElementById('tmq');q&&q.focus()}}
 document.addEventListener('input',e=>{if(e.target.id!=='tmq')return;const q=e.target.value.trim().toLowerCase(),g=document.getElementById('tmsug');if(!g)return;if(q.length<1){g.innerHTML='';return}
