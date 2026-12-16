@@ -17,7 +17,7 @@
   const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp'];
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
-  const PROT = { scores: ['com', 'bumps'], seeks: ['asks'] };
+  const PROT = { scores: ['com', 'bumps', 'clk'], seeks: ['asks'] };
   // Champs-listes fusionnés à l'enregistrement (jamais écrasés par un appareil pas à jour)
   const MERGE = { chal: ['photos', 'plans', 'notes', 'rdv', 'mes', 'fb'] };
   const idOf = x => (x && typeof x === 'object' && x.id) ? 'i:' + x.id : 'v:' + J(x);
