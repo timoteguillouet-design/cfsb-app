@@ -51,7 +51,14 @@ details.ness{border-top:1px solid #eef1f6;padding:10px 0}details.ness:first-of-t
 .dbar{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:14px;background:#fff7dd;border:1px solid #f3dd8c;font-size:14px}.dbar button{flex:none;border:0;border-radius:999px;background:#0f2a57;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:8px 12px;cursor:pointer}
 .swex{display:grid;gap:4px;margin:4px 0 8px;padding:10px;border-radius:10px;background:#fff;font-size:14px}.swex small{color:var(--mute)}
 .hist2 .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #eef1f6}.hist2 .hrow:first-child{border-top:0}.hist2 small{color:var(--mute)}.wphist h3{margin:0 0 8px;font-size:16px}.wphist p{margin:0;font-size:14.5px;line-height:1.5}.wphist small{display:block;margin-top:10px;color:var(--mute);font-style:italic}.wpobj{margin-top:8px!important;font-size:13px!important}
-.dmvnote{display:block;margin-top:8px;color:var(--mute);text-align:center}.wprep>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.wprep>summary::-webkit-details-marker{display:none}.wprep>summary>span{font-size:26px}.wprep>summary div{flex:1;display:flex;flex-direction:column}.wprep>summary b{font-size:17px}.wprep>summary small{color:var(--mute)}.wprep>summary i{font-style:normal;font-size:22px;color:var(--mute);transition:transform .2s}.wprep[open]>summary i{transform:rotate(90deg)}.wpst{margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--bg2,#f4f6fa)}.wpst p{margin:6px 0 0;font-size:14px}.wpb{display:inline-block;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff;background:#0f1b3d}.wp-court{background:#e1261c}.wp-moyen{background:#d97706}.wp-long{background:#1d6fd6}.wps{margin-top:14px}.wps h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.wps h4>span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:#0f1b3d;color:#fff;font-size:12.5px}.wps h4 small{color:var(--mute);font-weight:500}.wps p,.wps li{font-size:14px;line-height:1.45;margin:0}.wps ul{margin:0;padding-left:18px}.wps li+li{margin-top:4px}.wpnote{display:block;margin-top:14px;color:var(--mute)}html[data-theme=dark] .wpst{background:rgba(255,255,255,.06)}html[data-theme=dark] .wps h4>span{background:#2b3c5e}
+.dmvnote{display:block;margin-top:8px;color:var(--mute);text-align:center}#dmam{position:fixed;inset:0;z-index:9650;background:#05080f;display:flex;align-items:center;justify-content:center}
+.dmabox{position:relative;height:100%;max-height:100dvh;aspect-ratio:9/16;max-width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dmabox canvas,.dmabox video{width:100%;height:auto;max-height:calc(100dvh - 70px);object-fit:contain;border-radius:14px}
+.dmax{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px}
+.dmabt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px}.dmabt .btn,.dmabt .ghost{margin:0;width:auto;min-height:44px;padding:0 16px}.dmabt .ghost{color:#fff;border-color:rgba(255,255,255,.4)}.dmarec{color:#fff;margin:0}
+.dmaban{display:flex!important;align-items:center;gap:14px;text-align:left;border:0!important;color:#fff!important;background:linear-gradient(135deg,#0b0903,#4a3300 70%,#8a6400)!important;cursor:pointer}
+.dmaban .dmab1{font-size:42px}.dmaban small{display:block;color:#ffd24a;font-weight:600}.dmaban b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;text-transform:uppercase;line-height:1.05;margin:2px 0}.dmaban em{font-style:normal;font-size:14px;opacity:.85}
+.wprep>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.wprep>summary::-webkit-details-marker{display:none}.wprep>summary>span{font-size:26px}.wprep>summary div{flex:1;display:flex;flex-direction:column}.wprep>summary b{font-size:17px}.wprep>summary small{color:var(--mute)}.wprep>summary i{font-style:normal;font-size:22px;color:var(--mute);transition:transform .2s}.wprep[open]>summary i{transform:rotate(90deg)}.wpst{margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--bg2,#f4f6fa)}.wpst p{margin:6px 0 0;font-size:14px}.wpb{display:inline-block;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff;background:#0f1b3d}.wp-court{background:#e1261c}.wp-moyen{background:#d97706}.wp-long{background:#1d6fd6}.wps{margin-top:14px}.wps h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.wps h4>span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:#0f1b3d;color:#fff;font-size:12.5px}.wps h4 small{color:var(--mute);font-weight:500}.wps p,.wps li{font-size:14px;line-height:1.45;margin:0}.wps ul{margin:0;padding-left:18px}.wps li+li{margin-top:4px}.wpnote{display:block;margin-top:14px;color:var(--mute)}html[data-theme=dark] .wpst{background:rgba(255,255,255,.06)}html[data-theme=dark] .wps h4>span{background:#2b3c5e}
 .hdet{border-top:1px solid #eef1f6}.hdet:first-child{border-top:0}.hist2 .hdet>summary.hrow{border-top:0;cursor:pointer;list-style:none}.hdet>summary::-webkit-details-marker{display:none}.hmore{display:block;margin-top:3px;color:var(--red,#e1261c)!important;font-weight:600}.hdet[open] .hmore{opacity:.6}.hsets{list-style:none;margin:0 0 10px;padding:8px 10px;background:var(--bg2,#f4f6fa);border-radius:12px}.hsets li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}.hsets li+li{border-top:1px dashed #dde2ec}.hsets li span{color:var(--mute);min-width:62px}.hsets li em{margin-left:auto;font-style:normal;font-size:12.5px;color:#1f8a4c}.hsets li.ko b{text-decoration:line-through;opacity:.6}.hsets li.ko em{color:#b3261e}html[data-theme=dark] .hsets{background:rgba(255,255,255,.06)}html[data-theme=dark] .hdet{border-color:#384b6b}
 
 .vtag{display:inline-block;margin:4px 0 0;padding:3px 10px;border-radius:999px;background:#eef4fc;color:#123f86;font-size:13px;font-weight:700}
@@ -5274,7 +5281,7 @@ document.addEventListener('click',e=>{const op=e.target.closest('[data-dmopen]')
  u.dm=u.dm||{};const old=u.dm[ym];if(old&&!dmBetter(c,v,+old.v)&&!dmEdit){toast('Ton meilleur score est déjà enregistré');return}
  if(old&&!dmBetter(c,v,+old.v)){dmEdit=false;render();toast('On garde ton meilleur score : '+dmFmt(c,+old.v));return}
  u.dm[ym]={v,at:Date.now()};dmEdit=false;dmSx=u.sexe==='F'?'F':'H';save();render();const r=dmRank(ym,dmSx).findIndex(x=>x.id===S.session);toast(old?'Nouveau meilleur score 💪':'Score enregistré 💪');if(r===0)setTimeout(()=>celebrate('1re place !','Tu prends la tête du défi du mois. Défends-la jusqu’à la fin du mois 🔥'),300)});
-function boxView(){return dmCard()+evView()+`<div class="card wide boxhero"><img loading="lazy" decoding="async" src="cfsb-10ans.jpg" alt="CFSB, 10 ans : ça change la vie. CrossFit Samarobriva"></div>`}
+function boxView(){return dmaBan()+dmCard()+evView()+`<div class="card wide boxhero"><img loading="lazy" decoding="async" src="cfsb-10ans.jpg" alt="CFSB, 10 ans : ça change la vie. CrossFit Samarobriva"></div>`}
 function socView(){return quickLinks()+hoursCard()+contactView()+reviewCard()}
 function ctaOff(){const c=document.getElementById('ctaS');if(c)c.classList.remove('on')}
 let ctaObs=null;
@@ -5990,9 +5997,9 @@ const dmvE=t=>t<0?0:t>1?1:1-Math.pow(1-t,3),dmvB=t=>{if(t<=0)return 0;if(t>=1)re
 const DMVT=[ // un design par mois : dégradé, motif, couleur d'accent
  {a:'#0d2a4a',b:'#2f6fa8',k:'#9fd8ff',p:'snow'},{a:'#3a0a1c',b:'#9b1d3c',k:'#ff8fab',p:'diag'},{a:'#06302b',b:'#11806f',k:'#7cf0c8',p:'hex'},{a:'#24124a',b:'#5b34a8',k:'#c8a6ff',p:'rings'},
  {a:'#3d1206',b:'#d4561c',k:'#ffd166',p:'rays'},{a:'#02303d',b:'#0b8fa8',k:'#8ff3ff',p:'waves'},{a:'#0b1d5a',b:'#c0182b',k:'#ffffff',p:'tri'},{a:'#2a1d00',b:'#b8860b',k:'#ffe28a',p:'dots'},
- {a:'#0b1428',b:'#1b3a73',k:'#6db6ee',p:'diag'},{a:'#120d08',b:'#a8420c',k:'#ff9f45',p:'zig'},{a:'#151a22',b:'#3a4658',k:'#e1261c',p:'plates'},{a:'#0a2a1a',b:'#7a1020',k:'#ffd700',p:'stars'}];
+ {a:'#0b1428',b:'#1b3a73',k:'#6db6ee',p:'diag'},{a:'#120d08',b:'#a8420c',k:'#ff9f45',p:'zig'},{a:'#151a22',b:'#3a4658',k:'#e1261c',p:'plates'},{a:'#0a2a1a',b:'#7a1020',k:'#ffd700',p:'stars'},{a:'#0b0903',b:'#4a3300',k:'#ffd24a',p:'stars'}];
 let DMVK='#6db6ee';
-function dmvBg(g,W,H,T,mi){const th=DMVT[(mi==null?11:mi)%12];DMVK=th.k;const gr=g.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,th.a);gr.addColorStop(1,th.b);g.fillStyle=gr;g.fillRect(0,0,W,H);
+function dmvBg(g,W,H,T,mi){const th=DMVT[(mi==null?11:mi)%DMVT.length];DMVK=th.k;const gr=g.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,th.a);gr.addColorStop(1,th.b);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.save();g.globalAlpha=.09;g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=3;const P=th.p;
  if(P==='diag'){for(let x=-H;x<W;x+=90){const o=(T*30)%90;g.beginPath();g.moveTo(x+o,0);g.lineTo(x+o+H*.6,H);g.stroke()}}
  else if(P==='snow'){g.globalAlpha=.22;for(let i=0;i<90;i++){const x=(i*137.5)%W+Math.sin(T+i)*20,y=((i*271)%H+T*(40+(i%5)*18))%H,r=2+(i%4)*2;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
@@ -6079,6 +6086,64 @@ function tWkVal(){if(!TM||!TM.done)return null;if(TC.type==='fortime'&&TM.final!
 function tWkGo(v){const k=TC.wk;if(!k)return;if(TM&&TM.done){clearInterval(tmTick);try{tNatCancel();tUnlock()}catch(x){}TM=null}S.tab='pr';profile=false;meSub='';prSel=null;prCat=k.c;wkSel={c:k.c,i:k.i};if(!TM)TC.wk=null;render();
  if(v){setTimeout(()=>{const f=document.getElementById('wv');if(f){f.value=v;f.scrollIntoView({block:'center',behavior:'smooth'});try{f.focus({preventScroll:true})}catch(x){}toast('Ton résultat ('+v+') est prêt : vérifie puis enregistre')}else scrollTo(0,0)},60)}else scrollTo(0,0)}
 function tWkDone(){if(!TC.wk)return;const v=tWkVal();setTimeout(()=>{if(TC.wk&&TM&&TM.done&&document.getElementById('trun'))tWkGo(v)},2500)}
+/* ===== Classement annuel des défis du mois : points par place + bonus de participation, vidéo consultable en janvier ===== */
+const DMA_PTS=[25,18,15,12,10,8,6,4,2,1],DMA_BONUS=3;
+function dmaRank(year,sx){const R={};for(let m=1;m<=12;m++){const ym=year+'-'+String(m).padStart(2,'0'),L=dmRank(ym,sx);L.forEach((x,i)=>{const r=R[x.id]||(R[x.id]={id:x.id,v:0,n:0,w:0,best:99});r.v+=(DMA_PTS[i]||0)+DMA_BONUS;r.n++;if(i===0)r.w++;r.best=Math.min(r.best,i+1)})}
+ return Object.values(R).sort((a,b)=>b.v-a.v||b.w-a.w||b.n-a.n||a.best-b.best)}
+function dmaMonths(year){let k=0,t=0;for(let m=1;m<=12;m++){const ym=year+'-'+String(m).padStart(2,'0'),n=dmRank(ym,'H').length+dmRank(ym,'F').length;if(n){k++;t+=n}}return{k,t}}
+const DMA_S=[3.5,8.5,15,22,28.5,35],DMA_T=39;
+async function dmaPrep(year){const H=dmaRank(year,'H'),F=dmaRank(year,'F'),all=[...F,...H],P={};
+ await Promise.all([...new Set([...F.slice(0,10),...H.slice(0,10),...all.slice(0,60)].map(x=>x.id))].map(async id=>{P[id]=await vImg(dmvPhoto(id))}));
+ return{year,ym:year+'-12',c:{t:'reps',u:'pts',n:'Classement annuel'},H,F,all,P,logo:await vImg('logo-cfsb2.png'),st:dmaMonths(year),T:DMA_T,annual:1}}
+function dmaTop(g,D,L,t,lab,col){g.textAlign='center';g.globalAlpha=dmvE(t/.5);g.fillStyle='rgba(255,255,255,.85)';g.font=vF(700,60);g.fillText('LE TOP 10',540,190);g.font=vF(800,170);g.fillStyle=col;g.fillText(lab,540,350);g.globalAlpha=1;
+ const rows=L.slice(3,10);if(!rows.length){g.fillStyle=DMVK;g.font=vB(600,44);g.fillText('Le top 3 arrive…',540,900);return}
+ rows.slice().reverse().forEach((x,j)=>{const i=rows.length-1-j,rk=i+4,y=500+i*175,k=dmvE((t-.4-j*.45)/.5);if(k<=0)return;const off=(1-k)*700;g.save();g.translate(off,0);g.globalAlpha=Math.min(1,k);
+  g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.roundRect?g.roundRect(70,y,940,150,30):g.rect(70,y,940,150);g.fill();
+  g.fillStyle=col;g.font=vF(800,84);g.textAlign='center';g.fillText(String(rk),150,y+106);dmvAv(g,D,x.id,280,y+75,52,{c:'rgba(255,255,255,.8)',w:4});
+  g.textAlign='left';g.fillStyle='#fff';let f=56;const nm=dmvName(x.id);g.font=vF(800,f);while(f>32&&g.measureText(nm).width>420){f-=2;g.font=vF(800,f)}g.fillText(nm,355,y+74);
+  g.fillStyle=VC.mute;g.font=vB(500,32);g.fillText(x.n+' défi'+(x.n>1?'s':'')+(x.w?' · '+x.w+' victoire'+(x.w>1?'s':''):''),355,y+118);
+  g.textAlign='right';g.fillStyle=DMVK;g.font=vF(800,64);g.fillText(x.v+' pts',980,y+96);g.restore()})}
+function dmaDraw(g,D,T){const W=1080,H=1920,[S1,S2,S3,S4,S5,S6]=DMA_S;dmvBg(g,W,H,T,12);
+ const PINK='#ff4fa3',BLUE='#3ea2ff';
+ if(T<S1){const t=T;g.globalAlpha=dmvE(t/.6);if(D.logo){const lw=280,lh=D.logo.height/D.logo.width*lw;g.drawImage(D.logo,540-lw/2,560-lh/2,lw,lh)}
+  g.textAlign='center';g.fillStyle=DMVK;g.font=vF(800,64);g.fillText('CLASSEMENT ANNUEL',540,820);g.fillStyle='#fff';const k=dmvB((t-.5)/.7);g.save();g.translate(540,1040);g.scale(k,k);g.font=vF(800,260);g.fillText(String(D.year),0,0);g.restore();
+  g.globalAlpha=dmvE((t-1.2)/.6);g.fillStyle=VC.mute;g.font=vB(500,46);g.fillText('Les défis du mois',540,1140);g.globalAlpha=1}
+ else if(T<S2){const t=T-S1;g.textAlign='center';const it=[[D.st.k,D.st.k>1?'DÉFIS':'DÉFI'],[D.all.length,'PARTICIPANTS'],[D.st.t,'PARTICIPATIONS']];
+  it.forEach(([n,l],i)=>{const k=dmvB((t-.3-i*.5)/.6);if(k<=0)return;g.globalAlpha=Math.min(1,k);const y=520+i*380;g.save();g.translate(540,y);g.scale(k,k);g.fillStyle=i===1?'#e1261c':DMVK;g.font=vF(800,200);g.fillText(String(Math.round(n*Math.min(1,(t-.3-i*.5)/1.2))),0,0);g.restore();g.fillStyle='#fff';g.font=vF(800,62);g.fillText(l,540,y+80)});g.globalAlpha=1}
+ else if(T<S3)dmaTop(g,D,D.F,T-S2,'FEMMES',PINK);
+ else if(T<S4)dmvPodium(g,D,D.F,T-S3,'FEMMES',PINK);
+ else if(T<S5)dmaTop(g,D,D.H,T-S4,'HOMMES',BLUE);
+ else if(T<S6)dmvPodium(g,D,D.H,T-S5,'HOMMES',BLUE);
+ else{const t=T-S6;g.globalAlpha=dmvE(t/.6);g.textAlign='center';if(D.logo){const lw=300,lh=D.logo.height/D.logo.width*lw;g.drawImage(D.logo,540-lw/2,430-lh/2,lw,lh)}
+  g.fillStyle=DMVK;g.font=vF(800,70);g.fillText('MERCI POUR CETTE ANNÉE !',540,720);g.fillStyle='#fff';g.font=vB(500,44);g.fillText('Rendez-vous en '+(D.year+1),540,820);g.fillText('pour de nouveaux défis 💪',540,880);
+  g.fillStyle='#fff';g.font=vF(800,74);g.fillText('CROSSFIT SAMAROBRIVA',540,1500);g.fillStyle='#e1261c';g.font=vF(800,62);g.fillText('ÇA CHANGE LA VIE',540,1585);g.globalAlpha=1}
+ [0,...DMA_S].forEach(s=>{const d=T-s;if(s>0&&d>=0&&d<.35){g.fillStyle=`rgba(0,0,0,${.85*(1-d/.35)})`;g.fillRect(0,0,W,H)}});const r=D.T-T;if(r<.6){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-r/.6)})`;g.fillRect(0,0,W,H)}}
+/* Lecteur : visible par tous pendant le mois de janvier (année précédente), l'administrateur peut en plus l'enregistrer */
+let DMA=null;window.__dma=()=>DMA;window.__dmaOpen=()=>dmaOpen();
+function dmaYear(){return TODAY.slice(5,7)==='01'?+TODAY.slice(0,4)-1:+TODAY.slice(0,4)}
+function dmaVisible(){return TODAY.slice(5,7)==='01'&&dmaRank(dmaYear(),'H').length+dmaRank(dmaYear(),'F').length>0}
+function dmaBan(){if(!dmaVisible()&&!(S.isAdmin))return'';const y=dmaYear(),live=dmaVisible();if(!live&&!S.isAdmin)return'';
+ return`<button type="button" class="card wide dmaban" data-dmaopen="1"><span class="dmab1">🏆</span><span><small>${live?'Disponible tout le mois de janvier':'🔒 Aperçu administrateur · visible par tous du 1er au 31 janvier'}</small><b>Classement annuel ${y} des défis du mois</b><em>Le top 10 et les podiums hommes et femmes ▶</em></span></button>`}
+async function dmaOpen(){const y=dmaYear();DMA={y,D:null,run:0,blob:null};let el=$('dmam');if(!el){el=document.createElement('div');el.id='dmam';el.setAttribute('role','dialog');el.setAttribute('aria-label','Classement annuel');document.body.appendChild(el)}
+ document.documentElement.classList.add('stOn');
+ el.innerHTML=`<div class="dmabox"><button type="button" class="dmax" data-dmax aria-label="Fermer">✕</button><canvas id="dmac" width="1080" height="1920"></canvas><video id="dmav" playsinline controls hidden></video><div class="vgload" id="dmal">Préparation…</div>
+ <div class="dmabt" id="dmabt"></div></div>`;
+ try{await Promise.all([document.fonts.load('800 60px "Barlow Condensed"'),document.fonts.load('700 60px "Barlow Condensed"'),document.fonts.load('500 40px Barlow')])}catch(x){}
+ const V=DMA;V.D=await dmaPrep(y);if(DMA!==V)return;$('dmal').hidden=true;dmaPlay(false)}
+async function dmaPlay(rec){const V=DMA;if(!V||!V.D||V.run)return;V.run=1;const D=V.D,cv=$('dmac'),g=cv.getContext('2d');cv.hidden=false;$('dmav').hidden=true;$('dmabt').innerHTML=rec?'<p class="dmarec">Enregistrement… garde cet écran ouvert</p>':'';
+ let ac=null,au=null,gn=null,dst=null,mr=null,ch=[],vs=null,mime=null;
+ try{ac=new (window.AudioContext||window.webkitAudioContext)();au=new Audio('dmv-music-annuel.mp3');au.preload='auto';const sr=ac.createMediaElementSource(au);gn=ac.createGain();sr.connect(gn);gn.connect(ac.destination);if(rec){dst=ac.createMediaStreamDestination();gn.connect(dst)}await ac.resume()}catch(x){}
+ if(rec){mime=vgMime();vs=cv.captureStream(30);const tr=[...vs.getVideoTracks(),...(dst?dst.stream.getAudioTracks():[])];mr=new MediaRecorder(new MediaStream(tr),{mimeType:mime,videoBitsPerSecond:5e6,audioBitsPerSecond:160e3});mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.start(500)}
+ try{au&&await au.play()}catch(x){}const t0=performance.now();
+ await new Promise(ok=>{const step=()=>{if(DMA!==V){ok();return}const T=(performance.now()-t0)/1000;dmaDraw(g,D,Math.min(T,D.T-.01));if(gn){const r=D.T-T;gn.gain.value=r<2?Math.max(0,r/2):1}if(T>=D.T){ok();return}rec?setTimeout(step,1000/30):requestAnimationFrame(step)};step()});
+ try{au&&au.pause();ac&&ac.close()}catch(x){}V.run=0;if(DMA!==V)return;
+ if(rec&&mr){const done=new Promise(ok=>mr.onstop=ok);mr.stop();await done;vs.getTracks().forEach(x=>x.stop());V.blob=new Blob(ch,{type:mime.split(';')[0]});V.ext=/mp4/.test(mime)?'mp4':'webm';const vv=$('dmav');vv.src=URL.createObjectURL(V.blob);vv.hidden=false;cv.hidden=true}
+ $('dmabt').innerHTML=`<button type="button" class="btn" data-dmaplay>↺ Revoir</button>${S.isAdmin?`<button type="button" class="ghost" data-dmarec>🎬 Enregistrer la vidéo story</button>${V.blob?'<button type="button" class="ghost" data-dmasave>📤 Partager / enregistrer</button>':''}`:''}`}
+function dmaClose(){DMA=null;const el=$('dmam');if(el)el.remove();document.documentElement.classList.remove('stOn')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dmaopen],[data-dmax],[data-dmaplay],[data-dmarec],[data-dmasave]');if(!t)return;
+ if(t.dataset.dmaopen!==undefined){dmaOpen();return}if(t.dataset.dmax!==undefined){dmaClose();return}if(t.dataset.dmaplay!==undefined){dmaPlay(false);return}
+ if(t.dataset.dmarec!==undefined){if(!vgMime()){toast('Ton navigateur ne sait pas enregistrer de vidéo');return}dmaPlay(true);return}
+ if(t.dataset.dmasave!==undefined&&DMA&&DMA.blob)vgSaveShare(DMA.blob,'CFSB-classement-annuel-'+DMA.y+'.'+DMA.ext)});
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
 function setsSum(L,w){return Math.round(setsQ(L,w).reduce((t,x)=>t+x.kg,0)*10)/10}

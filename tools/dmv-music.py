@@ -52,7 +52,7 @@ def render(st, seed):
     def energy(t):
         if t < CUTS[0]: return 0.45
         if t < CUTS[1]: return 0.75
-        if t < CUTS[3]: return 1.0
+        if t < CUTS[-1]: return 1.0
         return 0.7
     # --- batterie
     kick = np.sin(2 * np.pi * np.cumsum(45 + 110 * env_exp(int(.35 * SR), .03)) / SR) * env_exp(int(.35 * SR), .09)
@@ -128,6 +128,11 @@ def render(st, seed):
     st2 = np.stack([mix, np.roll(mix, 12)], 1)  # léger élargissement stéréo
     return st2
 
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'annuel':
+    DUR = 39.5; CUTS[:] = [3.5, 8.5, 15.0, 22.0, 28.5, 35.0]; HITS[:] = [19.2, 32.7]
+    x = render(dict(bpm=124, key=57, mode='min', prog=[0, 5, 2, 6], kit='drive', lead='bell'), 777)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '160k', sys.argv[1] + '/dmv-music-annuel.mp3'], input=(x * 32767).astype('<i2').tobytes(), check=True)
+    sys.exit()
 if __name__ == '__main__':
     out = sys.argv[1]
     for m in range(12):
