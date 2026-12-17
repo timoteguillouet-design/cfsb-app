@@ -6103,7 +6103,17 @@ function dmaTop(g,D,L,t,lab,col){g.textAlign='center';g.globalAlpha=dmvE(t/.5);g
   g.textAlign='left';g.fillStyle='#fff';let f=56;const nm=dmvName(x.id);g.font=vF(800,f);while(f>32&&g.measureText(nm).width>420){f-=2;g.font=vF(800,f)}g.fillText(nm,355,y+74);
   g.fillStyle=VC.mute;g.font=vB(500,32);g.fillText(x.n+' défi'+(x.n>1?'s':'')+(x.w?' · '+x.w+' victoire'+(x.w>1?'s':''):''),355,y+118);
   g.textAlign='right';g.fillStyle=DMVK;g.font=vF(800,64);g.fillText(x.v+' pts',980,y+96);g.restore()})}
-function dmaDraw(g,D,T){const W=1080,H=1920,[S1,S2,S3,S4,S5,S6]=DMA_S;dmvBg(g,W,H,T,12);
+function dmaBg(g,W,H,T,D){DMVK='#ff4d42';
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#070d1c');gr.addColorStop(.55,'#0f1b33');gr.addColorStop(1,'#1b3a73');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const rg=g.createRadialGradient(W*.85,H*.12,0,W*.85,H*.12,900);rg.addColorStop(0,'rgba(225,38,28,.35)');rg.addColorStop(1,'rgba(225,38,28,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+ const rg2=g.createRadialGradient(W*.1,H*.9,0,W*.1,H*.9,800);rg2.addColorStop(0,'rgba(109,182,238,.22)');rg2.addColorStop(1,'rgba(109,182,238,0)');g.fillStyle=rg2;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=.06;g.fillStyle='#fff';for(let y=30;y<H;y+=60)for(let x=30;x<W;x+=60){g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}g.restore();
+ g.save();g.translate(W/2,H/2);g.rotate(-.42);const o=Math.sin(T*.35)*40;g.fillStyle='rgba(225,38,28,.92)';g.fillRect(-1400,1010+o,2800,34);g.fillStyle='rgba(225,38,28,.5)';g.fillRect(-1400,1062+o,2800,10);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(-1400,-1010-o,2800,6);g.fillStyle='rgba(225,38,28,.8)';g.fillRect(-1400,-990-o,2800,16);g.restore();
+ if(D&&D.logo){g.save();g.globalAlpha=.04;const lw=1300,lh=D.logo.height/D.logo.width*lw;g.translate(W*.62,H*.55);g.rotate(-.18);g.drawImage(D.logo,-lw/2,-lh/2,lw,lh);g.restore()}
+ const sx=((T*.18)%1.6-.3)*W*1.6;const sw=g.createLinearGradient(sx-300,0,sx+300,0);sw.addColorStop(0,'rgba(255,255,255,0)');sw.addColorStop(.5,'rgba(255,255,255,.05)');sw.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sw;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.strokeRect(40,40,W-80,H-80);g.fillStyle='#e1261c';[[40,40],[W-40,40],[40,H-40],[W-40,H-40]].forEach(([x,y])=>{g.fillRect(x-14,y-3,28,6);g.fillRect(x-3,y-14,6,28)});
+ g.fillStyle='rgba(255,255,255,.55)';g.font=vB(600,24);g.textAlign='left';g.fillText('CROSSFIT SAMAROBRIVA · AMIENS',72,H-62);g.textAlign='right';g.fillText('DÉFIS DU MOIS '+(D?D.year:''),W-72,H-62)}
+function dmaDraw(g,D,T){const W=1080,H=1920,[S1,S2,S3,S4,S5,S6]=DMA_S;dmaBg(g,W,H,T,D);
  const PINK='#ff4fa3',BLUE='#3ea2ff';
  if(T<S1){const t=T;g.globalAlpha=dmvE(t/.6);if(D.logo){const lw=280,lh=D.logo.height/D.logo.width*lw;g.drawImage(D.logo,540-lw/2,560-lh/2,lw,lh)}
   g.textAlign='center';g.fillStyle=DMVK;g.font=vF(800,64);g.fillText('CLASSEMENT ANNUEL',540,820);g.fillStyle='#fff';const k=dmvB((t-.5)/.7);g.save();g.translate(540,1040);g.scale(k,k);g.font=vF(800,260);g.fillText(String(D.year),0,0);g.restore();
