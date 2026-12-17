@@ -38,6 +38,11 @@ M = [
   '2 × 5 kips en hollow/arch + 2 × 5 toes-to-bar',
   'Séries courtes et rapides, lâche la barre avant que la poignée ne casse.',
   'Knee raises ou V-ups au sol'),
+ ('ww', r'wall walks?|\bww\b', 'Wall walks', 6, False,
+  ['Épaules : rotations bras tendus + dislocations ×10', 'Poignets : appuis et rotations ×10', 'Gainage : hollow hold 2 × 20 s'],
+  '2 × 2 wall walks contrôlés (mains jusqu’à la ligne)',
+  'Rythme régulier, redescends en contrôle : la fatigue des épaules arrive vite.',
+  'Wall walks partiels ou planche pieds au mur'),
  ('hspu', r'handstand push-ups?', 'Handstand push-ups', 3.5, False,
   ['Épaules : rotations bras tendus + dislocations ×10', 'Poignets : appuis et rotations ×10', 'Cou : mobilité douce'],
   '2 × 30 s d’appui tête en bas contre le mur + 2 × 3-5 HSPU (avec abmat si besoin)',
@@ -229,7 +234,7 @@ def analyse(w):
     scheme = None
     m = re.search(r'(\d+(?:-\d+){2,})', tl)
     if m: scheme = [int(x) for x in m.group(1).split('-')]
-    found = []; secs = 0
+    found = []; secs = 0; parts = []
     for line in lines:
         ll = line.lower()
         if re.match(r'^(♀|♂)', ll): continue
@@ -251,11 +256,12 @@ def analyse(w):
             continue
         n = re.match(r'^(\d+)', ll)
         reps = int(n.group(1)) if n else (sum(scheme) if scheme else 10)
+        if len(parts) < 4 and not any(p[1]==hit for p in parts): parts.append(((int(n.group(1)) if n else (scheme[0] if scheme else 10)), hit))
         if n and scheme and int(n.group(1)) in scheme and len(lines) < 4: reps = sum(scheme)
         secs += reps*mm[3]*rounds
     tds = [int(x) for x in re.findall(r'(\d+)\s+minutes to complete', tl)]
     est = sum(tds)*60 if tds else cap*60 if (amrap and cap) else secs*1.25  # transitions et repos
-    return found, est, amrap, cap, rounds, scheme
+    return found, est, amrap, cap, rounds, scheme, parts
 
 def band(sec):
     mn = sec/60
@@ -266,7 +272,7 @@ def band(sec):
     return 'long', 'plus de 45 min', 'Très long : hydrate-toi avant, prévois ta stratégie de découpage et pars lentement.'
 
 def plan(w):
-    found, est, amrap, cap, rounds, scheme = analyse(w)
+    found, est, amrap, cap, rounds, scheme, parts = analyse(w)
     if not found: return None
     b, rng, stim = band(est)
     mono = next((k for k in found if k in ('row', 'bike', 'run')), None)
@@ -300,6 +306,9 @@ def plan(w):
     elif scheme: sim = f'Une mini-version du WOD (environ 1/3 des reps de la première série) à l’allure de course, puis 2-3 min de repos.'
     elif rounds > 1: sim = '1/3 d’un tour à l’allure visée, puis 2-3 min de repos avant le départ.'
     else: sim = 'Quelques reps de chaque mouvement à l’allure visée, puis 2-3 min de repos avant le départ.'
+    if parts:
+        mini = ' + '.join(f"{min(10, max(2, round(r/3)))} {BY[k][2].lower()}" for r, k in parts)
+        sim = f"{mini} {'tranquille' if b == 'long' else 'à l’allure visée'}, puis 2-3 min de repos avant le départ."
     if b == 'long': sim = sim.replace('à l’allure visée', 'tranquille')
     # Stratégie
     strat = []
@@ -315,14 +324,31 @@ def plan(w):
         strat.append('Gilet lesté : seulement si tu as déjà fait le WOD sans, et en surveillant ta technique.')
     # Adaptations
     scal = [{'m': BY[k][2], 't': BY[k][8]} for k in found if BY[k][8]][:6]
-    return {'f': b, 'r': rng, 'st': stim, 'g': general, 'mob': mob, 'sp': spec, 'sim': sim, 'str': strat, 'sc': scal,
-            'cd': '5 min de retour au calme : marche ou vélo très doux, puis étirements légers en fin de séance.'}
+    return {'f': b, 'r': rng, 'st': stim, 'g': general, 'mob': mob, 'sp': spec, 'sim': sim, 'str': strat, 'sc': scal}
 
+from overrides import O
+from girls_story import INTRO, G, OBJ
+from bench_open import BH, BT, open_story
+ST={}
+for _m in ('stories1','stories2','stories3','stories4'): ST.update(__import__(_m).S)
 d = json.load(open(sys.argv[1]))
 out = {}; miss = []
-for c in ('girls', 'heroes'):
+for c in ('girls', 'heroes', 'bench', 'open'):
     for w in d[c]:
         p = plan(w)
+        o = O.get(c + ':' + w['n'])
+        if p:
+            n = w['n']
+            if c == 'heroes' and n in ST: p['h'] = ST[n]
+            if c == 'girls': p['h'] = (G[n] + ' ' if n in G else '') + INTRO
+            if n in OBJ: p['obj'] = OBJ[n]
+            if c == 'bench' and n in BH: p['h'] = BH[n]
+            if c == 'bench' and n in BT: p['str'] = BT[n]; p['own'] = 1
+            if c == 'open': p['h'] = open_story(w, d['open'])
+        if p and o:
+            p['r'] = o['r']; p['str'] = o['tips']; p['own'] = 1
+            if o.get('sim'): p['sim'] = o['sim']
+            p['sc'] = p['sc']
         if p: out[c + ':' + w['n']] = p
         else: miss.append(c + ':' + w['n'])
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
