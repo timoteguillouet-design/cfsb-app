@@ -5961,7 +5961,7 @@ function wkPrepCard(key){if(!WKP&&!WKPL){WKPL=true;fetch('wkprep.json').then(r=>
   <div class="wps"><h4><span>🎯</span>Stratégie pendant le WOD</h4><ul>${li(p.str)}</ul></div>
   <div class="wps"><h4><span>⚖️</span>Adapter si besoin</h4><ul>${li(p.sc)}</ul></div>
   <div class="wps"><h4><span>🧘</span>Après le WOD</h4><p>${esc(p.cd)}</p></div>
-  <small class="wpnote">Plan indicatif : adapte les charges et le volume à ton niveau, et demande à ton coach en cas de doute.</small>`;
+  <small class="wpnote">Plan indicatif : adapte les charges et le volume à ton niveau, et demande aux coachs en cas de doute.</small>`;
  return`<details class="card wprep"${window.WKPO?' open':''} ontoggle="window.WKPO=this.open"><summary><span>🔥</span><div><b>Préparer ce WOD</b><small>Échauffement, préparation et stratégie</small></div><i>›</i></summary>${body}</details>`}
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
