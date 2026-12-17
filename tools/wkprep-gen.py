@@ -316,7 +316,7 @@ def plan(w):
     # Adaptations
     scal = [{'m': BY[k][2], 't': BY[k][8]} for k in found if BY[k][8]][:6]
     return {'f': b, 'r': rng, 'st': stim, 'g': general, 'mob': mob, 'sp': spec, 'sim': sim, 'str': strat, 'sc': scal,
-            'cd': '5 min de retour au calme : marche ou vélo très doux, puis étirements des zones les plus sollicitées.'}
+            'cd': '5 min de retour au calme : marche ou vélo très doux, puis étirements légers en fin de séance.'}
 
 d = json.load(open(sys.argv[1]))
 out = {}; miss = []
