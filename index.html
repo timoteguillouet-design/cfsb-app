@@ -6088,8 +6088,10 @@ function tWkGo(v){const k=TC.wk;if(!k)return;if(TM&&TM.done){clearInterval(tmTic
  if(v){setTimeout(()=>{const f=document.getElementById('wv');if(f){f.value=v;f.scrollIntoView({block:'center',behavior:'smooth'});try{f.focus({preventScroll:true})}catch(x){}toast('Ton résultat ('+v+') est prêt : vérifie puis enregistre')}else scrollTo(0,0)},60)}else scrollTo(0,0)}
 function tWkDone(){if(!TC.wk)return;const v=tWkVal();setTimeout(()=>{if(TC.wk&&TM&&TM.done&&document.getElementById('trun'))tWkGo(v)},2500)}
 /* ===== Classement annuel des défis du mois : points par place + bonus de participation, vidéo consultable en janvier ===== */
-const DMA_PTS=[25,18,15,12,10,8,6,4,2,1],DMA_BONUS=3;
-function dmaRank(year,sx){const R={};for(let m=1;m<=12;m++){const ym=year+'-'+String(m).padStart(2,'0'),L=dmRank(ym,sx);L.forEach((x,i)=>{const r=R[x.id]||(R[x.id]={id:x.id,v:0,n:0,w:0,best:99});r.v+=(DMA_PTS[i]||0)+DMA_BONUS;r.n++;if(i===0)r.w++;r.best=Math.min(r.best,i+1)})}
+const DMA_TOP=[100,85,75,68,62,57,53,50,48,46],DMA_BONUS=5,DMA_PTS=DMA_TOP;
+// Barème (Timoté, 17/12) : 1er 100 … 10e 46, puis 1 point de moins par place (11e 45 … 50e 6), 5 points au-delà ; +5 par défi fait
+const dmaPts=i=>i<10?DMA_TOP[i]:Math.max(5,56-(i+1));
+function dmaRank(year,sx){const R={};for(let m=1;m<=12;m++){const ym=year+'-'+String(m).padStart(2,'0'),L=dmRank(ym,sx);L.forEach((x,i)=>{const r=R[x.id]||(R[x.id]={id:x.id,v:0,n:0,w:0,best:99});r.v+=dmaPts(i)+DMA_BONUS;r.n++;if(i===0)r.w++;r.best=Math.min(r.best,i+1)})}
  return Object.values(R).sort((a,b)=>b.v-a.v||b.w-a.w||b.n-a.n||a.best-b.best)}
 function dmaMonths(year){let k=0,t=0;for(let m=1;m<=12;m++){const ym=year+'-'+String(m).padStart(2,'0'),n=dmRank(ym,'H').length+dmRank(ym,'F').length;if(n){k++;t+=n}}return{k,t}}
 const DMA_S=[3.5,8.5,15,22,28.5,35],DMA_T=39;
@@ -6162,7 +6164,7 @@ let DMG={y:0,sx:'F'};
 function dmgHTML(){const y=DMG.y||+TODAY.slice(0,4),L=dmaRank(y,DMG.sx),st=dmaMonths(y),pub=dmaPubY();
  return`<div class="dmsp"><div class="dmsph"><button type="button" class="dmspb" data-dmgx="1" aria-label="Retour">‹</button><div><small>🔒 Administrateur · défis du mois</small><h2>Classement général</h2></div></div>
  <div class="seg dmseg">${[+TODAY.slice(0,4)-1,+TODAY.slice(0,4)].map(v=>`<button type="button" data-dmgy="${v}" class="${v===y?'on':''}">${v}</button>`).join('')}</div>
- <p class="dmgst">${st.k} défi${st.k>1?'s':''} · ${st.t} participation${st.t>1?'s':''} · barème : ${DMA_PTS.slice(0,5).join('-')}… + ${DMA_BONUS} pts par défi</p>
+ <p class="dmgst">${st.k} défi${st.k>1?'s':''} · ${st.t} participation${st.t>1?'s':''} · barème : 100-85-75-68-62… puis −1 par place (50e : 6 pts) · +${DMA_BONUS} pts par défi</p>
  <div class="seg dmseg"><button type="button" data-dmgsx="F" class="${DMG.sx==='F'?'on':''}">Femmes · ${dmaRank(y,'F').length}</button><button type="button" data-dmgsx="H" class="${DMG.sx==='H'?'on':''}">Hommes · ${dmaRank(y,'H').length}</button></div>
  ${L.length?`<ol class="dml">${L.map((x,i)=>`<li class="${i===0?'dmgold':''}"><span class="dmr">${['🥇','🥈','🥉'][i]||i+1}</span>${av(x.id,34)}<span class="dmnm">${esc(dn(x.id))}<small class="dmgsub">${x.n} défi${x.n>1?'s':''}${x.w?' · '+x.w+' victoire'+(x.w>1?'s':''):''}</small></span><b>${x.v} pts</b></li>`).join('')}</ol>`:'<p class="dxe">Aucune participation sur cette année.</p>'}
  <div class="dmgbt"><button type="button" class="btn" data-dmaopen="${y}">▶ Voir la vidéo</button>
