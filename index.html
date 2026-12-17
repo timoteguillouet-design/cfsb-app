@@ -6265,7 +6265,7 @@ function wkView(){const it=WK[wkSel.c][wkSel.i],k=wkKey(wkSel.c,it),t=it.s,P=PRS
  L.sort((a,c)=>(c.b.rx-a.b.rx)||(t==='time'?num(t,a.b.v)-num(t,c.b.v):num(t,c.b.v)-num(t,a.b.v)));
  return`<div class="card"><button class="backb" id="wkBack">‹ ${esc(CATS.find(c=>c[0]===wkSel.c)[1])}</button><span class="tag" style="display:block;margin-top:12px">${esc(CATS.find(c=>c[0]===wkSel.c)[1])}${it.y?' · '+it.y:''} · ${SCL[t]}</span><h1 class="wt">${esc(wkName(wkSel.c,it))}</h1>
  <p class="cond" style="font-size:40px;margin:6px 0 0;color:var(--red)">${b?wfmt(t,b.v,it.u):'—'}${b?`<span class="rx ${b.rx?'':'s'}" style="font-family:Barlow">${b.rx?'RX':'SCALED'}</span>`:''}</p>
- <div class="part"><h3>Le workout</h3><pre>${mvLink(esc(it.d))}</pre></div></div>${['girls','heroes','bench','open'].includes(wkSel.c)?wkPrepCard(wkSel.c+':'+it.n):''}${wkCurve(k,t,it.u)}
+ <div class="part"><h3>Le workout</h3><pre>${mvLink(esc(it.d))}</pre></div>${wkTBtn(it)}</div>${['girls','heroes','bench','open'].includes(wkSel.c)?wkPrepCard(wkSel.c+':'+it.n):''}${wkCurve(k,t,it.u)}
  <form class="card" id="wkF"><h2>Entrer un score</h2><label for="wv">${SCL[t]}${t==='dist'?' ('+(it.u||'m')+')':t==='hold'?' (min:sec)':''}</label><input id="wv" required ${t==='time'||t==='hold'||t==='rounds'||t==='other'?'':'inputmode="decimal"'} placeholder="${t==='other'?'ex. 245 points, 12e place…':PH[t]}">
  <div class="row"><div><label for="wd">Date</label><input id="wd" type="date" value="${TODAY}" max="${TODAY}" required></div><div><label>Version</label><div class="seg" id="wkRx"><button type="button" data-rx="1" class="on">Rx</button><button type="button" data-rx="0">Scaled</button></div></div></div>
  <label for="wn">Note (facultatif)</label><input id="wn" maxlength="140" placeholder="Charge, adaptations, ressenti…"><button class="btn">Enregistrer</button></form>
@@ -7225,6 +7225,7 @@ function wtCfg(w){if(!w||w.type==='none')return null;if(w.timer&&w.timer.type)re
  if((m=t.match(/e(\d)mom\s*(\d+)/i)))return{type:'emom',every:+m[1]*60,rounds:Math.round(+m[2]/+m[1])};
  if((m=t.match(/emom\s*(?:de\s*)?(\d+)/i)))return{type:'emom',every:60,rounds:+m[1]};
  if((m=t.match(/amrap\s*(?:de\s*)?(\d+)/i)))return{type:'amrap',amrap:+m[1]};
+ if((m=t.match(/as many (?:rounds|reps)[^\n]*?(\d+)\s*min/i)))return{type:'amrap',amrap:+m[1]};
  if((m=t.match(/(\d+)\s*[×x]\s*(\d+)\s*(?:'|’|min)[^\n]*?\/?\s*(?:\n[^\n]*?)?(\d+)\s*(?:'|’|min)\s*(?:de\s*)?(?:repos|rest|off)/i)))return{type:'interval',irounds:+m[1],iwork:+m[2]*60,irest:+m[3]*60};
  if((m=t.match(/(?:ladder|en|dans|in)\s*(\d+)\s*(?:'|’|min)/i)))return{type:'countdown',min:+m[1],sec:0};
 
@@ -7233,6 +7234,10 @@ function wtCfg(w){if(!w||w.type==='none')return null;if(w.timer&&w.timer.type)re
  if(w.type==='time'||/for\s*time/i.test(t)){const c=capM||(t.match(/(?:time\s*cap|cap)\s*:?\s*(\d+)/i)||[])[1];return{type:'fortime',cap:+c||0}}
  return null}
 function wtS(x){return x%60?(x>=60?Math.floor(x/60)+"'"+String(x%60).padStart(2,'0'):x+"''"):x/60+"'"}
+function wtLab(c){return{fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+wtS(c.iwork)+' / '+wtS(c.irest)+' repos',countdown:'Décompte '+c.min+' min'}[c.type]}
+function wkTC(it){const w={type:it.s==='time'?'time':it.s,title:it.n,parts:[{t:it.d}]};return wtCfg(w)||{type:'fortime',cap:0}}
+function wkTBtn(it){const c=wkTC(it);return`<button type="button" class="wtgo" data-wkt="1"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${wtLab(c)||'Chrono'}</small></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkt]');if(!b||!wkSel||!WK)return;const it=WK[wkSel.c][wkSel.i];if(!it)return;Object.assign(TC,wkTC(it));TC.from=null;S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+wtS(c.iwork)+' / '+wtS(c.irest)+' repos',countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);TC.from={date:S.date,wi:+b.dataset.wtgo};S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 /* Garde-fou : un score est toujours rattaché au workout de son type (un temps ne va jamais sous une charge) */
