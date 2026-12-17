@@ -6007,7 +6007,7 @@ function dmvBg(g,W,H,T,mi){const th=DMVT[(mi==null?11:mi)%12];DMVK=th.k;const gr
  else if(P==='stars'){g.globalAlpha=1;for(let i=0;i<70;i++){const x=(i*173)%W,y=(i*389)%H,a=.08+.25*(.5+.5*Math.sin(T*3+i)),s=4+(i%4)*3;g.globalAlpha=a;g.beginPath();for(let k=0;k<10;k++){const r=k%2?s*.45:s*2,an=Math.PI/5*k;g.lineTo(x+r*Math.sin(an),y-r*Math.cos(an))}g.closePath();g.fill()}}
  g.restore()}
 function dmvTitle(g,txt,y,col,size){g.fillStyle=col||'#fff';g.font=vF(800,size||96);g.textAlign='center';g.textBaseline='alphabetic';g.fillText(txt,540,y)}
-function dmvPodium(g,D,L,T,lab,col){const W=1080;const a=dmvE(T/.6);g.globalAlpha=a;g.fillStyle=DMVK;g.font=vF(800,46);g.textAlign='center';g.fillText(lab,540,260);dmvTitle(g,'LE PODIUM',360,'#fff',130);g.globalAlpha=1;
+function dmvPodium(g,D,L,T,lab,col){const W=1080;const a=dmvE(T/.6);g.globalAlpha=a;g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';g.font=vF(700,64);g.fillText('LE PODIUM',540,200);const sc=.85+.15*dmvB(T/.7);g.save();g.translate(540,360);g.scale(sc,sc);g.font=vF(800,190);g.lineWidth=14;g.strokeStyle='rgba(0,0,0,.25)';g.strokeText(lab,0,0);g.fillStyle=col;g.fillText(lab,0,0);g.restore();g.globalAlpha=1;
  const P=[{i:1,x:540-330,h:380,t:2.6},{i:0,x:540,h:520,t:4.2},{i:2,x:540+330,h:280,t:1.2}],base=1560;
  P.forEach(p=>{const x=L[p.i];const k=dmvB((T-p.t)/.7);const h=p.h*Math.max(0,Math.min(1,dmvE((T-p.t+.5)/.6)));
   g.fillStyle=p.i===0?'#e1261c':'rgba(255,255,255,.17)';g.fillRect(p.x-145,base-h,290,h);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(p.x-145,base-h,290,10);
@@ -6029,8 +6029,8 @@ function dmvDraw(g,D,T){const W=1080,H=1920;dmvBg(g,W,H,T,+D.ym.slice(5)-1);
   sh.forEach((x,i)=>{const cr=Math.floor(i/cols),cc=i%cols,inRow=Math.min(cols,sh.length-cr*cols),x0=540-(inRow-1)*gap/2,k=dmvB((t-.4-i*Math.min(.12,3/Math.max(1,sh.length)))/.5);if(k<=0)return;dmvAv(g,D,x.id,x0+cc*gap,y0+cr*gap,r*k,{c:'rgba(255,255,255,.85)',w:5});
    if(n<=12&&k>.8){g.fillStyle='#fff';g.font=vF(700,36);g.textAlign='center';g.fillText(dmvName(x.id),x0+cc*gap,y0+cr*gap+r+52)}});
   if(n>max){g.fillStyle=DMVK;g.font=vF(700,48);g.fillText('+ '+(n-max)+' autres',540,y0+rows*gap+40)}}
- else if(T<S3){dmvPodium(g,D,D.F,T-S2,'FEMMES','#e1261c')}
- else if(T<S4){dmvPodium(g,D,D.H,T-S3,'HOMMES','#e1261c')}
+ else if(T<S3){dmvPodium(g,D,D.F,T-S2,'FEMMES','#ff4fa3')}
+ else if(T<S4){dmvPodium(g,D,D.H,T-S3,'HOMMES','#3ea2ff')}
  else{const t=T-S4;g.globalAlpha=dmvE(t/.6);if(D.logo){const lw=300,lh=D.logo.height/D.logo.width*lw;g.drawImage(D.logo,540-lw/2,380-lh/2,lw,lh)}
   g.fillStyle=DMVK;g.font=vF(800,60);g.textAlign='center';g.fillText('BRAVO À TOUS !',540,700);g.fillStyle=VC.red;g.fillRect(390,760,300,10);
   g.fillStyle=VC.mute;g.font=vB(500,42);g.fillText('Le défi de '+MOISN[+ymAdd(D.ym,1).slice(5)-1],540,900);g.fillStyle='#fff';let f=86;const n=D.nx.n.toUpperCase();g.font=vF(800,f);while(f>48&&g.measureText(n).width>960){f-=4;g.font=vF(800,f)}g.fillText(n,540,1010);
