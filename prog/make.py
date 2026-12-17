@@ -35,7 +35,7 @@ P["2026-12-17"]=W("Push Press Heavy","strength","load",
  focus="▸ Reculer les hanches, ouvrir les genoux.\n▸ Pousser la barre au-dessus du milieu du pied, verrouiller les coudes.\n▸ Prioriser l’amplitude avant la charge.",
  link={"k":"lift","mv":"Push Press","r":3})
 P["2026-12-18"]=W("WOD de Noël 🎄","fortime","time",
- "La tournée du Père Noël · for time · cap 20\n24 cal Row ou BikeErg · « la nuit du 24 »\n25 wall-balls (6/9 kg) · « les boules du sapin »\n12 burpees over the bar · « les 12 jours de Noël »\n24 kettlebell swings (16/24 kg) · « les cloches »\n25 box jumps (51/61 cm) · « les cheminées »\n12 deadlifts (60/90 kg) · « la hotte du Père Noël »\n24 cal Row ou BikeErg · « retour au pôle Nord »\n\nBonnet de Noël bienvenu 🎅\nScore : temps total",cap="20 min")
+ "Joyeux Noël à toute la team CFSB ! 🎅🎄\n\nScore : temps total")
 P["2026-12-18"]["theme"]="xmas"  # carte du WOD décorée Noël (Timoté, 17/12)
 P["2026-12-19"]=W("Big Freshy","fortime","time",
  "Team of 2 · 4 rounds for time · cap 13\n20 wall-balls synchro\n15 DB snatches alternés synchro\n20 shoulder to overhead à partager (40/60 kg, RX+ 45/70 kg)\n\nScore : temps de l’équipe",
