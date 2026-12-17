@@ -116,6 +116,19 @@ P["2027-01-04"]=W("Row × Thrusters × Pull-ups","fortime","time",
  coach="SKILL PULL-UP 14–30 : kipping efficace, presser la barre au retour (kip et butterfly).\nSKILL THRUSTERS : garder la barre sur les clavicules jusqu’à l’extension.\nTEST : 200 m Row / 400 m bike · 10 thrusters (5/5) · 6 pull-ups (3/3).",
  focus="▸ Petites séries avant la perte de technique.\n▸ Garder le trajet de barre et l’amplitude des thrusters.",cap="10 min",
  more=[W("1RM Thruster","strength","load","8 min pour trouver ton 1RM thruster\n\nScore 2 : ta meilleure charge réussie (kg)",link={"k":"lift","mv":"Thruster","r":1})])
+P["2027-01-05"]=W("Row/Bike, Box & Clean","fortime","time",
+ "For time · cap 16\n50/40 cal Row\n50/40 cal BikeErg\n50 box jump-overs (51/61 cm)\n30 cleans (35/50 kg)\n\nScore : temps total",cap="16 min")
+P["2027-01-06"]=W("Wall Walks & BikeErg","interval","reps",
+ "5 rounds for reps\n1:00 wall walks\n0:15 de repos\n1:00 BikeErg (calories)\n0:15 de repos\n\nScore : total wall walks + calories BikeErg")
+P["2027-01-06"]["timer"]={"type":"interval","irounds":10,"iwork":60,"irest":15}
+P["2027-01-07"]=W("Hang Clean & Burpees","fortime","time",
+ "For time · cap 10\n9-15-21\nHang squat cleans (29/43 kg)\nBar-facing burpees\n\nScore : temps total",cap="10 min")
+P["2027-01-08"]=W("Heavy Snatch","strength","load",
+ "6 × 1 snatch @ 70 %, toutes les 30 s\n1 min de repos\n5 × 1 snatch @ 75 %, toutes les 40 s\n1 min de repos\n4 × 1 snatch @ 80 %, toutes les 50 s\n1 min de repos\n4 × 1 snatch @ 85 % et +, toutes les 1 min\nPower ou squat snatch\n\nScore : ta charge la plus lourde réussie (kg)",
+ link={"k":"lift","mv":"Snatch","r":1})
+P["2027-01-09"]=W("Open Partner","amrap","rounds",
+ "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n25/30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme")
+P["2027-01-10"]=None
 # Séances CARDIO (doc « CARDIO & CORE ABS PROGRAMMATION », Timoté 12/12) : uniquement la partie SÉANCE, ajoutée en workout supplémentaire
 CARDIO={
  "2026-12-14":W("Cardio Samarox","amrap","reps",
@@ -127,12 +140,48 @@ CARDIO={
  "2026-12-17":W("Cardio Samarox","amrap","rounds",
   "AMRAP 25'\n5 double DB devil's press\n10 reverse lunge step-ups (2 × 15/10 kg)\n15 burpee box jumps\n20 cal bike\n\nObjectif : 4 à 6 rounds\n\nScore : rounds + reps"),
 }
+CARDIO.update({
+ "2026-12-21":W("Cardio Samarox","fortime","time",
+  "3 rounds :\n20 cal row\n15 burpees over rower\nInter : 15/12 · Déb : 12/9\n2' de repos\n\n3 rounds :\n20 cal bike\n15 jumping squats\n2' de repos\n\n3 rounds :\n20 wall-balls\n15 WB lunges\n\nScore : temps total (repos compris)"),
+ "2026-12-22":W("Cardio Samarox","emom","check",
+  "EMOM 18' (6 tours de 3 stations)\n1. 18/15 cal bike\n2. 6-9 burpee box jump overs\n3. 12-18 KB lunges\n\nScore : coche si tu as tenu les 18 minutes"),
+ "2026-12-28":W("Cardio Samarox","emom","check",
+  "EMOM 25' (5 tours de 5 stations)\n1. 12/9 cal Echo bike / SkiErg (ou 9/6)\n2. 20 m slam walking lunges\n3. 9 burpee box jumps (ou 6)\n4. 20 WB push press\n5. Repos\n\nScore : coche si tu as tenu les 25 minutes"),
+ "2026-12-29":W("Cardio Samarox","fortime","time",
+  "For time · cap 22' (ordre libre)\n60 DB snatches\n60 box jumps\n60 m DB lunges\n60 wall-balls\n\nAvant chaque mouvement : 1 000 m bike ou 500 m row / ski\n\n30' : 30 reps de chaque\n\nScore : temps total",cap="22 min"),
+ "2026-12-30":W("Cardio Samarox","fortime","time",
+  "3 rounds :\n30 burpees\n500 m row\n1 000 m bike\n2' de repos\n\nScaled : 400 m row · 800 m bike\n\nObjectif par round : moins de 6' (H) / 6'30 (F), même temps à chaque round\n\nScore : temps total (repos compris)"),
+ "2027-01-04":W("Cardio Samarox","interval","meters",
+  "3 rounds · 24'\n3' ON / 1' OFF : 10 devil's press (2 × 17,5/12,5 kg) puis max distance bike\n3' ON / 1' OFF : 20 thrusters (2 × 17,5/12,5 kg) puis max distance row\n\nScore : distance totale bike + row (m)"),
+ "2027-01-05":W("Cardio Samarox","fortime","time",
+  "4 rounds :\n400 m run\n21 KB swings\n12 burpee box jumps\n4' de repos\n\nInter : 400/200 m en alternance · 15 swings · 9 burpee box jumps\nDéb : 200 m · 12 swings · 6 burpee box jumps\n\nObjectif : moins de 3'30 par round\n\nScore : temps total (repos compris)"),
+ "2027-01-06":W("Cardio Samarox","emom","cal",
+  "EMOM 19' (4 rounds)\n1. 12/9 cal ski / Echo bike\n2. 20 wall-balls\n3. 15 double DB hang cleans (22,5/15 kg)\n4. Max cal row\n5. Repos\n\nInter : 9/7 cal · 15 WB · 15/10 kg\nDéb : 40'' · 10 WB · 10/5 kg\n\nObjectif par round : RX 20/16+ cal row · Inter 16/13+ · Déb 13/10+\n\nScore : total de calories au row"),
+ "2027-01-07":W("Cardio Samarox","emom","check",
+  "5 blocs de 5' · 25'\n1. 5' : 2 200 m bike ou 1 000 m ski\n2. 5' : 1 000 m row\n3. EMOM 5' : 15 m burpee broad jumps (inter 10 m, déb 30'' d'effort)\n4. EMOM 5' : 20 DB lunges sur le dos (inter 16, déb 12 sans charge)\n5. EMOM 5' : 20 wall-balls (inter 15, déb 12)\n\nScore : coche si tu as tenu les 25 minutes"),
+ "2027-01-11":W("Cardio Samarox","emom","reps",
+  "EMOM 10' (5 tours de 2 stations)\n1. Cal bike\n2. Double DB step overs\n\nPuis 3 rounds :\n6 lateral step downs par côté\n12 double DB rowings\n1'30 à 2' de repos\n\nScore : total calories + step overs de l'EMOM"),
+ "2027-01-12":W("Cardio Samarox","fortime","time",
+  "Partie 1 · de 0' à 11' · for time\n2 000 m row ou 4 000 m bike\nScaling : 1 800 / 3 600 m ou 1 600 / 3 200 m\n\nPartie 2 · de 11' à 30' (19')\n3 rounds :\n40 KB swings\n30 wall-balls\n20 burpees\n(l'athlète B commence par les wall-balls)\nScaling : 30/20/10 ou 25/15/5\nTemps restant, AMRAP : distance sur l'autre ergo · 60 DU\n\nScore 1 : temps de la partie 1\nScore 2 : distance sur l'autre ergo (m)"),
+ "2027-01-13":W("Cardio Samarox","interval","meters",
+  "Team of 2\n2 × AMRAP 2' / 2' OFF :\n20/15 cal row + bike (scaling 15/12 cal)\nPuis max distance sled push ping pong\n\n2 × AMRAP 2' / 2' OFF :\n20 DB snatches synchro (scaling 16)\nPuis max burpees synchro (scaling ping pong)\n\nScore 1 : distance totale de sled push (m)\nScore 2 : total de burpees"),
+ "2027-01-14":W("Cardio Samarox","interval","reps",
+  "2 rounds :\nAMRAP 2' / 2' de repos : 25/20 cal bike puis max DU\nAMRAP 2' / 2' de repos : 25/20 cal bike debout, damper 10, puis max walking lunges\n\nScaling inter : 20/15 cal\n\nScore : total DU + lunges"),
+})
+CARDIO["2027-01-04"]["timer"]={"type":"interval","irounds":6,"iwork":180,"irest":60}
+CARDIO["2027-01-07"]["timer"]={"type":"emom","every":60,"rounds":25}
+CARDIO["2027-01-12"]["timer"]={"type":"fortime","cap":30}
+CARDIO["2027-01-12"]["s2"]={"t":"m","l":"Distance sur l'autre ergo"}
+CARDIO["2027-01-13"]["timer"]={"type":"interval","irounds":4,"iwork":120,"irest":120}
+CARDIO["2027-01-13"]["s2"]={"t":"reps","l":"Burpees synchro"}
+CARDIO["2027-01-14"]["timer"]={"type":"interval","irounds":4,"iwork":120,"irest":120}
 CARDIO["2026-12-14"]["timer"]={"type":"interval","irounds":8,"iwork":120,"irest":30}  # 8 AMRAP de 2' avec 30'' de repos (Timoté)
 for d,c in CARDIO.items():
     if P.get(d): P[d]["more"]=(P[d].get("more") or [])+[c]
+    elif d not in P: P[d]=c  # WOD de la box pas encore écrit : le Cardio est seul ce jour-là, il repassera en 2e quand le WOD sera ajouté
 # Box fermée (Timoté, 8 déc.) : pas de WOD
 for d in ["2026-12-31","2027-01-01","2027-01-02"]:P[d]=None
-out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-12","from":"2026-12-14","to":"2027-01-04","wods":P}
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-17","from":"2026-12-14","to":max(P),"wods":P}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),sum(1 for v in P.values() if v))
