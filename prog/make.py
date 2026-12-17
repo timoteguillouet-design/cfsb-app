@@ -34,18 +34,15 @@ P["2026-12-17"]=W("Push Press Heavy","strength","load",
  coach="WARM UP 0–11 : 30 s Spiderman stretches · air squats · plate press · plate around head · plate overhead walk · air squat. 40 s mobilité cheville par côté · poignets.\nSKILL PUSH PRESS 11 : 4 × dip hold 3 s · barre overhead hold 30 s · 4 dip & drive + 3 · 4 push press + 3.\nBUILD-UP 28 : sur rack, monter en charge pendant 7 min.\nSKILL INVERSION 50–58 : EMOM 6 · 30 s pike hold / handstand au mur / free hold / variante adaptée · 30 s I-W-T-Y allongé au sol.",
  focus="▸ Reculer les hanches, ouvrir les genoux.\n▸ Pousser la barre au-dessus du milieu du pied, verrouiller les coudes.\n▸ Prioriser l’amplitude avant la charge.",
  link={"k":"lift","mv":"Push Press","r":3})
-P["2026-12-18"]=W("Big Freshy","fortime","time",
+P["2026-12-18"]=W("WOD de Noël 🎄","fortime","time",
+ "La tournée du Père Noël · for time · cap 20\n24 cal Row ou BikeErg · « la nuit du 24 »\n25 wall-balls (6/9 kg) · « les boules du sapin »\n12 burpees over the bar · « les 12 jours de Noël »\n24 kettlebell swings (16/24 kg) · « les cloches »\n25 box jumps (51/61 cm) · « les cheminées »\n12 deadlifts (60/90 kg) · « la hotte du Père Noël »\n24 cal Row ou BikeErg · « retour au pôle Nord »\n\nBonnet de Noël bienvenu 🎅\nScore : temps total",cap="20 min")
+P["2026-12-18"]["theme"]="xmas"  # carte du WOD décorée Noël (Timoté, 17/12)
+P["2026-12-19"]=W("Big Freshy","fortime","time",
  "Team of 2 · 4 rounds for time · cap 13\n20 wall-balls synchro\n15 DB snatches alternés synchro\n20 shoulder to overhead à partager (40/60 kg, RX+ 45/70 kg)\n\nScore : temps de l’équipe",
  stim="Effort cardio, intensité haute sur le haut du corps. RX : garder les séries unbroken. Scaled : couper en 2 séries. Viser 9–11 min.",
  vers="Scaling : charge · 21 ou 17 wall-balls · 16 ou 12 snatches · charge barre 60 % max.",
  coach="WARM UP 4–14 : à 2, AMRAP 6 · 5 ball squats / 5 ball ground to overhead / 5 ball press / 8 knuckle drags alternés. Mobilité 40 s : 90/90 · scorpion.\nSKILL WALL-BALL : 5 ball thrusters hold en haut · 5 WB + 10 WB synchro.\nSKILL DB SNATCH : 8 DB deadlifts alternés · DB high pull + 1 snatch × 3 par côté · 6 DB snatches + 6 synchro.\nBUILD-UP : 5 dip & drive sans tendre les bras · 5 drop jerks · 5 push jerks · 5 push jerks from top · 5 push jerks + 5 cyclés · 6 min pour monter à 60 %.\nTEST : 10 WB synchro · 8 snatches synchro · 3 shoulder to overhead chacun.\nRETOUR AU CALME : 1 min elevated pigeon par côté · 1 min banded shoulder stretch par bras · 1 min floor wrist stretch · respiration.",
  focus="▸ Bras relâchés au retour de la balle.\n▸ DB proche du corps, extension de hanche avant le tirage.\n▸ Tronc vertical et stable, épaules engagées en haut.",cap="13 min")
-P["2026-12-19"]=W("Kelly Hiver","fortime","time",
- "5 rounds for time\n800/1 000 m BikeErg ou 400/500 m Row\n30 box jumps (51/61 cm)\n30 wall-ball shots (6/9 kg, cible 2,7/3 m)\n\nScore : temps total",
- stim="Benchmark. 22–30 min. Machine en 2 min 15 max, box jumps en moins d’1 min 30, wall-balls en 1–3 séries. Mouvement continu, pauses de 10 s max. Adapter dès le premier tour s’il atteint 6 min.",
- vers="RX : 5 tours · 800/1 000 m BikeErg ou 400/500 m Row · 30 box jumps (51/61 cm) · 30 wall-balls (6/9 kg, 2,7/3 m)\nINTER : 4 tours · même machine · 20 box jumps (51/61 cm) · 30 wall-balls (4/6 kg, 2,7/3 m)\nDÉB : 4 tours · 400/500 m BikeErg ou 200/250 m Row · 20 box jumps (30 cm) · 20 wall-balls (2,7/4 kg, 2,4/2,7 m)\nScaling : 900/700 m bike · 450/350 m row · 25 ou 20 reps · réduire si le tour 1 dépasse 6 min.",
- coach="WARM UP 0–13 : 10 leg swings dans deux plans · 8 Samson stretches · 8 scorpion stretches · 2 × 45 s Row / BikeErg progressif · 40 s reverse lunges / box step-ups.\nSKILL WALL-BALL + BOX 15–25 : 5 box jumps descente lente · 5 box jumps · 5 med-ball front squats → 5 med-ball push presses → 6 à 10 wall-balls · 2 × (5 box jumps + 5 wall-balls).",
- focus="▸ Cadence régulière, descendre de la box en marchant.\n▸ Tenir les standards de squat et de cible.")
 P["2026-12-20"]=None
 P["2026-12-21"]=W("Double-Unders × Box × Rope","fortime","time",
  "10 rounds for time · cap 12\n25 double-unders\n5 box jumps (61/76 cm)\n7 pull-ups (RX+ : + 3 strict)\n\nScore : temps total\n\nAccessoire · 3 séries pour la qualité (cap 10)\n20 sit-ups · 30 flutter kicks · 30 s gainage latéral droite + 30 s gauche",
