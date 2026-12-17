@@ -5225,7 +5225,7 @@ function dmCard(){const ym=ymOf(TODAY),c=dmOf(ym),u=sessUser()||{},mine=u.dm&&u.
  <div class="dxmore"${DMO?'':' hidden'}><div class="dxlead"><small>👑 En tête</small>${lead(H1[0],'H')}${lead(F1[0],'F')}</div>
  ${mine&&!dmEdit?`<div class="dxme"><span>Ton score<b>${dmFmt(c,+mine.v)}</b></span><span>${me>=0?`<b>${me+1}${me?'e':(u.sexe==='F'?'re':'er')}</b>sur ${L.length}`:''}</span><button type="button" class="dxup" data-dm="edit">Améliorer 💪</button></div><button type="button" class="dxdel" data-dm="del">Supprimer mon score</button>`:`<div class="dmf dxf">${inp}<button type="button" class="dxgo" data-dm="save">${mine?'Valider':'J’entre mon score'}</button></div>`}
  <button type="button" class="dmvs" data-dmscores="1">🏆 Voir les scores${dmN?` (${dmN})`:''} ›</button>
- ${isStaff()?dmAdminRow(ym):''}${isStaff()?`<button type="button" class="dmvs" data-dmvopen="">🎬 Vidéo story Instagram du défi ›</button>`:''}
+ ${isStaff()?dmAdminRow(ym):''}${S.isAdmin?`<button type="button" class="dmvs" data-dmvopen="">🎬 Vidéo story Instagram du défi ›</button>`:''}
  ${wH||wF?`<p class="dmw">🏆 ${esc(dmOf(pv).n)} en ${MOISN[+pv.slice(5)-1]} : ${[wH?esc(dn(wH.id))+' ('+dmFmt(dmOf(pv),wH.v)+')':'',wF?esc(dn(wF.id))+' ('+dmFmt(dmOf(pv),wF.v)+')':''].filter(Boolean).join(' · ')}</p>`:''}</div></div>`}
 
 let dmPick=null,dmQ='',dmCat='';
@@ -6010,7 +6010,7 @@ function dmvDraw(g,D,T){const W=1080,H=1920;dmvBg(g,W,H,T);
   g.fillStyle=VC.mute;g.font=vB(500,40);g.fillText('Ton score dans l’appli CFSB 📲',540,1100);
   g.fillStyle='#fff';g.font=vF(800,74);g.fillText('CROSSFIT SAMAROBRIVA',540,1500);g.fillStyle=VC.red;g.font=vF(800,62);g.fillText('ÇA CHANGE LA VIE',540,1585);g.globalAlpha=1}
  const sc=[0,S1,S2,S3,S4];sc.forEach(s=>{const d=T-s;if(s>0&&d>=0&&d<.35){g.fillStyle=`rgba(11,20,40,${1-d/.35})`;g.fillRect(0,0,W,H)}});const r=D.T-T;if(r<.6){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-r/.6)})`;g.fillRect(0,0,W,H)}}
-function dmvOpen(ym){if(!S.isAdmin&&!isStaff()){toast('Réservé aux coachs');return}if(!ym){const d=+TODAY.slice(8);ym=d<=7?ymAdd(ymOf(TODAY),-1):ymOf(TODAY)}
+function dmvOpen(ym){if(!S.isAdmin){toast('Réservé à l’administrateur');return}if(!ym){const d=+TODAY.slice(8);ym=d<=7?ymAdd(ymOf(TODAY),-1):ymOf(TODAY)}
  DMV={ym,D:null,blob:null,busy:false};let el=$('dmvm');if(!el){el=document.createElement('div');el.id='dmvm';el.className='dmvm';el.setAttribute('role','dialog');el.setAttribute('aria-label','Vidéo du défi du mois');document.body.appendChild(el)}
  document.documentElement.classList.add('stOn');const opts=[ymAdd(ymOf(TODAY),-2),ymAdd(ymOf(TODAY),-1),ymOf(TODAY)];
  el.innerHTML=`<div class="vgbox"><div class="vgh"><div><small>Vidéo story Instagram</small><b>Défi du mois</b></div><button type="button" class="bvx" data-dmvx>Fermer ✕</button></div>
@@ -6041,7 +6041,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.dmvagain!==undefined){dmvLoad();return}if(t.dataset.dmvsave!==undefined&&DMV&&DMV.blob){vgSaveShare(DMV.blob,'CFSB-defi-'+DMV.ym+'.'+DMV.ext)}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='dmvYm'&&DMV&&!DMV.busy){DMV.ym=e.target.value;dmvLoad()}});
 /* Rappel admin en début de mois (du 1er au 7) : générer la vidéo du défi du mois précédent */
-function dmvRemind(){try{if(!(S.isAdmin||S.role==='admin'))return;const d=+TODAY.slice(8);if(d>7)return;const pv=ymAdd(ymOf(TODAY),-1);if(localStorage.getItem('cfsb_dmv_'+pv))return;if(localStorage.getItem('cfsb_dmvlater')===TODAY)return;
+function dmvRemind(){try{if(!S.isAdmin)return;const d=+TODAY.slice(8);if(d>7)return;const pv=ymAdd(ymOf(TODAY),-1);if(localStorage.getItem('cfsb_dmv_'+pv))return;if(localStorage.getItem('cfsb_dmvlater')===TODAY)return;
  if(!(dmRank(pv,'H').length+dmRank(pv,'F').length))return;if(document.getElementById('dmvr')||document.getElementById('dmvm'))return;
  const o=document.createElement('div');o.id='dmvr';o.className='lpsh';o.innerHTML=`<div role="dialog" aria-modal="true"><b>🎬 Vidéo du défi de ${MOISN[+pv.slice(5)-1]}</b><small>Le défi « ${esc(dmOf(pv).n)} » est terminé. Crée la vidéo story Instagram avec les participants et les podiums hommes et femmes.</small><button type="button" class="lpgo" data-dmvr="go">🎬 Créer la vidéo</button><button type="button" data-dmvr="later">Plus tard</button><button type="button" data-dmvr="done">C’est déjà fait</button></div>`;
  document.body.appendChild(o);o.addEventListener('click',e=>{const b=e.target.closest('[data-dmvr]');if(!b&&e.target!==o)return;const k=b?b.dataset.dmvr:'later';o.remove();
