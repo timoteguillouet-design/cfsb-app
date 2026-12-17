@@ -3823,7 +3823,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function tStep(){if(!TM||!TM.run||TM.done)return tDraw();const n=Date.now(),dt=(n-TM.last)/1000;TM.segT+=dt;TM.last=n;const jump=dt>1.5;let sg=TM.segs[TM.i];
  const left=sg.d-TM.segT,sec=Math.ceil(left);if(sec!==TM.lastSec){TM.lastSec=sec;if(!jump&&sec<=3&&sec>=1)beep(sg.k==='prep'?740:660,sg.k==='prep'?.25:.12)}
  let moved=false;while(!TM.done&&TM.segT>=sg.d){const over=TM.segT-sg.d;TM.i++;TM.segT=over;TM.lastSec=null;moved=true;if(TM.i>=TM.segs.length){TM.done=true;TM.segT=0;break}if(sg.k==='prep')TM.go=Date.now();sg=TM.segs[TM.i]}
- if(moved){if(TM.done){beep(990,.9);tVib([300,120,300,120,600]);tUnlock()}else if(!jump){const pv=TM.segs[TM.i-1];if(pv&&pv.k==='prep'){beep(1320,.8);tVib(400)}else{beep(sg.k==='work'?990:520,.45);tVib(sg.k==='work'?[200,80,200]:250)}}}
+ if(moved){if(TM.done){beep(990,.9);tVib([300,120,300,120,600]);tUnlock();tWkDone()}else if(!jump){const pv=TM.segs[TM.i-1];if(pv&&pv.k==='prep'){beep(1320,.8);tVib(400)}else{beep(sg.k==='work'?990:520,.45);tVib(sg.k==='work'?[200,80,200]:250)}}}
  tDraw()}
 function tmBar(){let b=document.getElementById('tmbar');if(!TM||$('trun')){if(b)b.classList.remove('on');return}
  if(!b){b=document.createElement('div');b.id='tmbar';b.setAttribute('role','button');b.tabIndex=0;document.body.appendChild(b);b.onclick=e=>{if(e.target.closest('.tmstop')){e.stopPropagation();if(TM&&!TM.done&&barAsk!=='tm'){barArm('tm');tmBar();return}barAsk=null;clearInterval(tmTick);tNatCancel();tUnlock();TM=null;TMH=false;tmBar();render();toast('Timer arrêté');return}profile=false;TMH=false;S.tab='timer';render();scrollTo(0,0)}}
@@ -6047,6 +6047,11 @@ function dmvRemind(){try{if(!S.isAdmin)return;const d=+TODAY.slice(8);if(d>7)ret
  document.body.appendChild(o);o.addEventListener('click',e=>{const b=e.target.closest('[data-dmvr]');if(!b&&e.target!==o)return;const k=b?b.dataset.dmvr:'later';o.remove();
   if(k==='go')dmvOpen(pv);else if(k==='done'){try{localStorage.setItem('cfsb_dmv_'+pv,'1')}catch(x){}}else{try{localStorage.setItem('cfsb_dmvlater',TODAY)}catch(x){}}})}catch(x){}}
 setTimeout(dmvRemind,4000);
+/* Chrono lancé depuis la bibliothèque (Records) : retour sur la fiche du WOD à la fin ou en arrière */
+function tWkVal(){if(!TM||!TM.done)return null;if(TC.type==='fortime'&&TM.final!=null){const x=Math.max(0,Math.round(TM.final));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}if(TC.type==='amrap'&&TM.rounds>0)return TM.rounds+'+0';return null}
+function tWkGo(v){const k=TC.wk;if(!k)return;if(TM&&TM.done){clearInterval(tmTick);try{tNatCancel();tUnlock()}catch(x){}TM=null}S.tab='pr';profile=false;meSub='';prSel=null;prCat=k.c;wkSel={c:k.c,i:k.i};if(!TM)TC.wk=null;render();
+ if(v){setTimeout(()=>{const f=document.getElementById('wv');if(f){f.value=v;f.scrollIntoView({block:'center',behavior:'smooth'});try{f.focus({preventScroll:true})}catch(x){}toast('Ton résultat ('+v+') est prêt : vérifie puis enregistre')}else scrollTo(0,0)},60)}else scrollTo(0,0)}
+function tWkDone(){if(!TC.wk)return;const v=tWkVal();setTimeout(()=>{if(TC.wk&&TM&&TM.done&&document.getElementById('trun'))tWkGo(v)},2500)}
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
 function setsSum(L,w){return Math.round(setsQ(L,w).reduce((t,x)=>t+x.kg,0)*10)/10}
@@ -6567,8 +6572,8 @@ if(t.id==='nfAsk'){if(window.CL&&CL.pushOn){t.disabled=true;CL.pushOn().then(()=
  {const er=t.closest('[data-er]');if(er&&TM){TM.reps=TM.reps||{};const g=emTgt();if(g==null)return;const v=+er.dataset.er;if(TM.reps[g]===v)delete TM.reps[g];else TM.reps[g]=v;beep(1200,.05);if(TM.sel!=null&&(TM.done||TM.sel!==emCur()))TM.sel=null;emDraw();return}
  const es=t.closest('[data-ers]');if(es&&TM){const r=+es.dataset.ers;TM.sel=(r===emCur()&&!TM.done)||TM.sel===r?null:r;emDraw();return}}
  if(t.id==='tround'&&TM&&!TM.done){TM.rounds++;beep(1200,.06);tDraw();return}if(t.id==='trminus'&&TM&&!TM.done){if(TM.rounds>0){TM.rounds--;beep(500,.08);tDraw();toast('Round retiré : '+TM.rounds)}return}
- if(t.id==='tstop'&&TM){TM.final=TM.segT;TM.done=true;beep(990,.6);tNatCancel();tUnlock();tDraw();return}
- if(t.id==='tback'){TMH=true;render();scrollTo(0,0);return}if(t.id==='tquit'){if(TM&&!TM.done&&!confirm('Quitter le timer ? Le chrono en cours sera arrêté.'))return;clearInterval(tmTick);tNatCancel();tUnlock();TM=null;render();return}
+ if(t.id==='tstop'&&TM){TM.final=TM.segT;TM.done=true;beep(990,.6);tNatCancel();tUnlock();tDraw();tWkDone();return}
+ if(t.id==='tback'){TMH=true;if(TC.wk){tWkGo();return}render();scrollTo(0,0);return}if(t.id==='tquit'){if(TM&&!TM.done&&!confirm('Quitter le timer ? Le chrono en cours sera arrêté.'))return;const wb=TC.wk&&TM&&TM.done?tWkVal():null;clearInterval(tmTick);tNatCancel();tUnlock();TM=null;if(TC.wk){tWkGo(wb);return}render();return}
  if(d.gm){gateMode=d.gm;render();return}
  if(d.elog){logEdit=d.elog;LGB=null;LGBK=null;LGD=null;render();const f=$('logF');f&&f.scrollIntoView({behavior:'smooth'});return}
  if(d.dlog){const id=d.dlog;askDel('Supprimer cette séance ?','Elle sera retirée de ton carnet d’entraînement.',()=>{S.logs=S.logs.filter(l=>l.id!==id);if(logEdit===id)logEdit=null;render();toast('Séance supprimée')});return}
@@ -7237,9 +7242,9 @@ function wtS(x){return x%60?(x>=60?Math.floor(x/60)+"'"+String(x%60).padStart(2,
 function wtLab(c){return{fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+wtS(c.iwork)+' / '+wtS(c.irest)+' repos',countdown:'Décompte '+c.min+' min'}[c.type]}
 function wkTC(it){const w={type:it.s==='time'?'time':it.s,title:it.n,parts:[{t:it.d}]};return wtCfg(w)||{type:'fortime',cap:0}}
 function wkTBtn(it){const c=wkTC(it);return`<button type="button" class="wtgo" data-wkt="1"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${wtLab(c)||'Chrono'}</small></button>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkt]');if(!b||!wkSel||!WK)return;const it=WK[wkSel.c][wkSel.i];if(!it)return;Object.assign(TC,wkTC(it));TC.from=null;S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkt]');if(!b||!wkSel||!WK)return;const it=WK[wkSel.c][wkSel.i];if(!it)return;Object.assign(TC,wkTC(it));TC.from=null;TC.wk={c:wkSel.c,i:wkSel.i};S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 function wtBtn(w,i){const c=wtCfg(w);if(!c)return'';const l={fortime:'For Time'+(c.cap?' · cap '+c.cap+' min':''),amrap:'AMRAP '+c.amrap+' min',emom:'EMOM · '+(c.every%60?c.every+' s':c.every/60+' min')+' × '+c.rounds,tabata:'Tabata · '+c.trounds+' × '+c.work+'/'+c.rest+' s',deathby:'Death By',fgb:'Fight Gone Bad',interval:c.irounds+' × '+wtS(c.iwork)+' / '+wtS(c.irest)+' repos',countdown:'Décompte '+c.min+' min'}[c.type];return`<button type="button" class="wtgo" data-wtgo="${i}"><span aria-hidden="true">⏱️</span> Lancer le chrono <small>${l}</small></button>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);TC.from={date:S.date,wi:+b.dataset.wtgo};S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wtgo]');if(!b)return;const W=WVL(S.date),w=W[+b.dataset.wtgo]||W[0],c=wtCfg(w);if(!c)return;Object.assign(TC,c);TC.wk=null;TC.from={date:S.date,wi:+b.dataset.wtgo};S.tab='timer';render();scrollTo(0,0);const g=document.getElementById('tGo');g&&g.click()});
 /* Garde-fou : un score est toujours rattaché au workout de son type (un temps ne va jamais sous une charge) */
 function scKind(v){v=String(v==null?'':v).trim();if(/^\d+:\d{2}(:\d{2})?$/.test(v))return'time';if(/^\d+\s*\+\s*\d+$/.test(v))return'rounds';if(v==='✓')return'none';if(/^\d+([.,]\d+)?$/.test(v))return'num';return''}
 function wKind(w){const t=w&&w.type;return t==='time'||t==='hold'?'time':t==='rounds'?'rounds':t==='none'?'none':t==='emoji'?'':'num'}
@@ -7313,7 +7318,7 @@ document.addEventListener('input',e=>{if(e.target.id==='srq')srRun(e.target.valu
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#srchBtn')){srOpen();return}if(t.id==='srx'){srClose();return}
  {const h=t.closest('[data-srh]');if(h){srClose();HISTD=h.dataset.srh;meSub='histd';S.tab='me';profile=false;render();scrollTo(0,0);return}}
  let b=t.closest('[data-srmv]');if(b){srClose();navMark('pr:'+b.dataset.srmv);S.tab='pr';profile=false;meSub='';prSel=b.dataset.srmv;editPR=false;LF.kg='';LF.rows=[];LF.d='';render();scrollTo(0,0);return}
- b=t.closest('[data-srt]');if(b){srClose();const[g,ty]=b.dataset.srt.split(':');if(ty){TC.type=ty;TC.from=null}if(g==='calc')CALC.back=S.tab==='calc'?'tools':S.tab;S.tab=g;profile=false;meSub='';prSel=null;render();scrollTo(0,0);return}
+ b=t.closest('[data-srt]');if(b){srClose();const[g,ty]=b.dataset.srt.split(':');if(ty){TC.type=ty;TC.from=null;TC.wk=null}if(g==='calc')CALC.back=S.tab==='calc'?'tools':S.tab;S.tab=g;profile=false;meSub='';prSel=null;render();scrollTo(0,0);return}
  b=t.closest('[data-srd]');if(b){srClose();S.date=b.dataset.srd;S.tab='lb';profile=false;meSub='';prSel=null;lbMode='wod';render();scrollTo(0,0);return}
  b=t.closest('[data-srm]');if(b){srClose();try{profModal(b.dataset.srm)}catch(x){}return}
  b=t.closest('[data-srmob]');if(b){const n=b.dataset.srmob,box=[...document.querySelectorAll('[data-srmobv]')].find(x=>x.dataset.srmobv===n);if(box){if(box.innerHTML){box.innerHTML='';return}const v=(XVID[n]||'').replace('shorts/','');box.innerHTML=v?ytEmb(v,n):'<p class="srhint">Pas encore de vidéo pour cet exercice.</p>'}}},true);
