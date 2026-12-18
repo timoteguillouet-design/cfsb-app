@@ -3834,7 +3834,7 @@ function tUnlock(){try{TM&&TM.lock&&TM.lock.release()}catch(e){}try{const K=wind
 let tNatIds=[];
 function tNatCancel(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(L&&tNatIds.length)L.cancel({notifications:tNatIds.map(id=>({id}))})}catch(e){}tNatIds=[]}
 function tNat(){tNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L||!TM||!TM.run||TM.done)return;
- let at=Date.now()+(TM.segs[TM.i].d-TM.segT)*1000;const N=[];for(let i=TM.i;i<TM.segs.length&&N.length<60;i++){const nx=TM.segs[i+1];if(TM.segs[i].d>=36000)break;N.push({id:9000+N.length,title:nx?(nx.k==='rest'?'⏸ Repos':nx.k==='prep'?'Prêt':'▶ GO · '+nx.l):'🏁 Timer terminé',body:nx?(nx.sub||TT[TC.type][0]):'Bravo, entre ton score !',schedule:{at:new Date(at),allowWhileIdle:true}});if(nx)at+=nx.d*1000}
+ let at=Date.now()+(TM.segs[TM.i].d-TM.segT)*1000;const N=[];for(let i=TM.i;i<TM.segs.length&&N.length<60;i++){const nx=TM.segs[i+1];if(TM.segs[i].d>=36000)break;N.push({id:9000+N.length,title:nx?(nx.k==='rest'?'⏸ Repos':nx.k==='prep'?'Prêt':'▶ GO · '+nx.l):'🏁 Timer terminé',body:nx?(nx.sub||TT[TC.type][0]):'Bravo, entre ton score !',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true}});if(nx)at+=nx.d*1000}
  tNatIds=N.map(n=>n.id);L.requestPermissions().then(()=>L.schedule({notifications:N})).catch(()=>{})}catch(e){}}
 function tVib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TM&&TM.run&&!TM.done){tLock();tStep()}})
@@ -6183,7 +6183,7 @@ function acOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(
 let mbNatIds=[];
 function mbNatCancel(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(L&&mbNatIds.length)L.cancel({notifications:mbNatIds.map(id=>({id}))})}catch(e){}mbNatIds=[]}
 function mbNat(){mbNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L||!MB||!MB.run||MB.done)return;
- const P=MB.P,now=Date.now(),N=[],add=(dt,title,body)=>{if(dt>.5&&N.length<60)N.push({id:9500+N.length,title,body,schedule:{at:new Date(now+dt*1000),allowWhileIdle:true}})};
+ const P=MB.P,now=Date.now(),N=[],add=(dt,title,body)=>{if(dt>.5&&N.length<60)N.push({id:9500+N.length,title,body,sound:'default',schedule:{at:new Date(now+dt*1000),allowWhileIdle:true}})};
  let t0=-MB.t;// secondes jusqu'au début de la phase courante (négatif = déjà commencée)
  for(let i=MB.i,ph=MB.ph;i<P.length;){const x=P[i],D=ph==='tr'?MOBT:(x.d||MOBW);
   if(ph==='tr'){add(t0,'⏸ Transition · '+(i+1)+'/'+P.length,'Prochain : '+x.n+' (dans '+MOBT+' s)');ph='work'}
