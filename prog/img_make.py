@@ -23,7 +23,7 @@ def trim(im):
   return im.crop((0,0,im.width,min(im.height,rows.max()+20))) if len(rows) else None
 out={}
 # MAP : (mot-clé du titre de séance dans le doc, date de l'appli) — mettre les titres les plus précis en premier ; à adapter chaque semaine
-MAP=[('EMOM QUALITY',None),('WORM','2027-01-02'),('BOX & CLEAN','2027-01-05'),('WALL WALKS','2027-01-06'),('HANG CLEAN','2027-01-07'),('HEAVY SNATCH','2027-01-08'),('OPEN PARTNER','2027-01-09'),('ROW × DOUBLE','2026-12-29'),('GO BIG','2026-12-14'),('JUNGLE','2026-12-15'),('VEGAS','2026-12-16'),('Push press HEAVY','2026-12-17'),('BIG FRESHY','2026-12-18'),('KELLY','2026-12-19'),('DOUBLE-UNDERS','2026-12-21'),('PARTNER OPEN','2026-12-22'),('12 DAYS','2026-12-23'),('TURKISH','2026-12-24'),('SCAREDY','2026-12-28'),('EMOM','2026-12-30'),('ROW X THRUSTERS','2027-01-04')]
+MAP=[('EMOM QUALITY',None),('WORM','2027-01-02'),('BOX & CLEAN','2027-01-05'),('WALL WALKS','2027-01-06'),('HANG CLEAN','2027-01-07'),('HEAVY SNATCH','2027-01-08'),('OPEN PARTNER','2027-01-09'),('ROW × DOUBLE','2026-12-29'),('GO BIG','2026-12-14'),('JUNGLE','2026-12-15'),('VEGAS','2026-12-16'),('Push press HEAVY','2026-12-17'),('BIG FRESHY','2026-12-18'),('KELLY','2026-12-19'),('DOUBLE-UNDERS','2026-12-21'),('PARTNER OPEN','2026-12-22'),('12 DAYS','2026-12-23'),('TURKISH','2026-12-26'),('SCAREDY','2026-12-28'),('EMOM','2026-12-30'),('ROW X THRUSTERS','2027-01-04')]
 os.makedirs(OUT,exist_ok=True)
 for n,(p,y,t) in enumerate(heads):
   ep,ey=(heads[n+1][0],heads[n+1][1]) if n+1<len(heads) else (len(d)-1,BOT)

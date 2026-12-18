@@ -62,14 +62,14 @@ P["2026-12-23"]=W("12 Days of CrossFit","fortime","time",
  vers="Scaling : variantes débutants indiquées, ou amplitude réduite adaptée.",
  coach="WARM UP 0–15 : 2 séries de 20 s jumping jacks, mountain climbers, Spiderman stretches, air squats. 40 s wrist rocks. AMRAP 4 : 1 inchworm (RX ½ ou 1 wall walk) · 5 prone angels · 10 sit-ups · 5 burpees step.\nSKILL : 5 × 1 DB push press par côté · 2 × 5 DB push presses · 4 reverse lunges · 4 walking lunges · 4 broad jumps · 4 squat jumps · 4 jumping lunges · 4 DB squats.\n5 min : tester 1–3 reps de chaque mouvement n°1 à 10 et répéter le comptage.",
  focus="▸ Finir l’extension des hanches sur chaque rep debout.\n▸ Garder du rythme sur les blocs de 7 reps ou moins.\n▸ Le genou suit l’axe des orteils.",cap="25 min")
-P["2026-12-24"]=W("Turkish Get-up × DB","fortime","time",
+P["2026-12-24"]=None  # Turkish Get-up déplacé au samedi 26 comme dans le doc (Timoté, 18/12)
+P["2026-12-26"]=W("Turkish Get-up × DB","fortime","time",
  "5 rounds for time · cap 23\n6 DB Turkish get-ups alternés\n12 DB box step-overs (51/61 cm)\n24 DB snatches alternés\n1 DB · 15/22,5 kg\n\nScore : temps total\n\nAccessoire · accumuler 100 hollow rocks (cap 3), ou tuck rocks",
  stim="18–23 min. Tronc et épaules stables. Chaque atelier en 90 s max, tour 1 en 3 min 30–4 min environ. Charge modérée pour enchaîner les snatches. Ajuster dès que le Turkish get-up devient instable.",
  vers="Scaling : charge · hauteur · TGU sans charge ou overhead reverse lunge · 5/4 TGU ou 12 OVH reverse lunges · 10/8 DB box step-overs · 20/16 DB snatches.",
  coach="WARM UP 0–9 : 40 s thoracic rotations + Spiderman stretches, puis 2 × (6 box step-overs · 6 DB strict presses · 6 overhead reverse lunges · 6 single-arm DB deadlifts).\nSKILL TURKISH GET-UP : floor press → coude → main → hip bridge → demi-genou → debout, puis chemin inverse. Tester à vide.\nLOADING : 3 × 2 TGU alternés, léger puis charge WOD.\nSKILL DB SNATCH 20–25 : DB deadlift high pull · 10 muscle snatches · 8 power snatches · 6 alternés.\nPRACTICE ROUND 25–28 : 3 TGU · 6 step-overs · 12 snatches (ou demi-volume).",
  focus="▸ Regarder la DB pendant tout le Turkish get-up, coude tendu.\n▸ Hanches sous les épaules au départ du snatch.\n▸ Précision avant vitesse.",cap="23 min")
 P["2026-12-25"]=None
-P["2026-12-26"]=None
 P["2026-12-27"]=None
 P["2026-12-28"]=W("Scaredy O’Connor","fortime","time",
  "3 rounds for time\n15 thrusters (29/43 kg)\n15 pull-ups\n800/1 000 m BikeErg ou 400/500 m Row\n\nScore : temps total",
