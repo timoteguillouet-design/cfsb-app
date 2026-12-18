@@ -3509,7 +3509,7 @@ async function pipToggle(){try{if(document.pictureInPictureElement){await docume
  pipV.srcObject=pipC.captureStream(15);await pipV.play();await pipV.requestPictureInPicture();pipV.addEventListener('leavepictureinpicture',()=>{pipV&&pipV.remove();pipV=null;pipC=null},{once:true})}
  catch(e){toast('Mini-fenêtre indisponible sur cet appareil');pipClose()}}
 function pipClose(){try{if(document.pictureInPictureElement)document.exitPictureInPicture()}catch(e){}if(pipV){pipV.remove();pipV=null}pipC=null}
-function mbStart(P,title,onDone){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+function mbStart(P,title,onDone){acOn();
  MBH=false;P=(P||[]).map(x=>x&&x.sw&&x.sp==null?{...x,sw:x.sw-5,sp:10}:x);MB={P,title,onDone,od:onDone&&onDone.od,sv:0,nb:0,got:0,wk:0,i:0,ph:'tr',t:0,last:Date.now(),run:true,ls:null,done:false};mbKeep();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>MB&&(MB.lock=l)).catch(()=>{})}catch(e){}
  render();scrollTo(0,0);clearInterval(mbTick);mbTick=setInterval(mbStep,100)}
 function mbStop(){clearInterval(mbTick);pipClose();MBH=false;mbBar(true);try{localStorage.removeItem(mbKey())}catch(e){}try{MB&&MB.lock&&MB.lock.release()}catch(e){}const nb=MB&&MB.nb;MB=null;save();if(nb){const b=mobBadge(nb);setTimeout(()=>celebrate('Badge mobilité : '+nb+' h 🏅',b[1]+' ! Tu as cumulé '+nb+' heure'+(nb>1?'s':'')+' de mobilité. Continue comme ça.'),300)}}
@@ -3595,7 +3595,7 @@ function mindView(){
  <div class="card"><h2>🔑 Mes mots-clés</h2><p style="margin:4px 0 8px;color:var(--mute);font-size:14px">Tes phrases à relire avant de tenter un lift ou d’entrer sur le plateau. Exemples : « Pousse le sol », « Je suis prêt », « Une rep à la fois ».</p><div class="mcin"><input id="mcue" maxlength="80" placeholder="Ex. : Une rep à la fois" autocomplete="off"><button class="btn" data-mcue="add">Valider</button></div>
  ${mCues().length?`<div class="mcues">${mCues().map((c,k)=>`<div class="mcue"><span>${esc(c)}</span><button data-mcdel="${k}" aria-label="Supprimer cette phrase">✕</button></div>`).join('')}</div>`:'<p class="mnote" style="margin:10px 0 0">Aucune phrase enregistrée pour l’instant.</p>'}</div>
  <p class="mnote">Ces outils aident à gérer le trac du sport. Si l’anxiété est forte, revient souvent ou déborde sur ta vie de tous les jours, parles-en à ton médecin ou à un psychologue du sport.</p>`}
-function brStart(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+function brStart(){acOn();
  const dur=(BRD!=null?BRD:BRE[BRK][3])*60;BR={k:BRK,ph:0,t:0,tot:0,dur,last:performance.now(),done:false};try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>BR&&(BR.lock=l)).catch(()=>{})}catch(e){}
  render();clearInterval(brTick);brTick=setInterval(brStep,100)}
 function brStop(){clearInterval(brTick);try{BR&&BR.lock&&BR.lock.release()}catch(e){}BR=null}
@@ -3824,7 +3824,7 @@ function tSegs(c){const S2=[],w=(l,d,k='work',x={})=>S2.push({l,d,k,...x});
  return S2}
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')};
 function beep(f=880,d=.15){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-function tStart(){TMH=false;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+function tStart(){TMH=false;acOn();
  const segs=[{l:TT[TC.type][0],d:10,k:'prep',sub:'Prêt ? Départ dans…'},...tSegs(TC)];TM={segs,i:0,segT:0,last:Date.now(),run:true,rounds:0,lastSec:null,done:false};
  tLock();tNat();
  render();clearInterval(tmTick);tmTick=setInterval(tStep,100)}
@@ -6175,6 +6175,8 @@ function dmgClose(){const o=document.getElementById('dmgo');if(o)o.remove();docu
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dmgopen],[data-dmgx],[data-dmgy],[data-dmgsx],[data-dmgpub]');if(!t||!S.isAdmin)return;const d=t.dataset;
  if(d.dmgopen!==undefined){dmgOpen();return}if(d.dmgx!==undefined){dmgClose();return}if(d.dmgy){DMG.y=+d.dmgy;dmgOpen();return}if(d.dmgsx){DMG.sx=d.dmgsx;dmgOpen();return}
  if(d.dmgpub!==undefined){if(d.dmgpub==='0'){if(!confirm('Retirer le classement pour les adhérents ?'))return;S.dmaPub=null;toast('Classement retiré')}else{const u=new Date(pd(TODAY));u.setDate(u.getDate()+30);S.dmaPub={y:+d.dmgpub,at:Date.now(),until:ds(u)};toast('Classement publié : les adhérents le voient dans l’onglet Box')}save();dmgOpen();render()}},true);
+// Sons audibles même iPhone en silencieux : session audio « lecture » + petit son muet pour basculer iOS en mode média
+function acOn(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}try{if(!window.__acA){const a=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.setAttribute('playsinline','');a.volume=0.01;window.__acA=a}const p=window.__acA.play();p&&p.catch(()=>{})}catch(e){}}
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
 function setsSum(L,w){return Math.round(setsQ(L,w).reduce((t,x)=>t+x.kg,0)*10)/10}
