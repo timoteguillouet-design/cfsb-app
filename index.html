@@ -3823,7 +3823,9 @@ function tSegs(c){const S2=[],w=(l,d,k='work',x={})=>S2.push({l,d,k,...x});
  case'deathby':for(let i=1;i<=c.dbMax;i++)w('Minute '+i+' · '+i+' rep'+(i>1?'s':''),60);break}
  return S2}
 const fmtT=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')};
-function beep(f=880,d=.15){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+/* Dans l'appli installée : chaque bip fait aussi vibrer le téléphone (court pour le décompte, long pour les changements) */
+function hap(d){try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(!H||document.visibilityState!=='visible')return;const p=d>=.3?H.vibrate({duration:300}):H.impact({style:'HEAVY'});p&&p.catch&&p.catch(()=>{})}catch(e){}}
+function beep(f=880,d=.15){hap(d);try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function tStart(){TMH=false;acOn();
  const segs=[{l:TT[TC.type][0],d:10,k:'prep',sub:'Prêt ? Départ dans…'},...tSegs(TC)];TM={segs,i:0,segT:0,last:Date.now(),run:true,rounds:0,lastSec:null,done:false};
  tLock();tNat();
@@ -3836,7 +3838,7 @@ function tNatCancel(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor
 function tNat(){tNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L||!TM||!TM.run||TM.done)return;
  let at=Date.now()+(TM.segs[TM.i].d-TM.segT)*1000;const N=[];for(let i=TM.i;i<TM.segs.length&&N.length<60;i++){const nx=TM.segs[i+1];if(TM.segs[i].d>=36000)break;N.push({id:9000+N.length,title:nx?(nx.k==='rest'?'⏸ Repos':nx.k==='prep'?'Prêt':'▶ GO · '+nx.l):'🏁 Timer terminé',body:nx?(nx.sub||TT[TC.type][0]):'Bravo, entre ton score !',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true}});if(nx)at+=nx.d*1000}
  tNatIds=N.map(n=>n.id);L.requestPermissions().then(()=>L.schedule({notifications:N})).catch(()=>{})}catch(e){}}
-function tVib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function tVib(ms){if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TM&&TM.run&&!TM.done){tLock();tStep()}})
 function tStep(){if(!TM||!TM.run||TM.done)return tDraw();const n=Date.now(),dt=(n-TM.last)/1000;TM.segT+=dt;TM.last=n;const jump=dt>1.5;let sg=TM.segs[TM.i];
  const left=sg.d-TM.segT,sec=Math.ceil(left);if(sec!==TM.lastSec){TM.lastSec=sec;if(!jump&&sec<=3&&sec>=1)beep(sg.k==='prep'?740:660,sg.k==='prep'?.25:.12)}
