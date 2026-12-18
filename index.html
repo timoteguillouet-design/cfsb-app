@@ -3512,7 +3512,7 @@ function pipClose(){try{if(document.pictureInPictureElement)document.exitPicture
 function mbStart(P,title,onDone){acOn();
  MBH=false;P=(P||[]).map(x=>x&&x.sw&&x.sp==null?{...x,sw:x.sw-5,sp:10}:x);MB={P,title,onDone,od:onDone&&onDone.od,sv:0,nb:0,got:0,wk:0,i:0,ph:'tr',t:0,last:Date.now(),run:true,ls:null,done:false};mbKeep();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>MB&&(MB.lock=l)).catch(()=>{})}catch(e){}
  render();scrollTo(0,0);clearInterval(mbTick);mbTick=setInterval(mbStep,100)}
-function mbStop(){clearInterval(mbTick);pipClose();MBH=false;mbBar(true);try{localStorage.removeItem(mbKey())}catch(e){}try{MB&&MB.lock&&MB.lock.release()}catch(e){}const nb=MB&&MB.nb;MB=null;save();if(nb){const b=mobBadge(nb);setTimeout(()=>celebrate('Badge mobilité : '+nb+' h 🏅',b[1]+' ! Tu as cumulé '+nb+' heure'+(nb>1?'s':'')+' de mobilité. Continue comme ça.'),300)}}
+function mbStop(){clearInterval(mbTick);mbNatCancel();pipClose();MBH=false;mbBar(true);try{localStorage.removeItem(mbKey())}catch(e){}try{MB&&MB.lock&&MB.lock.release()}catch(e){}const nb=MB&&MB.nb;MB=null;save();if(nb){const b=mobBadge(nb);setTimeout(()=>celebrate('Badge mobilité : '+nb+' h 🏅',b[1]+' ! Tu as cumulé '+nb+' heure'+(nb>1?'s':'')+' de mobilité. Continue comme ça.'),300)}}
 function mbNext(q){if(MB)MB.endWait=false;if(MB.ph==='tr'){MB.ph='work';MB.t=0;MB.wk=0;if(!q)beep(1320,.5)}else{mbCredit();MB.i++;MB.t=0;if(MB.i>=MB.P.length){MB.done=true;MB.ph='done';beep(990,.9);clearInterval(mbTick);try{MB.lock&&MB.lock.release()}catch(e){}try{localStorage.removeItem(mbKey())}catch(e){}save();if(MB.onDone)MB.onDone()}else{MB.ph='tr';if(!q)beep(520,.4)}}MB.ls=null}
 /* Chaque exercice passé compte en entier, même si on a appuyé sur « suivant » */
 function mbCredit(){if(MB.noCount)return;setTimeout(()=>{try{mobMark()}catch(e){}},0);const ex=MB.P[Math.min(MB.i,MB.P.length-1)],d=(ex&&ex.d)||MOBW,add=Math.max(0,d-(MB.wk||0));if(add>0){const D=mobData(),h0=Math.floor((D.secs||0)/3600);D.secs=(D.secs||0)+add;mobMon(D,add);MB.got=(MB.got||0)+add;const h1=Math.floor(D.secs/3600);if(h1>h0&&MOBMS.includes(h1))MB.nb=h1}MB.wk=0}
@@ -6177,6 +6177,22 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.dmgpub!==undefined){if(d.dmgpub==='0'){if(!confirm('Retirer le classement pour les adhérents ?'))return;S.dmaPub=null;toast('Classement retiré')}else{const u=new Date(pd(TODAY));u.setDate(u.getDate()+30);S.dmaPub={y:+d.dmgpub,at:Date.now(),until:ds(u)};toast('Classement publié : les adhérents le voient dans l’onglet Box')}save();dmgOpen();render()}},true);
 function acOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}}
 
+
+/* Studio mobilité dans l'appli installée : quand on passe sur une autre appli ou qu'on verrouille l'écran, des notifications natives
+   (son ou vibration) annoncent chaque transition, chaque exercice et chaque changement de côté. Annulées au retour dans l'appli. */
+let mbNatIds=[];
+function mbNatCancel(){try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(L&&mbNatIds.length)L.cancel({notifications:mbNatIds.map(id=>({id}))})}catch(e){}mbNatIds=[]}
+function mbNat(){mbNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!L||!MB||!MB.run||MB.done)return;
+ const P=MB.P,now=Date.now(),N=[],add=(dt,title,body)=>{if(dt>.5&&N.length<60)N.push({id:9500+N.length,title,body,schedule:{at:new Date(now+dt*1000),allowWhileIdle:true}})};
+ let t0=-MB.t;// secondes jusqu'au début de la phase courante (négatif = déjà commencée)
+ for(let i=MB.i,ph=MB.ph;i<P.length;){const x=P[i],D=ph==='tr'?MOBT:(x.d||MOBW);
+  if(ph==='tr'){add(t0,'⏸ Transition · '+(i+1)+'/'+P.length,'Prochain : '+x.n+' (dans '+MOBT+' s)');ph='work'}
+  else{add(t0,'▶ GO · '+x.n,x.sw?'Côté gauche':((x.d||MOBW)>=60?Math.round((x.d||MOBW)/60)+' min':(x.d||MOBW)+' s'));
+   if(x.sw){add(t0+x.sw,'🔄 Change de côté',x.n);add(t0+x.sw+(x.sp||0),'▶ Côté droit',x.n)}
+   if(i===P.length-1)add(t0+D,'🏁 Séance terminée','Bravo ! Reviens dans l’appli pour valider.');ph='tr';i++}
+  t0+=D}
+ mbNatIds=N.map(n=>n.id);if(N.length)L.requestPermissions().then(()=>L.schedule({notifications:N})).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(MB&&MB.run&&!MB.done){mbStep();mbNat()}}else mbNatCancel()})
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
 function setsSum(L,w){return Math.round(setsQ(L,w).reduce((t,x)=>t+x.kg,0)*10)/10}
