@@ -1,10 +1,13 @@
 import UIKit
 import Capacitor
+import AVFoundation
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Pas de fenêtre « Annuler la saisie » quand on secoue le téléphone (pendant un WOD avec le timer)
         application.applicationSupportsShakeToEdit = false
+        // Bips du timer et du studio mobilité : audibles en mode silencieux et en arrière-plan, sans couper la musique de l'adhérent
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         return true
     }
 
