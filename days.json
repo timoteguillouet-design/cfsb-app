@@ -37,6 +37,40 @@
     ]
    ],
    "sig": "10 ans que ça change la vie."
+  },
+  "2026-12-24": {
+   "th": "ny",
+   "bg": "radial-gradient(circle at 85% -5%,rgba(255,214,102,.55) 0%,transparent 45%),radial-gradient(circle at 0% 100%,rgba(200,35,26,.55) 0%,transparent 50%),radial-gradient(circle at 100% 100%,rgba(46,139,87,.45) 0%,transparent 45%),linear-gradient(170deg,#0a1230 0%,#15265a 60%,#0b1433 100%)",
+   "ac": "#ffd666",
+   "big": "24",
+   "bigs": "DÉCEMBRE · RÉVEILLON",
+   "e": "✨",
+   "t": "Joyeux réveillon",
+   "x": "Pas de WOD aujourd’hui. Toute la team CFSB te souhaite une belle soirée avec tes proches. On se retrouve samedi à la box.",
+   "tiles": [
+    [
+     "🧘",
+     "Mobilité",
+     "15 min avant de passer à table",
+     "mob"
+    ],
+    [
+     "💧",
+     "Un verre d’eau",
+     "entre deux coupes"
+    ],
+    [
+     "🍽️",
+     "Profite du repas",
+     "Un soir de fête ne défait pas ton année"
+    ],
+    [
+     "❤️",
+     "Merci",
+     "Pour ton énergie à la box cette année"
+    ]
+   ],
+   "sig": "Ça change la vie. Même le soir du réveillon. ✨"
   }
  }
 }
