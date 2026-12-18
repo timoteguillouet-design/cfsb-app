@@ -37,31 +37,6 @@
     ]
    ],
    "sig": "10 ans que ça change la vie."
-  },
-  "2027-01-02": {
-   "th": "ny",
-   "e": "🏠",
-   "t": "Box fermée",
-   "x": "La box est fermée aujourd’hui. On se retrouve lundi 4 janvier pour attaquer 2027 : profite de ce dernier week-end de fêtes !",
-   "tiles": [
-    [
-     "🧘",
-     "Mobilité",
-     "15 min pour préparer la reprise",
-     "mob"
-    ],
-    [
-     "🚶",
-     "Balade",
-     "30 min dehors, au grand air"
-    ],
-    [
-     "💧",
-     "Hydratation",
-     "On recharge les batteries"
-    ]
-   ],
-   "sig": "Ça change la vie. Encore plus en 2027. 🥂"
   }
  }
 }
