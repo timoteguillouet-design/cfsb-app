@@ -32,6 +32,11 @@
         "sound",
         "alert"
       ]
+    },
+    "LocalNotifications": {
+      "presentationOptions": [
+        "sound"
+      ]
     }
   },
   "ios": {
