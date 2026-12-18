@@ -1,6 +1,6 @@
 {
  "source": "https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM",
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "from": "2026-12-14",
  "to": "2027-01-14",
  "wods": {
@@ -308,7 +308,18 @@
   },
   "2026-12-31": null,
   "2027-01-01": null,
-  "2027-01-02": null,
+  "2027-01-02": {
+   "fmt": "fortime",
+   "title": "Worm × Push-up",
+   "type": "time",
+   "cap": "20 min",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "Team of 3 · 4 rounds for time · cap 20\n25 worm deadlifts\n10 push-ups (A)\n25 worm squats\n14 push-ups (B)\n25 worm jerks\n18 push-ups (C)\n\nScore : temps de l’équipe"
+    }
+   ]
+  },
   "2027-01-03": null,
   "2027-01-04": {
    "fmt": "fortime",
@@ -473,7 +484,7 @@
    "parts": [
     {
      "n": "WOD",
-     "t": "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n25/30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme"
+     "t": "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme"
     }
    ]
   },

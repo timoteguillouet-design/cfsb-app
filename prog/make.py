@@ -101,10 +101,8 @@ P["2027-01-01"]=W("Deadlift × Push-up","fortime","time",
  vers="Scaling : 21 ou 17 deadlifts · 20 ou 15 push-ups sur AbMat, box, mur ou floor press.",
  coach="LOGISTIQUE : postes individuels, variante DB si manque de barres.\nWARM UP 4–14 : 30 s Spiderman stretches · scorpion stretches · leg swings · jumping jacks, puis single-leg toe touches · reverse lunges · push-ups to down dog · good mornings · up-downs.\nSKILL DEADLIFT 14–21 : 20 s setup hold → 3 × 10 deadlifts (vide puis léger) · monter à 50 %.\nLOADING + PUSH-UP 21–30 : 3 séries · 3–4 push-ups, 10 deadlifts, 3–4 push-ups, 1 min de repos, charge progressive.",
  focus="▸ Barre proche des jambes, gainer avant de décoller.\n▸ Petites séries avant la perte de technique, corps en un bloc aux push-ups.",cap="12 min")
-P["2027-01-02"]=W("BikeErg Watts","","other",
- "Every 4:00 × 5\nEffort BikeErg à watts soutenus (90 s max)\nPuis back-lever practice\n\nScore : ta meilleure moyenne de watts",
- stim="Efforts courts et puissants, 90 s maximum, récupération complète entre les passages.",
- coach="LOGISTIQUE : 9 binômes, départ A à 25, B à 27.")
+P["2027-01-02"]=W("Worm × Push-up","fortime","time",
+ "Team of 3 · 4 rounds for time · cap 20\n25 worm deadlifts\n10 push-ups (A)\n25 worm squats\n14 push-ups (B)\n25 worm jerks\n18 push-ups (C)\n\nScore : temps de l’équipe",cap="20 min")  # box ouverte le 2 janvier finalement (Timoté, 18/12) : séance détaillée « SAMEDI 2 JANVIER » du doc
 P["2027-01-03"]=None
 P["2027-01-04"]=W("Row × Thrusters × Pull-ups","fortime","time",
  "Team of 2 · for time · cap 10\nA : 800 m Row / B : 1 600 m BikeErg\n40 thrusters (30/42,5 kg) : 20 synchro + 20 à partager\n30 pull-ups (RX : chest-to-bar) : 15 synchro + 15 à partager\n\nScore 1 : temps de l’équipe\n\nPuis 2 min de repos et 8 min pour trouver ton 1RM thruster (score 2)",
@@ -124,7 +122,7 @@ P["2027-01-08"]=W("Heavy Snatch","strength","load",
  "6 × 1 snatch @ 70 %, toutes les 30 s\n1 min de repos\n5 × 1 snatch @ 75 %, toutes les 40 s\n1 min de repos\n4 × 1 snatch @ 80 %, toutes les 50 s\n1 min de repos\n4 × 1 snatch @ 85 % et +, toutes les 1 min\nPower ou squat snatch\n\nScore : ta charge la plus lourde réussie (kg)",
  link={"k":"lift","mv":"Snatch","r":1})
 P["2027-01-09"]=W("Open Partner","amrap","rounds",
- "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n25/30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme")
+ "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme")
 P["2027-01-10"]=None
 # Séances CARDIO (doc « CARDIO & CORE ABS PROGRAMMATION », Timoté 12/12) : uniquement la partie SÉANCE, ajoutée en workout supplémentaire
 CARDIO={
@@ -176,9 +174,9 @@ CARDIO["2026-12-14"]["timer"]={"type":"interval","irounds":8,"iwork":120,"irest"
 for d,c in CARDIO.items():
     if P.get(d): P[d]["more"]=(P[d].get("more") or [])+[c]
     elif d not in P: P[d]=c  # WOD de la box pas encore écrit : le Cardio est seul ce jour-là, il repassera en 2e quand le WOD sera ajouté
-# Box fermée (Timoté, 8 déc.) : pas de WOD
-for d in ["2026-12-31","2027-01-01","2027-01-02"]:P[d]=None
-out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-17","from":"2026-12-14","to":max(P),"wods":P}
+# Box fermée (Timoté, 8 déc.) : pas de WOD — le 2 janvier est finalement ouvert (Timoté, 18 déc.)
+for d in ["2026-12-31","2027-01-01"]:P[d]=None
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-18","from":"2026-12-14","to":max(P),"wods":P}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),sum(1 for v in P.values() if v))
