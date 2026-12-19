@@ -6665,6 +6665,11 @@ document.addEventListener('click',e=>{const mo=e.target.closest('[data-memopen]'
 document.addEventListener('click',e=>{const so=e.target.closest('[data-stopen]');if(so){e.preventDefault();stOpen(S.date);return}const no=e.target.closest('[data-nsopen]');if(no){e.preventDefault();nsOpen();return}});
 document.addEventListener('click',e=>{const q=e.target.closest('.qm');if(!q)return;e.preventDefault();e.stopPropagation();const x=q.parentElement.nextElementSibling;if(x&&x.classList.contains('qmx')){x.hidden=!x.hidden;q.setAttribute('aria-expanded',String(!x.hidden));q.textContent=x.hidden?'?':'×'}},true);
 
+/* Page des résultats : glisser de gauche à droite pour revenir au WOD */
+{let sx=0,sy=0,on=false,dx=0;const V0=()=>document.getElementById('view');
+ document.addEventListener('touchstart',e=>{on=false;if(!LBP||e.touches.length!==1||!e.target.closest||!e.target.closest('#view')||e.target.closest('[data-sl],input,textarea'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;on=true},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;if(Math.abs(y)>Math.abs(x)&&Math.abs(y)>12){on=false;const v=V0();if(v){v.style.transition='transform .2s';v.style.transform=''}return}dx=Math.max(0,x);const v=V0();if(v){v.style.transition='none';v.style.transform=`translateX(${dx*.85}px)`}},{passive:true});
+ document.addEventListener('touchend',()=>{if(!on)return;on=false;const v=V0();if(!v)return;if(dx>80){v.style.transition='transform .18s ease-in';v.style.transform='translateX(100%)';setTimeout(()=>{v.style.transition='none';v.style.transform='';const b=document.querySelector('[data-lbback]');b&&b.click()},170)}else{v.style.transition='transform .2s';v.style.transform=''}},{passive:true})}
 // Balayer la semaine pour changer de semaine
 {const wk=document.getElementById('week');let sx=0,sy=0,st=0;
  wk.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
