@@ -6196,6 +6196,12 @@ function mbNat(){mbNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&
  mbNatIds=N.map(n=>n.id);if(N.length)L.requestPermissions().then(()=>L.schedule({notifications:N})).catch(()=>{})}catch(e){}}
 // Programmées dès le lancement (comme le timer des WOD) et recalées seulement si la séance change (pause, reprise, exercice sauté)
 let mbNatK=null;function mbNatSync(){if(!MB||MB.done||!MB.run){if(mbNatK!==null){mbNatK=null;mbNatCancel()}return}let r=0,q=0;MB.P.forEach((x,k)=>{const v=MOBT+(x.d||MOBW);r+=v;if(k<MB.i)q+=v});q+=(MB.ph==='work'?MOBT:0)+MB.t;r-=q;const end=Date.now()+r*1000;if(mbNatK===null||Math.abs(end-mbNatK)>2500){mbNatK=end;mbNat()}}
+
+/* Correction exceptionnelle demandée par Timoté (19/12/2026) : pesée de Marie-Astrid saisie 65,4 au lieu de 75,4. S'exécute une fois sur le compte admin. */
+(function bwFix1(){let n=0;const t=setInterval(()=>{try{if(++n>120){clearInterval(t);return}if(localStorage.getItem('cfsb-bwfix1'))return clearInterval(t);if(typeof CLOUD==='undefined'||!CLOUD||!(window.CL&&CL.ready)||!S.session)return;const u=sessUser();if(!u||u.role!=='admin')return clearInterval(t);
+ const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const M=(S.members||[]).filter(m=>/marie.?astrid/.test(nrm((m.prenom||'')+' '+(m.nom||''))));if(M.length!==1)return;
+ const L=(S.bw||{})[M[0].id];if(!L||!L.length)return;const E=L.filter(x=>Math.abs(x.kg-65.4)<.01);if(E.length!==1){localStorage.setItem('cfsb-bwfix1','skip');return clearInterval(t)}
+ E[0].kg=75.4;save();localStorage.setItem('cfsb-bwfix1',E[0].d);clearInterval(t);console.log('bwFix1',M[0].id,E[0].d)}catch(e){}},5000)})();
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
 function setsSum(L,w){return Math.round(setsQ(L,w).reduce((t,x)=>t+x.kg,0)*10)/10}
