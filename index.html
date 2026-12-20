@@ -4351,7 +4351,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-memsel]');
 /* ===== Studio tournage (admin) : tablette = prompteur, téléphone = caméra, reliés en temps réel ===== */
 const STUEQ=['sans','ela','pvc','box','barre','poids','mb','balle','roul','pist'];
 function stuSlug(n){return n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)}
-function stuList(){return LIBALL.slice().sort((a,b)=>STUEQ.indexOf(exEqs(a)[0])-STUEQ.indexOf(exEqs(b)[0])||(a.z[0]||'').localeCompare(b.z[0]||'')||a.n.localeCompare(b.n,'fr')).flatMap(e=>{const s=stuSlug(e.n),q=exEqs(e)[0];return e.u?[{e,s:s+'--g',q,sd:'Côté gauche'},{e,s:s+'--d',q,sd:'Côté droit'}]:[{e,s,q}]})}
+function stuList(){return LIBALL.slice().sort((a,b)=>STUEQ.indexOf(exEqs(a)[0])-STUEQ.indexOf(exEqs(b)[0])||(a.z[0]||'').localeCompare(b.z[0]||'')||a.n.localeCompare(b.n,'fr')).flatMap(e=>{const s=stuSlug(e.n),q=exEqs(e)[0];return e.u?[{e,s:s+'--g',q,sd:'Côté gauche'},{e,s:s+'--d',q,sd:'Côté droit'}]:[{e,s,q}]}).concat(MTEST.filter(t=>!LIBALL.some(e=>e.n===t.n)).map(t=>({e:{n:t.n,c:t.ok.join('. ')+'.',z:t.z.split(' ')},s:'test-'+t.id,q:'test',yt:t.yt||''})))}
+/* Tournage : les mouvements du test de mobilité absents de la bibliothèque, regroupés en fin de liste (une prise chacun) */
+try{MEQ.test='Tests de mobilité';MEQI.test='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="24" height="10" rx="2"/><path d="M9 11v4M14 11v3M19 11v4M24 11v3"/></svg>'}catch(e){}
 let STU=null;
 function stuOpen(mode){if(!S.isAdmin||!window.CL||!CL.stChan){toast('Studio réservé aux admins connectés');return}stuClose();
  const o=document.createElement('div');o.id='stu';o.className='stu';document.body.appendChild(o);document.documentElement.classList.add('stuon');dispatchEvent(new Event('resize'));
@@ -4380,7 +4382,7 @@ function stuMain(){if(!STU||STU.mode!=='tab')return;if(!STU.cam){toast('Téléph
 function stuBack(){if(!STU||STU.mode!=='tab')return;if(STU.rec){STU.rec=false;clearInterval(STU.tk);STU&&STU.ch&&STU.ch.send({t:'cancel'});toast('Prise annulée');stuTabUI()}else stuGo(-1)}
 function stuTick(){const e=document.getElementById('sttm');if(e&&STU)e.textContent=stuFmt(Math.floor((Date.now()-STU.t0)/1000))}
 function stuFmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,id=xEmbedId(e.n),nd=STU.L.filter(y=>STU.done.has(y.s)).length,c=STU.cam;
+function stuTabUI(){if(!STU||STU.mode!=='tab')return;const x=STU.L[STU.i],e=x.e,id=x.q==='test'?(x.yt||null):xEmbedId(e.n),nd=STU.L.filter(y=>STU.done.has(y.s)).length,c=STU.cam;
  const vs=STU.o.querySelector('.stdemo');const keep=vs&&vs.dataset.id===(id||'');
  const camS=!c?'<span class="stpill off">📵 Téléphone non connecté</span>':c.err?`<span class="stpill off">⚠️ Caméra : ${esc(c.err)}</span>`:`<span class="stpill on">🎥 Téléphone connecté${c.q?` · ${c.q} envoi${c.q>1?'s':''} en cours`:''}</span>`;
  const body=`<div class="sttop"><b>🎬 Studio</b>${camS}<span class="stucnt">${STU.i+1} / ${STU.L.length} · ${nd} filmé${nd>1?'s':''}</span><button type="button" class="stbt sm" data-stufs title="Plein écran">⛶</button><button type="button" class="stbt sm" data-stlist>☰ Liste</button><button type="button" class="stbt" data-stx>Fermer ✕</button></div>
