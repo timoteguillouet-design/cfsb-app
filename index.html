@@ -6893,7 +6893,7 @@ function tvWod(D,cls){const o=D.wod;if(!o)return'';
   m=l.match(/^([A-ZÉÈ][A-ZÉÈ ]{1,12})\s*·\s*(.*)$/);if(m&&mv.length){kv.push([m[1],m[2]]);return}if(!first){first=l;return}mv.push({t:l,ad:[]})});
  const cap=tvCapOf(D,first);const head=first.replace(/\s*[–:-]?\s*\b(?:cap|c)\s*:?\s*\d{1,3}\b\s*(min|’|')?/i,'').replace(/[–:-]\s*$/,'').trim();
  // adaptations écrites dans la ligne : « (scaled … ) »
- mv.forEach(r=>{r.t=r.t.replace(/\(\s*(scaled?|scaling|d[ée]b[^)]*?)\s*:?\s*([^)]*)\)/i,(x,a,b)=>{if(!b.trim())return x;r.ad.push(b.trim());return''}).trim()});
+ mv.forEach(r=>{r.t=r.t.replace(/\b(push[- ]?ups?)\s+C\b(?!F)/i,'$1 CF')});mv.forEach(r=>{r.t=r.t.replace(/\(\s*(scaled?|scaling|d[ée]b[^)]*?)\s*:?\s*([^)]*)\)/i,(x,a,b)=>{if(!b.trim())return x;r.ad.push(b.trim());return''}).trim()});
  // adaptations de la ligne Scaling : chaque morceau va sur le mouvement qui lui ressemble le plus
  const rest=[];if(scal){scal.split(/\s*(?:,|;|\/\/| – | - |\.\s+)\s*/).flatMap(x=>{const P=x.split(/\s+\/\s+/),O=[];P.forEach(q=>{if(O.length&&(!/[a-zà-ÿ]{2}/i.test(O[O.length-1])||!/[a-zà-ÿ]{2}/i.test(q)))O[O.length-1]+=' / '+q;else O.push(q)});return O}).map(x=>x.trim()).filter(Boolean).forEach(f=>{const ft=tvToks(f);let best=-1,bs=0;mv.forEach((r,i)=>{const rt=tvToks(r.t);let n=0;ft.forEach(t=>{if(rt.has(t))n++});if(n>bs){bs=n;best=i}});if(best>=0)mv[best].ad.push(f);else rest.push(f)})}
  const tgt=target?`<div class="tvtgt"><b>Target</b><span>${esc(target)}</span></div>`:'';
