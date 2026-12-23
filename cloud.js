@@ -588,6 +588,20 @@
     if (error) { console.warn('studio', error); return error.message || 'erreur'; }
     return null;
   };
+  // Envoi avec progression (XMLHttpRequest) : onProg(0..1)
+  CL.stUpP = async (path, file, onProg) => {
+    const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token;
+    if (!tok) return 'non connecté';
+    return new Promise(res => {
+      const x = new XMLHttpRequest();
+      x.open('POST', cfg.url.replace(/\/$/, '') + '/storage/v1/object/studio/' + path.split('/').map(encodeURIComponent).join('/'));
+      x.setRequestHeader('Authorization', 'Bearer ' + tok); x.setRequestHeader('apikey', cfg.key);
+      x.setRequestHeader('x-upsert', 'true'); x.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      x.upload.onprogress = e => { if (e.lengthComputable && onProg) onProg(e.loaded / e.total); };
+      x.onload = () => { if (x.status >= 200 && x.status < 300) res(null); else { let m = 'erreur ' + x.status; try { const j = JSON.parse(x.responseText); m = j.message || j.error || m; } catch (e) {} res(m); } };
+      x.onerror = () => res('connexion interrompue'); x.send(file);
+    });
+  };
   CL.stList = async () => {
     const out = [];
     const { data: dirs, error } = await sb.storage.from('studio').list('raw', { limit: 1000 });
