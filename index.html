@@ -6744,7 +6744,7 @@ function tvTL(D){if(!D)return[];
 function tvDur(D,sc){const T=tvTL(D),M=T.filter(x=>sc==='skills'?x.k.startsWith('skill:'):x.k===sc);if(!M.length)return null;return{a:M[0].a,b:M[M.length-1].b,min:M.reduce((n,x)=>n+(x.b-x.a),0)}}
 const tvMs=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tvTxtL(t,plus){const out=[];String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(/^(Target|Scaling|Score|Cap|Order)\s*[·:]/i.test(l)){out.push(l);return}
- l.split(plus?/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+|\s+\+\s+/i:/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+/i).map(x=>x.replace(/^puis\s+/i,'').replace(/[.,]\s*$/,'').trim()).filter(Boolean).forEach(x=>out.push(x.charAt(0).toUpperCase()+x.slice(1)))});
+ l.split(plus?/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+|\s+\+\s+|\s+et\s+(?=\d)/i:/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+/i).map(x=>x.replace(/^puis\s+/i,'').replace(/[.,]\s*$/,'').trim()).filter(Boolean).forEach(x=>out.push(x.charAt(0).toUpperCase()+x.slice(1)))});
  return out.map(l=>{const m=l.match(/^(Target|Scaling|Score|Cap|Order)\s*[·:]\s*(.*)$/i);return m?`<p class="tvkv"><b>${esc(m[1])}</b>${esc(m[2])}</p>`:`<p class="tvln${l.length>48?' wr':''}">${esc(l)}</p>`}).join('')}
 function tvTxt(t,cls){return String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(Target|Scaling|Score|Cap|Order)\s*[·:]\s*(.*)$/i);return m?`<p class="tvkv"><b>${esc(m[1])}</b>${esc(m[2])}</p>`:`<p>${esc(l)}</p>`}).join('')}
 const tvFoc=f=>(f||[]).length?`<ul class="tvf">${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
