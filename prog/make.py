@@ -176,7 +176,9 @@ for d,c in CARDIO.items():
     elif d not in P: P[d]=c  # WOD de la box pas encore écrit : le Cardio est seul ce jour-là, il repassera en 2e quand le WOD sera ajouté
 # Box fermée (Timoté, 8 déc.) : pas de WOD — le 2 janvier est finalement ouvert (Timoté, 18 déc.)
 for d in ["2026-12-31","2027-01-01"]:P[d]=None
-out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-18","from":"2026-12-14","to":max(P),"wods":P}
+# Relectures demandées depuis l'appli (bouton « Relire le document ») : l'appli réapplique ces périodes une fois
+FORCE=[]  # ex. {"id":"r…","from":"2027-01-04","to":"2027-01-09"} (garder les 10 dernières)
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-18","from":"2026-12-14","to":max(P),"wods":P,"force":FORCE[-10:]}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),sum(1 for v in P.values() if v))
