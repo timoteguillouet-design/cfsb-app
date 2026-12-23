@@ -6817,7 +6817,7 @@ function tvStage(st,live){const sc=st.sc||'all';
  else if(sc==='wod')body=`<div class="tvg g1w">${D.wod?tvWod(D,'tvbig tvwod'):''}${tvVers(D)}</div>`;
  else if(sc==='acc')body=`<div class="tvg g1">${tvCard('Accessoire',D.acc,'','tvbig')||'<section class="tvc tvnone"><p>Pas d’accessoire.</p></section>'}</div>`;
  else if(sc==='timer')body=`<div class="tvg g2t"><section class="tvc tvtimer"><div class="tvtph" data-tvtph>Timer prêt</div><div class="tvtbig" data-tvtbig>0:00</div><div class="tvtsub" data-tvtsub>Lance le timer depuis la télécommande</div></section>${D.wod?tvWod(D,'tvwod'):''}</div>`;
- return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div>${tvTimeline(D,sc)}</div>`}
+ return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div></div>`}
 /* Ajuste la taille du texte pour que tout tienne sans dépasser */
 function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).fontSize));el.dataset.f0=f0;const NW=[...el.querySelectorAll('.tvwm,.tvln,.tvwh')];
  const one=()=>{let lo=8,hi=Math.round(f0*3.2),best=lo;while(lo<=hi){const m=(lo+hi)>>1;el.style.fontSize=m+'px';if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&!NW.some(x=>x.scrollWidth>x.clientWidth+1)){best=m;lo=m+1}else hi=m-1}return best};
