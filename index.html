@@ -6768,7 +6768,7 @@ function tvWod(D,cls){const o=D.wod;if(!o)return'';
  const tgt=target?`<div class="tvtgt"><b>Target</b><span>${esc(target)}</span></div>`:'';
  const rows=mv.map(r=>`<div class="tvwr"><div class="tvwa">${r.ad.map(a=>`<span>${esc(a)}</span>`).join('')}</div><div class="tvwm${r.t.length>42?' wr':''}">${esc(r.t)}</div></div>`).join('');
  const nm=(D.title||'').trim();
- return`<section class="tvc tvwod ${cls||''}"><div class="tvch"><span class="tvrib">WOD</span>${nm?`<span class="tvwn">${esc(nm)}</span>`:''}<span class="tvsp"></span>${tvTm(o.a,o.b)}</div>
+ return`<section class="tvc tvwod ${cls||''}"><div class="tvch"><span class="tvrib">WOD</span><span class="tvsp"></span>${tvTm(o.a,o.b)}</div>
  <div class="tvbd tvfit tvwbd"><div class="tvwhr"><div class="tvwhl">${tgt}</div><div class="tvwh">${esc(head||'')}</div><div class="tvwhc">${cap?`<span class="tvcap">CAP ${cap}′</span>`:''}</div></div><div class="tvwrs">${rows}</div>${kv.map(([k,v])=>`<p class="tvkv"><b>${esc(k)}</b>${esc(v)}</p>`).join('')}${rest.length?`<p class="tvkv tvsc"><b>Scaling</b>${esc(rest.join(', '))}</p>`:''}${tvFoc(o.f)}</div></section>`}
 function tvSkills(D,one){const L=(D.skills||[]);if(!L.length)return'';const sel=one!=null?[L[one]].filter(Boolean):L;
  return`<section class="tvc tvsk"><div class="tvch"><span class="tvrib">Skills</span></div><div class="tvskl tvfit">${sel.map(s=>`<div class="tvsi"><div class="tvsih"><b>${esc(s.n)}</b>${tvTm(s.a,s.b)}</div><div class="tvsib">${tvTxtL(s.t)}${tvFoc(s.f)}</div></div>`).join('')}</div></section>`}
