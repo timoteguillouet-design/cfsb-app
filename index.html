@@ -6866,7 +6866,8 @@ function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).
 function tvFit(root){root=root||document;
  root.querySelectorAll('.tvleft').forEach(L=>{const W=L.querySelector(':scope>.tvwarm'),K=L.querySelector(':scope>.tvsk');if(!W||!K)return;const a=W.querySelector('.tvfit'),b=K.querySelector('.tvfit');if(!a||!b)return;
   let br=.5,bs=0;[.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.75].forEach(r=>{W.style.flex=r+' 1 0';K.style.flex=(1-r)+' 1 0';const s1=tvFitOne(a),s2=tvFitOne(b)*1.08;const sc=Math.min(s1,s2)+.02*(s1+s2);if(sc>bs){bs=sc;br=r}});W.style.flex=br+' 1 0';K.style.flex=(1-br)+' 1 0'});
- root.querySelectorAll('.tvfit').forEach(tvFitOne)}
+ root.querySelectorAll('.tvfit').forEach(tvFitOne);
+ root.querySelectorAll('.tvwrs').forEach(R=>{const M=[...R.querySelectorAll('.tvwm:not(.wr)')];if(!M.length)return;M.forEach(m=>m.style.paddingLeft='');const av=M[0].clientWidth;let mx=0;M.forEach(m=>{const w0=m.style.width;m.style.width='max-content';mx=Math.max(mx,m.offsetWidth);m.style.width=w0});const sh=Math.max(0,(av-mx)/2);R.querySelectorAll('.tvwm').forEach(m=>m.style.paddingLeft=sh+'px')})}
 /* ---- Canal temps réel ---- */
 function tvChan(on){if(tvCh)return tvCh;try{if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL&&CL.tvChan){tvCh=CL.tvChan(on);return tvCh}}catch(e){}
  try{const bc=new BroadcastChannel('cfsb-tv');bc.onmessage=e=>on(e.data||{});tvCh={send:m=>bc.postMessage(m),close:()=>bc.close()}}catch(e){tvCh={send(){},close(){}}}return tvCh}
