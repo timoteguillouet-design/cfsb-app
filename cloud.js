@@ -14,7 +14,7 @@
     notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, avap: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
-  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub'];
+  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone'];
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps', 'clk'], seeks: ['asks'] };
@@ -597,6 +597,13 @@
   };
   CL.stChan = (onMsg) => {
     const ch = sb.channel('studio-' + uid(), { config: { broadcast: { self: false, ack: false } } });
+    ch.on('broadcast', { event: 'm' }, p => { try { onMsg(p.payload || {}); } catch (e) { console.warn(e); } });
+    ch.subscribe();
+    return { send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
+  };
+  // Écran TV de la box : canal commun à tous les comptes coach (télécommande ↔ télé)
+  CL.tvChan = (onMsg) => {
+    const ch = sb.channel('cfsb-tv', { config: { broadcast: { self: false, ack: false } } });
     ch.on('broadcast', { event: 'm' }, p => { try { onMsg(p.payload || {}); } catch (e) { console.warn(e); } });
     ch.subscribe();
     return { send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), close: () => sb.removeChannel(ch) };
