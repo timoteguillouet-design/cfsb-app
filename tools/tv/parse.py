@@ -24,7 +24,7 @@ for ln in L:
     if m and not ln.startswith('\t'):
         rest=m.group(4).strip()
         title=re.sub(r'\s{2,}\S+$','',rest).strip() if re.search(r'\s{2,}',rest) else rest
-        cur={'day':m.group(1),'title':title.strip(),'lines':[]};sess.append(cur);continue
+        cur={'day':m.group(1),'title':title.strip().lstrip(':·–- ').strip(),'lines':[]};sess.append(cur);continue
     if cur is not None: cur['lines'].append(ln)
 def parse(s):
     lines=s['lines'];o={'title':s['title'],'stim':'','versions':[],'notes':[],'blocks':[],'focus':[]}
