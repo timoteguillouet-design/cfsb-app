@@ -6918,14 +6918,16 @@ function tvTxtL(t,plus){const out=[];String(t||'').split('\n').map(l=>l.trim()).
  l.split(plus?/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+|\s+\+\s+|\s+et\s+(?=\d)/i:/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+/i).map(x=>x.replace(/^puis\s+/i,'').replace(/[.,]\s*$/,'').trim()).filter(Boolean).forEach(x=>out.push(x.charAt(0).toUpperCase()+x.slice(1)))});
  return out.map(l=>{const m=l.match(/^(Target|Scaling|Score|Cap|Order)\s*[·:]\s*(.*)$/i);return m?`<p class="tvkv"><b>${esc(m[1])}</b>${esc(m[2])}</p>`:`<p class="tvln${l.length>48?' wr':''}">${esc(l)}</p>`}).join('')}
 /* Warm-up en petits blocs : « EMOM 4 », « Mobilité », « 2 rounds »… regroupent leurs exercices */
-const TV_GH=/^(mobilit[ée]s?|activation|emom\s*\d+(?:\s*min)?|e\d\s*mom\s*\d+|amrap\s*\d+(?:\s*min)?|tabata|(?:every|toutes?\s+les)\s*\d+(?:[:'’′]\d{2})?(?:\s*(?:min|s|sec))?(?:\s*[×x]\s*\d+)?|\d+\s*(?:rounds?|sets?|tours?|x)|puis\s*\d+\s*(?:x|rounds?|tours?|sets?)|[^:·]{2,28}?(?=\s*:))\s*(?:[:·]\s*(.*))?$/i;
+const TV_GH=/^(mobilit[ée]s?|activation|emom\s*\d+(?:\s*min)?|e\d\s*mom\s*\d+|amrap\s*\d+(?:\s*min)?|tabata|(?:every|toutes?\s+les)\s*\d+(?:[:'’′]\d{2})?(?:\s*(?:min|s|sec))?(?:\s*[×x]\s*\d+)?|\d+\s*(?:rounds?|sets?|tours?|x)|puis\s*\d+\s*(?:x|rounds?|tours?|sets?)|(?:partenaire\s+)?[A-D](?=\s*:)|[^:·]{2,28}?(?=\s*:))\s*(?:[:·]\s*(.*))?$/i;
 function tvWarmG(t,plus=true,cls=''){const G=[];let cur={h:null,it:[]};G.push(cur);let any=false;
  const add=x=>{tvTxtSplit(x,plus).forEach(y=>{if(cur.h&&/\s\/\s/.test(y)){const P=y.split(/\s+\/\s+/);if(P.length>2&&!/[a-zà-ÿ]/i.test(P[0])){cur.h+=' · '+P.shift();}if(P.filter(q=>/[a-zà-ÿ]{3}/i.test(q)).length>=2){P.forEach(q=>cur.it.push(q.charAt(0).toUpperCase()+q.slice(1)));return}}cur.it.push(y)})};
  String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
   l.split(/\s*→\s*|\s+·\s+|\.\s+(?=[A-ZÀ-Ý])/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
-   const m=seg.replace(/[.]\s*$/,'').match(TV_GH);
-   if(m&&!(/^\d+\s*x$/i.test(m[1])&&!m[2]&&false)){const h=m[1].replace(/\s*:$/,'').trim();if(!/\d|mobilit|activation|tabata/i.test(m[1])&&!/^[^:·]{2,28}:/.test(seg)){add(seg);return}
-    any=true;cur={h:h.replace(/^puis\s*/i,''),it:[]};G.push(cur);if(m[2])add(m[2])}else add(seg)})});
+   if(/\b[A-D]\s*:.*\/\s*[A-D]\s*:/.test(seg)){let x=seg.replace(/[.,]\s*$/,''),h=null;const e=x.match(/\s*(?:et\s+)?(?:on\s+)?(?:é|e)change[rz]?\s*(?:[x×]\s*(\d+))?\s*$/i);if(e){h='Échange'+(e[1]?' × '+e[1]:'');x=x.slice(0,e.index)}any=true;cur={h,it:x.split(/\s+\/\s+/).map(q=>q.trim().replace(/^./,c=>c.toUpperCase()))};G.push(cur);if(!h)cur={h:null,it:[]},G.push(cur);return}
+   const sg=seg.replace(/[.,]\s*$/,''),m=sg.match(TV_GH);
+   if(m){let h=m[1].replace(/\s*:$/,'').trim();const pa=/^(?:partenaire\s+)?[A-D]$/i.test(h);if(!pa&&!/\d|mobilit|activation|tabata/i.test(m[1])&&!/^[^:·]{2,28}:/.test(sg)){add(seg);return}
+    if(pa)h='Partenaire '+h.slice(-1).toUpperCase();h=h.replace(/^puis\s*/i,'');let rest=m[2]||'';const m2=rest&&rest.replace(/[.,]\s*$/,'').match(/^(\d+\s*(?:rounds?|sets?|tours?|x))$/i);if(m2){h+=' · '+m2[1];rest=''}
+    any=true;if(cur.h&&!cur.it.length){cur.h+=' · '+h}else{cur={h,it:[]};G.push(cur)}if(rest)add(rest)}else add(seg)})});
  if(!any)return null;
  return G.filter(g=>g.it.length||g.h).map(g=>{const L=g.it.map(x=>`<p class="tvln${x.length>48?' wr':''}">${esc(x)}</p>`).join('');if(!g.h)return L;const mob=/mobilit/i.test(g.h);
   return`<div class="tvwgp${mob?' mob':''}${cls?' '+cls:''}"><div class="tvwgh">${esc(g.h)}</div>${L}</div>`}).join('')}
