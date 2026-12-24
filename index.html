@@ -1296,7 +1296,7 @@ html.tvron body{overflow:hidden}
 .nvhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .nvhd h2{margin:0}
 .nvhd span{font-size:13px;font-weight:700;color:var(--mute)}
-.nvp{margin:8px 0 12px;color:var(--mute);font-size:14.5px}
+.nvdesc{margin:8px 0 12px;color:var(--mute);font-size:14.5px}
 .nvnav{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
 .nvar{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;font-weight:700;color:var(--ink);flex:none;cursor:pointer}
 .nvar:disabled{opacity:.3}
@@ -7391,7 +7391,7 @@ function nvState(c,k){const d=nvDate(c,k),src=NVS[k]&&NVS[k].src;if(d>TODAY)retu
 const nvTh=t=>t==='Nutrition'?'nut':'min';
 function nvWeekNow(c){return Math.max(1,Math.min(12,Math.floor(Math.max(0,Math.round((pd(TODAY)-pd(c.start))/864e5))/7)+1))}
 function nvCard(uid,c,st,me){if(!c||!c.start)return'';nvLoad();
- if(!c.vid)return st?`<div class="card nvc nvoff"><div class="nvhd"><h2>🎬 Programme vidéo</h2></div><p class="nvp">24 vidéos nutrition et mindset, 2 par semaine pendant 12 semaines, débloquées à partir du départ du challenge (${dFr(c.start)}). Une notification part à chaque nouvelle vidéo.</p><label class="nvsw"><input type="checkbox" data-nvon="${uid}"><span></span>Activer pour ${esc(dn(uid))}</label></div>`:'';
+ if(!c.vid)return st?`<div class="card nvc nvoff"><div class="nvhd"><h2>🎬 Programme vidéo</h2></div><p class="nvdesc">24 vidéos nutrition et mindset, 2 par semaine pendant 12 semaines, débloquées à partir du départ du challenge (${dFr(c.start)}). Une notification part à chaque nouvelle vidéo.</p><label class="nvsw"><input type="checkbox" data-nvon="${uid}"><span></span>Activer pour ${esc(dn(uid))}</label></div>`:'';
  const W=NVW[uid]||nvWeekNow(c),cw=nvWeekNow(c),seen=Object.keys(c.nvw||{}).length,dfs=Object.keys(c.nvd||{}).length;
  const wk=Array.from({length:12},(_,i)=>{const w=i+1,a=2*w-1,b=2*w,ok=(c.nvw||{})[a]&&(c.nvw||{})[b];return`<button type="button" class="nvwd${w===W?' on':''}${ok?' ok':''}${w>cw?' fut':''}" data-nvw="${uid}|${w}" aria-label="Semaine ${w}">${w}</button>`}).join('');
  const tile=k=>{const v=NVC[k-1],x=nvState(c,k),po=NVS[k]&&NVS[k].poster,df=(c.nvd||{})[k];
