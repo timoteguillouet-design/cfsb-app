@@ -124,6 +124,23 @@ P["2027-01-08"]=W("Heavy Snatch","strength","load",
 P["2027-01-09"]=W("Open Partner","amrap","rounds",
  "AMRAP 12 à partager avec ton partenaire\n150 wall-ball shots (6/9 kg)\n90 double-unders\n30 bar muscle-ups\n\nUn seul partenaire travaille à la fois, partage libre.\nScore : rounds + reps du binôme")
 P["2027-01-10"]=None
+P["2027-01-11"]=W("Squat & Shoulder-to-Overhead","fortime","time",
+ "4 rounds for time\n50 air squats\n25 shoulder-to-overheads (35/52,5 kg)\n\nScore : temps total")
+P["2027-01-12"]=W("Hang Clean & Burpees","amrap","rounds",
+ "Team of 2\nAMRAP 7\n12 KB swings synchro (16/24 kg)\n12 box jumps à partager\n12 toes-to-bar (6 synchro / 6 à partager)\n\n1 min de repos\n\nAMRAP 7\n12 burpees synchro\n12 KB squats synchro\n10 toes-to-bar (5 synchro / 5 à partager)\n\nScore 1 : rounds + reps du 1er AMRAP\nScore 2 : rounds du 2e AMRAP")
+P["2027-01-12"]["s2"]={"t":"rounds","l":"Rounds du 2e AMRAP"}
+P["2027-01-13"]=W("GHD, Push-up & Box Jump","amrap","rounds",
+ "AMRAP 10\n15 V-ups\n10 DB snatches\n5 box jumps (60/75 cm)\n\nScore : rounds + reps")
+P["2027-01-14"]=W("Two Long Erg Efforts","emom","check",
+ "EMOM 20\n1. 14/12 cal Row\n2. 14 burpees\n\nScore : coche si tu as tenu les 20 minutes")
+P["2027-01-15"]=W("Helen — Winter","fortime","time",
+ "3 rounds for time · cap 17\n800/1 000 m BikeErg ou 400/500 m Row\n21 KB swings (16/24 kg)\n12 pull-ups (RX+ : chest-to-bar)\n\nScore : temps total",cap="17 min")
+P["2027-01-16"]=W("The CrossFit Total","strength","load",
+ "1RM deadlift · toutes les 2:45\n5-3-2-1-1\n75 % - 85 % - 90-95 % - 100 % - 100 % et +\n\nScore : ta charge la plus lourde réussie (kg)",
+ link={"k":"lift","mv":"Deadlift","r":1},
+ more=[W("AMRAP 11","amrap","rounds","AMRAP 11\n12/9 cal Bike\n8 DB shoulder-to-overheads par côté (15/22,5 kg)\n8 DB squats\n\nScore : rounds + reps")])
+P["2027-01-17"]=None
+# Doc relu le 24/12 : la séance « MERCREDI 20 JANVIER » est la 7e du bloc du 11 au 17 janvier → ignorée (règle du dimanche) ; pas de WOD du 18 au 20
 # Séances CARDIO (doc « CARDIO & CORE ABS PROGRAMMATION », Timoté 12/12) : uniquement la partie SÉANCE, ajoutée en workout supplémentaire
 CARDIO={
  "2026-12-14":W("Cardio Samarox","amrap","reps",
@@ -177,8 +194,8 @@ for d,c in CARDIO.items():
 # Box fermée (Timoté, 8 déc.) : pas de WOD — le 2 janvier est finalement ouvert (Timoté, 18 déc.)
 for d in ["2026-12-31","2027-01-01"]:P[d]=None
 # Relectures demandées depuis l'appli (bouton « Relire le document ») : l'appli réapplique ces périodes une fois
-FORCE=[]  # ex. {"id":"r…","from":"2027-01-04","to":"2027-01-09"} (garder les 10 dernières)
-out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-18","from":"2026-12-14","to":max(P),"wods":P,"force":FORCE[-10:]}
+FORCE=[{"id":"r20261224a","from":"2026-12-24","to":"2027-01-20"}]  # ex. {"id":"r…","from":"2027-01-04","to":"2027-01-09"} (garder les 10 dernières)
+out={"source":"https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM","updated":"2026-12-24","from":"2026-12-14","to":max(P),"wods":P,"force":FORCE[-10:]}
 import os
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','prog.json'),'w'),ensure_ascii=False,indent=1)
 print(len(P),sum(1 for v in P.values() if v))

@@ -1,8 +1,8 @@
 {
  "source": "https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM",
- "updated": "2026-12-18",
+ "updated": "2026-12-24",
  "from": "2026-12-14",
- "to": "2027-01-14",
+ "to": "2027-01-17",
  "wods": {
   "2026-12-14": {
    "fmt": "fortime",
@@ -490,77 +490,187 @@
   },
   "2027-01-10": null,
   "2027-01-11": {
-   "fmt": "emom",
-   "title": "Cardio Samarox",
-   "type": "reps",
-   "cap": "",
-   "parts": [
-    {
-     "n": "WOD",
-     "t": "EMOM 10' (5 tours de 2 stations)\n1. Cal bike\n2. Double DB step overs\n\nPuis 3 rounds :\n6 lateral step downs par côté\n12 double DB rowings\n1'30 à 2' de repos\n\nScore : total calories + step overs de l'EMOM"
-    }
-   ]
-  },
-  "2027-01-12": {
    "fmt": "fortime",
-   "title": "Cardio Samarox",
+   "title": "Squat & Shoulder-to-Overhead",
    "type": "time",
    "cap": "",
    "parts": [
     {
      "n": "WOD",
-     "t": "Partie 1 · de 0' à 11' · for time\n2 000 m row ou 4 000 m bike\nScaling : 1 800 / 3 600 m ou 1 600 / 3 200 m\n\nPartie 2 · de 11' à 30' (19')\n3 rounds :\n40 KB swings\n30 wall-balls\n20 burpees\n(l'athlète B commence par les wall-balls)\nScaling : 30/20/10 ou 25/15/5\nTemps restant, AMRAP : distance sur l'autre ergo · 60 DU\n\nScore 1 : temps de la partie 1\nScore 2 : distance sur l'autre ergo (m)"
+     "t": "4 rounds for time\n50 air squats\n25 shoulder-to-overheads (35/52,5 kg)\n\nScore : temps total"
     }
    ],
-   "timer": {
-    "type": "fortime",
-    "cap": 30
-   },
+   "more": [
+    {
+     "fmt": "emom",
+     "title": "Cardio Samarox",
+     "type": "reps",
+     "cap": "",
+     "parts": [
+      {
+       "n": "WOD",
+       "t": "EMOM 10' (5 tours de 2 stations)\n1. Cal bike\n2. Double DB step overs\n\nPuis 3 rounds :\n6 lateral step downs par côté\n12 double DB rowings\n1'30 à 2' de repos\n\nScore : total calories + step overs de l'EMOM"
+      }
+     ]
+    }
+   ]
+  },
+  "2027-01-12": {
+   "fmt": "amrap",
+   "title": "Hang Clean & Burpees",
+   "type": "rounds",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "Team of 2\nAMRAP 7\n12 KB swings synchro (16/24 kg)\n12 box jumps à partager\n12 toes-to-bar (6 synchro / 6 à partager)\n\n1 min de repos\n\nAMRAP 7\n12 burpees synchro\n12 KB squats synchro\n10 toes-to-bar (5 synchro / 5 à partager)\n\nScore 1 : rounds + reps du 1er AMRAP\nScore 2 : rounds du 2e AMRAP"
+    }
+   ],
    "s2": {
-    "t": "m",
-    "l": "Distance sur l'autre ergo"
-   }
+    "t": "rounds",
+    "l": "Rounds du 2e AMRAP"
+   },
+   "more": [
+    {
+     "fmt": "fortime",
+     "title": "Cardio Samarox",
+     "type": "time",
+     "cap": "",
+     "parts": [
+      {
+       "n": "WOD",
+       "t": "Partie 1 · de 0' à 11' · for time\n2 000 m row ou 4 000 m bike\nScaling : 1 800 / 3 600 m ou 1 600 / 3 200 m\n\nPartie 2 · de 11' à 30' (19')\n3 rounds :\n40 KB swings\n30 wall-balls\n20 burpees\n(l'athlète B commence par les wall-balls)\nScaling : 30/20/10 ou 25/15/5\nTemps restant, AMRAP : distance sur l'autre ergo · 60 DU\n\nScore 1 : temps de la partie 1\nScore 2 : distance sur l'autre ergo (m)"
+      }
+     ],
+     "timer": {
+      "type": "fortime",
+      "cap": 30
+     },
+     "s2": {
+      "t": "m",
+      "l": "Distance sur l'autre ergo"
+     }
+    }
+   ]
   },
   "2027-01-13": {
-   "fmt": "interval",
-   "title": "Cardio Samarox",
-   "type": "meters",
+   "fmt": "amrap",
+   "title": "GHD, Push-up & Box Jump",
+   "type": "rounds",
    "cap": "",
    "parts": [
     {
      "n": "WOD",
-     "t": "Team of 2\n2 × AMRAP 2' / 2' OFF :\n20/15 cal row + bike (scaling 15/12 cal)\nPuis max distance sled push ping pong\n\n2 × AMRAP 2' / 2' OFF :\n20 DB snatches synchro (scaling 16)\nPuis max burpees synchro (scaling ping pong)\n\nScore 1 : distance totale de sled push (m)\nScore 2 : total de burpees"
+     "t": "AMRAP 10\n15 V-ups\n10 DB snatches\n5 box jumps (60/75 cm)\n\nScore : rounds + reps"
     }
    ],
-   "timer": {
-    "type": "interval",
-    "irounds": 4,
-    "iwork": 120,
-    "irest": 120
-   },
-   "s2": {
-    "t": "reps",
-    "l": "Burpees synchro"
-   }
+   "more": [
+    {
+     "fmt": "interval",
+     "title": "Cardio Samarox",
+     "type": "meters",
+     "cap": "",
+     "parts": [
+      {
+       "n": "WOD",
+       "t": "Team of 2\n2 × AMRAP 2' / 2' OFF :\n20/15 cal row + bike (scaling 15/12 cal)\nPuis max distance sled push ping pong\n\n2 × AMRAP 2' / 2' OFF :\n20 DB snatches synchro (scaling 16)\nPuis max burpees synchro (scaling ping pong)\n\nScore 1 : distance totale de sled push (m)\nScore 2 : total de burpees"
+      }
+     ],
+     "timer": {
+      "type": "interval",
+      "irounds": 4,
+      "iwork": 120,
+      "irest": 120
+     },
+     "s2": {
+      "t": "reps",
+      "l": "Burpees synchro"
+     }
+    }
+   ]
   },
   "2027-01-14": {
-   "fmt": "interval",
-   "title": "Cardio Samarox",
-   "type": "reps",
+   "fmt": "emom",
+   "title": "Two Long Erg Efforts",
+   "type": "check",
    "cap": "",
    "parts": [
     {
      "n": "WOD",
-     "t": "2 rounds :\nAMRAP 2' / 2' de repos : 25/20 cal bike puis max DU\nAMRAP 2' / 2' de repos : 25/20 cal bike debout, damper 10, puis max walking lunges\n\nScaling inter : 20/15 cal\n\nScore : total DU + lunges"
+     "t": "EMOM 20\n1. 14/12 cal Row\n2. 14 burpees\n\nScore : coche si tu as tenu les 20 minutes"
     }
    ],
-   "timer": {
-    "type": "interval",
-    "irounds": 4,
-    "iwork": 120,
-    "irest": 120
-   }
-  }
+   "more": [
+    {
+     "fmt": "interval",
+     "title": "Cardio Samarox",
+     "type": "reps",
+     "cap": "",
+     "parts": [
+      {
+       "n": "WOD",
+       "t": "2 rounds :\nAMRAP 2' / 2' de repos : 25/20 cal bike puis max DU\nAMRAP 2' / 2' de repos : 25/20 cal bike debout, damper 10, puis max walking lunges\n\nScaling inter : 20/15 cal\n\nScore : total DU + lunges"
+      }
+     ],
+     "timer": {
+      "type": "interval",
+      "irounds": 4,
+      "iwork": 120,
+      "irest": 120
+     }
+    }
+   ]
+  },
+  "2027-01-15": {
+   "fmt": "fortime",
+   "title": "Helen — Winter",
+   "type": "time",
+   "cap": "17 min",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "3 rounds for time · cap 17\n800/1 000 m BikeErg ou 400/500 m Row\n21 KB swings (16/24 kg)\n12 pull-ups (RX+ : chest-to-bar)\n\nScore : temps total"
+    }
+   ]
+  },
+  "2027-01-16": {
+   "fmt": "strength",
+   "title": "The CrossFit Total",
+   "type": "load",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "1RM deadlift · toutes les 2:45\n5-3-2-1-1\n75 % - 85 % - 90-95 % - 100 % - 100 % et +\n\nScore : ta charge la plus lourde réussie (kg)"
+    }
+   ],
+   "link": {
+    "k": "lift",
+    "mv": "Deadlift",
+    "r": 1
+   },
+   "more": [
+    {
+     "fmt": "amrap",
+     "title": "AMRAP 11",
+     "type": "rounds",
+     "cap": "",
+     "parts": [
+      {
+       "n": "WOD",
+       "t": "AMRAP 11\n12/9 cal Bike\n8 DB shoulder-to-overheads par côté (15/22,5 kg)\n8 DB squats\n\nScore : rounds + reps"
+      }
+     ]
+    }
+   ]
+  },
+  "2027-01-17": null
  },
- "force": []
+ "force": [
+  {
+   "id": "r20261224a",
+   "from": "2026-12-24",
+   "to": "2027-01-20"
+  }
+ ]
 }

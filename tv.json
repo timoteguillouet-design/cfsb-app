@@ -1019,6 +1019,321 @@
 "Partager tôt, par séries efficaces de 10–15 wall balls.",
 "Garder une exécution nette et changer avant l’échec."
 ]
+},
+"2027-01-11": {
+"title": "SQUAT & SHOULDER-TO-OVERHEAD",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "4–13",
+"t": "3 rounds progressifs :\n30 s jumping jacks, alternating Cossack squats, PVC pass-throughs, inchworms, paused PVC overhead squats.\nMobilité : Cossack squat + down dog + Bby maker",
+"f": []
+},
+{
+"h": "SKILL AIR SQUAT",
+"tm": "13–18",
+"t": "5 air squat + 5 vitesse moy + 5 Fast",
+"f": [
+"Talons au sol, genoux dans l’axe des pieds.",
+"Passer sous la parallèle puis finir debout."
+]
+},
+{
+"h": "SKILL SHOULDER-TO-OVERHEAD",
+"tm": "18–26",
+"t": "5 strict presses PVC + 5 Barre\n5 dip-drives PVC + 5 Barre\n5 push presses PVC + 5 Barre\n5 push jerks PVC + 5 Barre\n5 cycling reps, barre vide.",
+"f": [
+"Propulser avec les jambes avant de pousser avec les bras.",
+"Verrouiller au-dessus du milieu du pied, côtes basses."
+]
+},
+{
+"h": "SKILL BUILD-UP",
+"tm": "26–30",
+"t": "3 x 5 shoulder-to-overheads ; monter à la charge WOD.",
+"f": [
+"Conserver le dip vertical et les talons ancrés.",
+"Alléger avant de réduire les reps si le cycling ralentit."
+]
+},
+{
+"h": "SKILL TEST ROUND",
+"tm": "30–33",
+"t": "15 air squats + 8 shoulder-to-overheads à allure WOD.",
+"f": [
+"Garder la profondeur malgré la vitesse.",
+"Réutiliser les jambes après les squats."
+]
+},
+{
+"h": "WOD",
+"tm": "36–50",
+"t": "4 ROUNDS FOR TIME\n50 air squats\n25 shoulder-to-overheads (35/52.5 kg)\nTarget : 10–14 min ; squat <2 min, barre <1:30/tour. charge 50%\nScaling : Volumes et charges des 3 versions ci-dessus ; DB possibles ; squat vers une cible.",
+"f": []
+},
+{
+"h": "ACCESSORY",
+"tm": "52–56",
+"t": "TABATA : 20 s hollow rocks / 10 s rest",
+"f": []
+}
+],
+"focus": [
+"Amplitude complète sur chaque squat et chaque verrouillage.",
+"Continuer le dip-drive malgré la fatigue des jambes."
+]
+},
+"2027-01-12": {
+"title": ": HANG CLEAN & BURPEES",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "0–14",
+"t": "3 rounds progressifs :\n10 up-downs + jumps,\n10 alternating leg swings/leg,\n5 paused air squats.\n5 push-ups to downward dog,\n10 tuck up\nMobilité : bootstrappers, leg swings, 0 to 90 / coté",
+"f": []
+},
+{
+"h": "SKILL",
+"tm": "14–38",
+"t": "5 reps :\nStep ups\nBox Jump step down\nBox jump (tentatives rebonds)\nSKILL Toes to Bar\n2 x 7 Kip swing\n3x 4 reps monter jbes de + en + haut cible mains partenaire\n3x 4 reps Wod synchro",
+"f": [
+"Lancer Bras",
+"finir extension en haut",
+"bon départ en hollow"
+]
+},
+{
+"h": "SKILL KB",
+"tm": "",
+"t": "5 KB DL\n5 KB Russian\n4 x 1 Russian + 1 american\n8 Am swing synchro\n5 Air squat\n5 goblet\n5 goblet synchro\nBurpees\n4 reps lentes synchro\n4 reps fast synchro\nTEST\n5 KB Swing synchro\n4 Box Jump chacun\n5 Toes to bar synchro\n5 KB Squat",
+"f": []
+},
+{
+"h": "WOD",
+"tm": "40–55",
+"t": "AMRAP 7\n12 KB Swing 24/16 synchro\n12 Box Jump à partager\n12 Toes to Bar (6 sync / 6 partager)\n1’ rest\nAMRAP 7\n12 Burpees Synchro\n12 KB Squat Synchro\n10 Toes to Bar (5 sync / 5 partager)\nTarget : 4 rds + / Amrap",
+"f": []
+}
+],
+"focus": [
+"Garder des transitions courtes et un rythme rapide."
+]
+},
+"2027-01-13": {
+"title": "GHD, PUSH-UP & BOX JUMP",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "4–14",
+"t": "2 rounds : 20 s lateral hops,  butt kick, plank to downward dog, shoulder taps, supermans ;\npuis 10 dead bugs, 10 banded pull-aparts, 10 calf raises, 5 squat jumps.\nMobilité 40’’/ : ankle rocks/coté + thoracic rotations + scorpion",
+"f": []
+},
+{
+"h": "SKILL V UP / ABMAT SIT-UP",
+"tm": "14–21",
+"t": "15’’ egg hold\n15 Flutter kicks\n15 Crunch\n10 Tuck up au top\n10 V up au top\n10 reps mvt du WOD",
+"f": [
+"Régler le coussin et gainer avant de descendre.",
+"Fléchir les genoux à la descente, pousser dans les pads pour remonter."
+]
+},
+{
+"h": "SKILL DB SNATCH",
+"tm": "21–25",
+"t": "5 DB DL / coté\n20’’ DB OVH hold / coté\n10 DB snatch alt",
+"f": [
+"Déplacer le corps d’un bloc, ventre et fessiers serrés.",
+"Poitrine au sol et coudes verrouillés en haut."
+]
+},
+{
+"h": "SKILL BOX JUMP",
+"tm": "25–31",
+"t": "5 step-ups\n3 sauts vers le haut\n3 box jump step down\n3 box jump\n5 box jump wod",
+"f": [
+"Atterrir silencieusement avec tout le pied sur la box.",
+"Finir debout puis redescendre en step-down."
+]
+},
+{
+"h": "SKILL TEST ROUND",
+"tm": "31–35",
+"t": "8 V ups + 5 push-ups + 3 box jumps/step-ups.",
+"f": [
+"Choisir une amplitude GHD déjà maîtrisée récemment.",
+"Réduire hauteur ou reps si le tour ne reste pas fluide."
+]
+},
+{
+"h": "WOD",
+"tm": "38–48",
+"t": "AMRAP 10\n15 V ups\n10 DB Snatch\n5 box jumps (60/75 cm)\nTarget : 5–8 rounds ; 1:15–2:00/tour.\nScaling : GHD parallèle ou AbMat ; push-up genoux/surélevé ; box plus basse ou step-up. Volumes inter/débutant ci-dessus.",
+"f": []
+},
+{
+"h": "ACCESSORY",
+"tm": "50–55",
+"t": "4 rounds :\n15 Biceps curl\n15 reverse fly",
+"f": []
+}
+],
+"focus": [
+"Garder le contrôle du tronc sous fatigue.",
+"Tenir les standards et descendre de la box en step-down."
+]
+},
+"2027-01-14": {
+"title": "TWO LONG ERG EFFORTS",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "4–8",
+"t": "10 alternating Spiderman stretches,\n10 leg swings/leg, 10 alt scorpion stretches\n10 single-leg toe touches, 10 air squat\n40  mountain climbers.\nA : 7/5 Cal - B : burpees\nMobilité : Pike stretch / up dog",
+"f": []
+},
+{
+"h": "SKILL ROWING CLINIC",
+"tm": "8–14",
+"t": "En binôme  :\n15 pulls easy → 22–24 spm → + 15 : 26–30 spm ;\npartenaire 5 Burpees\n15 full →  22–24 spm → + 15 : 26–30 spm ;\npartenaire 5 Burpees\nSKILL burpees 14–9\n4 Burpees descente et montée spider\n4 Burpees 2 pieds\n4 Burpees avoir les fesses haute à la montée pieds écartées\nTEST :\n1 round",
+"f": [
+"Pousser jambes → ouvrir le tronc → tirer les bras.",
+"Revenir bras → tronc → jambes, assis haut.",
+"Position fesses haute",
+"Utiliser rebond au sol"
+]
+},
+{
+"h": "WOD",
+"tm": "20–43",
+"t": "EMOM 20\n- 14/12 Cal Row\n- 14 Burpees\nTarget : 40-45’’ effort\nScaling :12/10 cal / 10/8 cal - 12/10 burpees",
+"f": []
+},
+{
+"h": "ACCESSORY",
+"tm": "48-54",
+"t": "Shoulder burner",
+"f": []
+}
+],
+"focus": [
+"Maintenir une mécanique propre sur toute la distance."
+]
+},
+"2027-01-15": {
+"title": "HELEN — WINTER",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "4–14",
+"t": "1’ erg easy (9 Row/9 BikeErg),\n30’’ Samson lunges, bear crawl,  squat, w sur ventre,\n40’’ erg moy (9 Row/9 BikeErg),\n30’’ back extension, bear crawl, squat jump\n30’’ erg Fast (9 Row/9 BikeErg),\n30’’ burpees inverser (se mettre sur le dos et se relever)\n. Mobilité : child pose / pigeon strech/coté",
+"f": []
+},
+{
+"h": "SKILL KB SWING",
+"tm": "14–20",
+"t": "10 low swings → 10 eye-level swings → 8 overhead swings → 8 fast reps.",
+"f": [
+"Charnière de hanche, talons au sol, buste contrôlé.",
+"Propulser avec les hanches ; finir stable au-dessus de la tête ou à hauteur adaptée."
+]
+},
+{
+"h": "SKILL PULL-UP",
+"tm": "20–29",
+"t": "Kip swings →\nstronger kips →\n3x 1 kip + 1-2 pull-up + swing →\n2x 3–5 linked reps ;\nfinir par EMOM 3 de 3–6 reps adaptées. air squat pendant le repos",
+"f": [
+"Garder les jambes longues et les pieds ensemble.",
+"Repousser la barre en haut pour relancer le kip."
+]
+},
+{
+"h": "SKILL MINI ROUND",
+"tm": "29–33",
+"t": "Machine à distance WOD + 12 KB swings + 6 pull-ups/variation.",
+"f": [
+"Finir la machine en ≤2 min, sinon réduire les mètres.",
+"Choisir une KB que l’on peut prendre immédiatement et enchaîner."
+]
+},
+{
+"h": "WOD",
+"tm": "36–53",
+"t": "3 ROUNDS FOR TIME\n800/1 000 m BikeErg OR 400/500 m Row\n21 KB swings (16/24 kg)\n12 pull-ups (RX + C2B)\nTarget : 8–15 min ; fenêtre locale jusqu’à 17 min pour le cours de 60 min.\nScaling : Inter : Russian swings + 6 pull-ups. Beginner : demi-distance machine + 15 swings 8/12 kg + 12 ring rows.",
+"f": []
+},
+{
+"h": "ACCESSORY",
+"tm": "53–57",
+"t": "2 à 3 x 15 KB side bends/side + 20 russ twist à vide\nLocal volume for a 60-min class",
+"f": []
+}
+],
+"focus": [
+"Réduire les transitions et tenir les swings sans pause.",
+"Adapter tôt pour conserver la vitesse et les standards."
+]
+},
+"2027-01-16": {
+"title": "THE CROSSFIT TOTAL",
+"stim": "",
+"versions": [],
+"notes": [],
+"blocks": [
+{
+"h": "WARM UP",
+"tm": "4–10",
+"t": "7 min : 2–3 tours de\nA : 1’ BikeErg progressif,\nB : 30’’ spider 30’’ air squats,\nA : 1’ BikeErg progressif,\nB : 30’’ air squats, DB press 2 mains\nA : 1’ BikeErg progressif,\nB : 30’’ DB Press 2 mains, DB DL 2 mains\nMobilité : scorpion stretch,",
+"f": []
+},
+{
+"h": "SKILL SQUAT",
+"tm": "10-13",
+"t": "10 air squat + 5 Jump\n5 DB Squat tempo 3-1-3 + 5 DB Squat",
+"f": [
+"Descendre genoux dans l’axe, talons au sol.",
+"Remonter poitrine et hanches ensemble."
+]
+},
+{
+"h": "SKILL DB SH TO OVH",
+"tm": "13-17",
+"t": "4 DB Sh to Ovh/ coté 2’’ en haut\n4 DB Sh to ovh/ coté cycled",
+"f": [
+"Maintenir la profondeur et le gainage"
+]
+},
+{
+"h": "SKILL DEADLIFT",
+"tm": "17-25",
+"t": "5x DL vide\n2 - 3 par barre monter à 75% 6-7min\nbien checker les positions",
+"f": [
+"Garder dos neutre, bras longs et barre près des jambes.",
+"Faire monter hanches et épaules ensemble.."
+]
+},
+{
+"h": "WOD :",
+"tm": "44-55",
+"t": "AMRAP 11\n12/9 CAL BIKE\n8 DB Sh to OVH/coté 22.5/15\n8 DB Squat",
+"f": []
+}
+],
+"focus": []
 }
 }
 }
