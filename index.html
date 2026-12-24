@@ -6966,7 +6966,7 @@ const TV_AUTO=[
  [/push[- ]?ups?/i,n=>[n+' MAINS SURÉLEVÉES',n+' GENOUX']],
  [/box jumps?(?! over)/i,n=>[n+' BOX BASSE',n+' STEP-UPS']],
  [/burpees?/i,n=>[String(tvNice(n*.75)),n+' STEP BURPEES']]];
-function tvAuto(t){t=String(t||'').replace(/^[-–•]\s*/,'');if(/\s(ou|or)\s/i.test(t)||/\brm\b|\brest\b|repos/i.test(t))return null;const u=t.replace(/^\d+\s*(?:à|-|–)\s*\d+\s*min\s*:\s*/i,'');
+function tvAuto(t){t=String(t||'').replace(/^[-–•]\s*/,'');if(/^\d+\s*[-–]\s*\d+/.test(t)||/%/.test(t)||/\s(ou|or)\s/i.test(t)||/\brm\b|\brest\b|repos/i.test(t))return null;const u=t.replace(/^\d+\s*(?:à|-|–)\s*\d+\s*min\s*:\s*/i,'');
  const m=u.match(/^(\d+)(?:\s*\/\s*(\d+))?\s*(cal(?:ories?)?\b|m\b|mètres?\b)?/i);if(!m)return null;const n=+m[1],n2=m[2]?+m[2]:null;
  const unit=m[3]?(/^m/i.test(m[3])?'m':'cal'):'';const rest=u.slice(m[0].length);if(/^\s*(min|sec|s\b|['’′"]|rounds?|tours?|x\b|kg)/i.test(rest))return null;
  if(!unit){for(const[re,f]of TV_AUTO)if(re.test(rest)&&!(re.source.includes('push')&&/handstand/i.test(rest)))return f(n)}
@@ -7028,8 +7028,8 @@ function tvHeadGrow(bd){const H=bd.querySelector('.tvwh'),hr=bd.querySelector('.
  const setP=m=>{hr.style.setProperty('padding-left',(m?0:side)+'px','important');hr.style.setProperty('padding-right',(m?0:side)+'px','important');hr.style.setProperty('padding-top',(m?top:0)+'px','important')};
  H.style.fontSize='';const f0=parseFloat(getComputedStyle(H).fontSize),rf=parseFloat(getComputedStyle(R.querySelector('.tvwm')||R).fontSize)||f0;
  const ok=()=>parseFloat(H.style.fontSize||f0)<=rf*1.35&&H.scrollWidth<=H.clientWidth+1&&(!T||T.scrollWidth<=T.clientWidth+1)&&bd.scrollHeight<=bd.clientHeight+1&&(R.getBoundingClientRect().top-hr.getBoundingClientRect().bottom)>=rf*.45;
- const run=m=>{setP(m);H.style.fontSize=f0+'px';if(!ok())return 0;let lo=1,hi=3.2;for(let i=0;i<9;i++){const k=(lo+hi)/2;H.style.fontSize=f0*k+'px';if(ok())lo=k;else hi=k}return lo};
- const a=run(0),b=top?run(1):0;const m=b>a*1.1?1:0,k=m?b:a;setP(m);H.style.fontSize=k?f0*k+'px':''}
+ const okW=()=>H.scrollWidth<=H.clientWidth+1&&(!T||T.scrollWidth<=T.clientWidth+1);const run=m=>{setP(m);H.style.fontSize=f0+'px';if(okW()){let lo=1,hi=3.2;for(let i=0;i<9;i++){const k=(lo+hi)/2;H.style.fontSize=f0*k+'px';if(ok())lo=k;else hi=k}return lo}let lo=.3,hi=1;for(let i=0;i<8;i++){const k=(lo+hi)/2;H.style.fontSize=f0*k+'px';if(okW())lo=k;else hi=k}return lo};
+ const a=run(0),b=top?run(1):0;const m=b>a*1.1?1:0,k=m?b:a;setP(m);H.style.fontSize=(k||.3)*f0+'px'}
 /* ---- Canal temps réel ---- */
 function tvChan(on){if(tvCh)return tvCh;try{if(typeof CLOUD!=='undefined'&&CLOUD&&window.CL&&CL.tvChan){tvCh=CL.tvChan(on);return tvCh}}catch(e){}
  try{const bc=new BroadcastChannel('cfsb-tv');bc.onmessage=e=>on(e.data||{});tvCh={send:m=>bc.postMessage(m),close:()=>bc.close()}}catch(e){tvCh={send(){},close(){}}}return tvCh}
