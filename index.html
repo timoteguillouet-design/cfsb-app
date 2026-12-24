@@ -6934,10 +6934,10 @@ function tvAdL(v,lv){if(!lv||v.length<2)return v.map(a=>`<span${lv?' class="tvws
 /* Adaptations proposées quand le doc n'en donne pas : même stimulus pour INTER et DÉB (règles CrossFit courantes) */
 function tvNice(x,unit){if(unit==='m')return Math.max(50,Math.round(x/50)*50);if(x>=30)return Math.round(x/5)*5;return Math.max(1,Math.round(x))}
 const TV_AUTO=[
- [/muscle[- ]?ups?|\b[br]?mu\b/i,n=>[n*2+' C2B',n*3+' RING ROWS']],
- [/chest[- ]?to[- ]?bar|\bc2b\b/i,n=>[n+' PULL-UPS',n+' RING ROWS']],
+ [/muscle[- ]?ups?|\b[br]?mu\b/i,n=>[n+' BOX MU',n+' BOX C2B']],
+ [/chest[- ]?to[- ]?bar|\bc2b\b/i,n=>[n+' BOX C2B',n+' BOX PULL-UPS']],
  [/handstand push|\bhspu\b/i,n=>[n+' PIKE PU BOX',n+' PIKE PU']],
- [/pull[- ]?ups?|\bpu\b(?!.*push)/i,n=>[n+' PU ÉLASTIQUE',n+' RING ROWS']],
+ [/pull[- ]?ups?|\bpu\b(?!.*push)/i,n=>[n+' BOX PULL-UPS',tvNice(n*.6)+' BOX PULL-UPS']],
  [/toes?[- ]?to[- ]?bar|\bt2b\b|\bttb\b/i,n=>[n+' KNEE RAISES',n+' SIT-UPS']],
  [/wall[- ]?walks?/i,n=>[n+' × ½ WALL WALK',n+' INCHWORMS']],
  [/double[- ]?unders?|\bdu\b/i,n=>[tvNice(n*.5)+' DU',tvNice(n*1.5)+' SU']],
