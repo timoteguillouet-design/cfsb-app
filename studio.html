@@ -120,6 +120,7 @@ h2 span{color:var(--ink)}
     <button class="cb" id="rehearse">Lire<br>sans<br>filmer</button>
     <button class="cb" id="restart">Début</button>
     <button class="cb" id="mode">Texte<br>seul</button>
+    <button class="cb" id="imp">Impor-<br>ter</button><input type="file" id="impf" accept="video/*" hidden>
   </div>
   <div id="bar">
     <button class="cb" id="x" aria-label="Retour">✕</button>
@@ -257,7 +258,7 @@ function showReview(){
   $('next').style.display=cur.n<24?'':'none';
   $('rev').classList.add('on');applyUI();
 }
-function fname(){const slug=cur.ti.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `CFSB-${String(cur.n).padStart(2,'0')}-${cur.th}-${slug}.${blob.type.includes('mp4')?'mp4':'webm'}`}
+function fname(){const slug=cur.ti.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `CFSB-${String(cur.n).padStart(2,'0')}-${cur.th}-${slug}.${blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm'}`}
 async function save(){
   if(!blob)return;
   const f=new File([blob],fname(),{type:blob.type});
@@ -283,12 +284,12 @@ async function send(){
   if(!sb){msg('Envoi indisponible');return}
   const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
   if(!tok){alertBox('Pas connecté : ouvre l\'appli CFSB dans Safari avec ton compte admin, puis réessaie.');return}
-  const ext=blob.type.includes('mp4')?'mp4':'webm',ts=new Date().toISOString().replace(/[:.]/g,'-');
+  const ext=blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm',ts=new Date().toISOString().replace(/[:.]/g,'-');
   const path=`nutri/raw/v${pad(cur.n)}/${ts}.${ext}`,cfg=window.CFSB_CONFIG;
   const bt=$('send'),pb=$('upb'),bar=pb.firstElementChild;bt.disabled=true;pb.style.display='block';bar.style.width='0';
   const er=await new Promise(res=>{const x=new XMLHttpRequest();
     x.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/studio/'+path.split('/').map(encodeURIComponent).join('/'));
-    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');x.setRequestHeader('Content-Type',blob.type||'video/mp4');
+    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');x.setRequestHeader('Content-Type',/webm/.test(blob.type)?'video/webm':'video/mp4');
     x.upload.onprogress=e=>{if(e.lengthComputable){const p=e.loaded/e.total;bar.style.width=(p*100)+'%';bt.textContent=`Envoi… ${Math.round(p*100)} %`}};
     x.onload=()=>{if(x.status>=200&&x.status<300)res(null);else{let m='erreur '+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}res(m)}};
     x.onerror=()=>res('connexion interrompue');x.send(blob)});
@@ -308,6 +309,10 @@ $('sm').onclick=()=>{speed=Math.max(10,speed-5);ls.set('speed',speed);applyUI()}
 $('sp').onclick=()=>{speed=Math.min(140,speed+5);ls.set('speed',speed);applyUI()};
 $('fm').onclick=()=>{const r=off/fs;fs=Math.max(18,fs-2);ls.set('fs',fs);applyUI();setOff(r*fs)};
 $('fp').onclick=()=>{const r=off/fs;fs=Math.min(56,fs+2);ls.set('fs',fs);applyUI();setOff(r*fs)};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>200*1048576){msg('Fichier trop lourd ('+Math.round(f.size/1048576)+' Mo, 200 Mo max). Filme en 1080p 30 i/s, format Haute efficacité.');return}
+  play(false);blob=f;t0=Date.now();const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(f);
+  $('rt').textContent=`Vidéo ${cur.n} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=cur.n<24?'':'none';$('rev').classList.add('on')};
 $('save').onclick=save;
 $('send').onclick=send;
 $('again').onclick=()=>{closeReview();setOff(0);applyUI()};
