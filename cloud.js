@@ -469,13 +469,13 @@
     askedThisVisit = true;
     const w = document.createElement('div'); w.id = 'pushAsk';
     w.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(7,10,53,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))';
-    const inst = st === 'install';
+    const inst = st === 'install'; const oc = (() => { try { return typeof ocClient === 'function' && ocClient(); } catch (e) { return false; } })();
     w.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="paT" style="background:var(--card,#fff);color:var(--ink,#10132e);border-radius:22px;max-width:440px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center">'
       + '<div style="font-size:40px;line-height:1" aria-hidden="true">🔔</div>'
-      + '<h2 id="paT" style="margin:10px 0 6px;font-size:22px">' + (inst ? 'Reçois les notifications de la box' : 'Activer les notifications ?') + '</h2>'
+      + '<h2 id="paT" style="margin:10px 0 6px;font-size:22px">' + (inst ? (oc ? 'Reçois les rappels de ton coaching' : 'Reçois les notifications de la box') : 'Activer les notifications ?') + '</h2>'
       + '<p style="margin:0 0 16px;font-size:15px;color:var(--mute,#5a6079)">' + (inst
         ? 'Sur iPhone, ajoute d’abord l’appli à ton écran d’accueil : touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ». Ouvre ensuite l’appli depuis son icône.'
-        : 'Sois prévenu quand quelqu’un commente ton score et quand la box annonce un événement. Rien d’autre, promis.') + '</p>'
+        : (oc ? 'Sois prévenu quand ta nouvelle semaine s’ouvre, les jours de séance et quand Timoté commente. Rien d’autre, promis.' : 'Sois prévenu quand quelqu’un commente ton score et quand la box annonce un événement. Rien d’autre, promis.')) + '</p>'
       + (inst ? '' : '<button type="button" class="btn" id="paYes" style="width:100%;margin:0">Oui, activer</button>')
       + '<button type="button" class="ghost" id="paNo" style="width:100%;margin-top:8px">' + (inst ? 'J’ai compris' : 'Non merci') + '</button></div>';
     document.body.appendChild(w);
