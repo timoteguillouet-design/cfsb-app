@@ -14,7 +14,7 @@
     notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, avap: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
-  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone'];
+  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone', 'ocp'];
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps', 'clk'], seeks: ['asks'] };
@@ -78,8 +78,12 @@
 
   // Compte de démonstration des vérificateurs Apple/Google : invisible pour tout le monde sauf lui-même
   const HID = new Set();
+  let BOSS = false;
+  const bossData = d => { const n = ((d && d.prenom || '') + ' ' + (d && d.nom || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return !!d && d.role === 'admin' && /timote/.test(n) && /guillouet/.test(n); };
   function hidden(col, id, data) {
     if (col === 'members' && data && data.prenom === 'Démo' && data.nom === 'App Review' && String(id) !== String(uid())) { HID.add(String(id)); return true; }
+    // Clients FIT4LEAD (coaching en ligne) : visibles par Timoté seul (25/12/2026)
+    if (col === 'members' && data && data.oc && String(id) !== String(uid()) && !BOSS) { HID.add(String(id)); return true; }
     if (!HID.size || !data || !ARR[col] || col === 'members') return false;
     try { return HID.has(String(ARR[col](data))); } catch (e) { return false; }
   }
@@ -135,6 +139,7 @@
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
     Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
     CL.snap.clear(); CL.full = new Set([uid()]); CL.days = new Set();
+    { const me = rows.find(r => r.col === 'members' && String(r.id) === String(uid())); BOSS = !!(me && bossData(me.data)); }
     rows.forEach(r => { if (r.col === 'members') hidden(r.col, r.id, r.data); });   // repère d'abord le compte démo
     rows.forEach(r => { if (!KNOWN(r.col) || hidden(r.col, r.id, r.data)) return; apply(r.col, r.id, r.data, false); CL.snap.set(key(r.col, r.id), J(r.data)); });
     // Jours d'activité anciens (coachs) : entrées fantômes, jamais renvoyées à la base
