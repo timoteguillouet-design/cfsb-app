@@ -20,7 +20,7 @@ Format validé par Timoté le 27/12/2026 (vidéo 1) :
 
 ## Où sont les fichiers (Supabase, compartiment public `studio`)
 
-- Prises : `nutri/raw/v{NN}/{horodatage}.mp4`. NN = numéro de vidéo ; 101 à 113 = e-learning module nutrition. La plus récente = la bonne, sauf indication.
+- Prises : `nutri/raw/v{NN}/{horodatage}.mp4`. NN = numéro de vidéo ; 101 à 113 = e-learning module nutrition. On ne monte QUE la prise la plus récente de chaque vidéo (consigne de Timoté) ; les anciennes prises sont ignorées.
 - Texte modifié par Timoté : `nutri/text/v{NN}.json` → `{"texte":[blocs...]}`. Sinon le texte d'origine est dans `studio.html` (tableau V).
 - Montage final : `nutri/final/v{NN}.mp4`. Le studio l'affiche tout seul dans la vidéo concernée.
 - URL publique de lecture : `https://mkagwnfouqjkyutteuwg.supabase.co/storage/v1/object/public/studio/<chemin>`.
