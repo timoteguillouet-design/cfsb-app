@@ -1289,6 +1289,8 @@ html.tvron body{overflow:hidden}
 .tvs .tvtag{align-items:center!important}
 .tvs .tvtag span{padding-left:.32em;display:block}
 .tvs .tvtag b{display:block;letter-spacing:.04em!important;white-space:nowrap}
+.tvrvie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.tvrvie span{font-weight:800;font-variant-numeric:tabular-nums}.tvrvie .btn{flex:1}
+.tvg.g2ws{grid-template-columns:1fr 1fr}
 
 .czt-tv{background:linear-gradient(135deg,#0f0f1c,#E41818)!important}.czt-tv small{color:#ffe1e1}
 /* Programme vidéo nutrition */
@@ -6907,6 +6909,11 @@ function mbNat(){mbNatCancel();try{const L=window.Capacitor&&Capacitor.Plugins&&
 // Programmées dès le lancement (comme le timer des WOD) et recalées seulement si la séance change (pause, reprise, exercice sauté)
 let mbNatK=null;function mbNatSync(){if(!MB||MB.done||!MB.run){if(mbNatK!==null){mbNatK=null;mbNatCancel()}return}let r=0,q=0;MB.P.forEach((x,k)=>{const v=MOBT+(x.d||MOBW);r+=v;if(k<MB.i)q+=v});q+=(MB.ph==='work'?MOBT:0)+MB.t;r-=q;const end=Date.now()+r*1000;if(mbNatK===null||Math.abs(end-mbNatK)>2500){mbNatK=end;mbNat()}}
 
+/* Correction exceptionnelle demandée par Timoté (19/12/2026) : pesée de Marie-Astrid saisie 65,4 au lieu de 75,4. S'exécute une fois sur le compte admin. */
+(function bwFix1(){let n=0;const t=setInterval(()=>{try{if(++n>120){clearInterval(t);return}if(localStorage.getItem('cfsb-bwfix1'))return clearInterval(t);if(typeof CLOUD==='undefined'||!CLOUD||!(window.CL&&CL.ready)||!S.session)return;const u=sessUser();if(!u||u.role!=='admin')return clearInterval(t);
+ const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const M=(S.members||[]).filter(m=>/marie.?astrid/.test(nrm((m.prenom||'')+' '+(m.nom||''))));if(M.length!==1)return;
+ const L=(S.bw||{})[M[0].id];if(!L||!L.length)return;const E=L.filter(x=>Math.abs(x.kg-65.4)<.01);if(E.length!==1){localStorage.setItem('cfsb-bwfix1','skip');return clearInterval(t)}
+ E[0].kg=75.4;save();localStorage.setItem('cfsb-bwfix1',E[0].d);clearInterval(t);console.log('bwFix1',M[0].id,E[0].d)}catch(e){}},5000)})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lbt],[data-lbback]');if(!b)return;if(b.dataset.lbback){const y=LBP&&LBP.y||0;LBP=null;render();scrollTo(0,y);return}const[d,i]=b.dataset.lbt.split('|');LBP={d,i:+i,y:scrollY};render();scrollTo(0,0)});
 function setsQ(L,w){const RD=w?wRepsDef(w):null;return(L||[]).filter(x=>x.ok&&x.kg>0&&(!RD||!x.r||+x.r>=RD))}
 function setsXtra(L,w){const RD=w?wRepsDef(w):null;if(!RD)return[];const B={};(L||[]).forEach(x=>{if(x.ok&&x.kg>0&&x.r&&+x.r<RD&&(!B[x.r]||x.kg>B[x.r]))B[x.r]=x.kg});return Object.entries(B).map(([r,kg])=>({r:+r,kg}))}
@@ -7216,7 +7223,7 @@ function pimgZoom(src){const o=document.createElement('div');o.id='pimgo';o.inne
    - Télécommande : espace coach › Écran TV (téléphone), synchro temps réel
    - Contenu : tv.json (warm-up, skills, WOD, focus, timeline extraits du doc PROGRA BOX) + modifications de Timoté et Pierre (S.tvx)
    - Écran box : vidéo publicitaire en boucle (téléversée par l'admin) */
-const TV_SC=[['all','Vue complète'],['brief','Brief'],['warm','Warm-up'],['skills','Skills'],['wod','WOD'],['acc','Accessoire'],['timer','Timer du WOD'],['vie','Vie de la box'],['pub','Écran box']];
+const TV_SC=[['all','Vue complète'],['brief','Brief'],['warm','Warm-up'],['skills','Skills'],['ws','Warm-up + Skills'],['wod','WOD'],['acc','Accessoire'],['timer','Timer du WOD'],['vie','Vie de la box'],['pub','Écran box']];
 const TV_SCR=[['salle','Télé de la salle'],['accueil','Écran d’accueil']];
 let TVJ=null,TVJt=0,TVM=null,TVR=null,tvCh=null,tvTick=null;
 function tvLoad(force){if(TVJ&&!force&&Date.now()-TVJt<3e5)return Promise.resolve(TVJ);return fetch('tv.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{days:{}}).catch(()=>({days:{}})).then(j=>{TVJ=j||{days:{}};TVJt=Date.now();return TVJ})}
@@ -7227,10 +7234,13 @@ function tvP2split(D){if(!D||!D.wod||D.wod.a==null||!(D.skills||[]).length)retur
  const isP2=x=>x.a!=null&&x.a>=D.wod.a&&x.a>=end-15;const p2=D.skills.filter(isP2);if(!p2.length)return D;return Object.assign({},D,{skills:D.skills.filter(x=>!isP2(x)),p2})}
 function tvP2(D){return(D.p2||[]).map(x=>tvCard('2ᵉ partie · '+x.n,x,'','tvp2')).join('')}
 function tvDay(d){const D=tvDay0(d);if(D&&D.title)D.title=String(D.title).replace(/^[\s:·–-]+/,'');return tvP2split(D)}
+/* Nettoyage du texte du doc : guillemets « idem », mots collés, flèches entre deux mots */
+function tvClean(t){const L=String(t||'').split('\n'),O=[];L.forEach(l=>{const m=l.match(/^[\s‘’'"“”„″〃]{2,}([+].*)$/);if(m&&O.length){O.push(O[O.length-1].replace(/\s*[.;,]\s*$/,'')+' '+m[1].trim());return}const m2=l.match(/^(.*\+)\s*[‘’'"“”„″〃\s]{2,}$/);if(m2&&O.length){const pm=O[O.length-1].match(/\+\s*([^+]+?)\s*[.;,]?\s*$/);if(pm){O.push(m2[1]+' '+pm[1]);return}}O.push(l)});
+ return O.join('\n').replace(/\bpush[\s-]*up\s*push[\s-]*ups?\b/gi,'push-ups').replace(/([a-zà-ÿ])→([a-zà-ÿ])/gi,'$1 à $2').replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}
 function tvDay0(d){const ov=(S.tvx||{})[d];if(ov&&ov.v)return Object.assign({d},ov);
  const base=TVJ&&TVJ.days&&TVJ.days[d],W=WL(d),w=W[0];if(!base&&!w)return null;
  const D={d,v:1,title:(w&&w.title)||(base&&tvCap(base.title))||'WOD',stim:base?base.stim||'':'',versions:base?base.versions||[]:[],warm:null,skills:[],wod:null,acc:null,focus:base?(base.focus||[]).slice():[],tl:base&&base.tl||null};
- (base?base.blocks:[]).forEach(b=>{if(!b.t&&!(b.f||[]).length)return;const r=tvRg(b.tm),h=b.h||'';
+ (base?base.blocks:[]).forEach(b0=>{const b=Object.assign({},b0,{t:tvClean(b0.t),f:(b0.f||[]).map(x=>String(x).replace(/\.{2,}\s*$/,'.'))});if(!b.t&&!(b.f||[]).length)return;const r=tvRg(b.tm),h=b.h||'';
   if(/^WARM/.test(h))D.warm={a:r.a,b:r.b,t:b.t,f:b.f||[]};
   else if(/^WOD/.test(h))D.wod={a:r.a,b:r.b,t:b.t,f:b.f||[]};
   else if(/^ACCESS/.test(h))D.acc={a:r.a,b:r.b,t:b.t,f:b.f||[]};
@@ -7253,7 +7263,7 @@ function tvTxtL(t,plus){const out=[];String(t||'').split('\n').map(l=>l.trim()).
  l.split(plus?/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+|\s+\+\s+|\s+et\s+(?=\d)/i:/\s+·\s+|\s*→\s*|\s*;\s*|,\s+|\s+puis\s+/i).map(x=>x.replace(/^puis\s+/i,'').replace(/[.,]\s*$/,'').trim()).filter(Boolean).forEach(x=>out.push(x.charAt(0).toUpperCase()+x.slice(1)))});
  return out.map(l=>{const m=l.match(/^(Target|Scaling|Score|Cap|Order)\s*[·:]\s*(.*)$/i);return m?`<p class="tvkv"><b>${esc(m[1])}</b>${esc(m[2])}</p>`:`<p class="tvln${l.length>48?' wr':''}${/\b(rest|repos|récup)\b/i.test(l)?' rst':''}">${esc(l)}</p>`}).join('')}
 /* Warm-up en petits blocs : « EMOM 4 », « Mobilité », « 2 rounds »… regroupent leurs exercices */
-const TV_GH=/^(mobilit[ée]s?|activation|emom\s*\d+(?:\s*min)?|e\d\s*mom\s*\d+|amrap\s*\d+(?:\s*min)?|tabata|(?:every|toutes?\s+les)\s*\d+(?:[:'’′]\d{2})?(?:\s*(?:min|s|sec))?(?:\s*[×x]\s*\d+)?|\d+\s*(?:rounds?|sets?|tours?|x)|puis\s*\d+\s*(?:x|rounds?|tours?|sets?)|(?:partenaire\s+)?[A-D](?=\s*:)|[^:·]{2,28}?(?=\s*:))\s*(?:[:·]\s*(.*))?$/i;
+const TV_GH=/^(mobilit[ée]s?|activation|emom\s*\d+(?:\s*min)?|e\d\s*mom\s*\d+|amrap\s*\d+(?:\s*min)?|tabata|(?:every|toutes?\s+les)\s*\d+(?:[:'’′]\d{2})?(?:\s*(?:min|s|sec))?(?:\s*[×x]\s*\d+)?|\d+\s*(?:rounds?|sets?|tours?|x)|puis\s*\d+\s*(?:x|rounds?|tours?|sets?)|(?:partenaire\s+)?[A-D](?=\s*:)|(?:puis\s+)?\d+\s*min\b[^:·]{0,50}?(?=\s*:)|[^:·]{2,28}?(?=\s*:))\s*(?:[:·]\s*(.*))?$/i;
 function tvWarmG(t,plus=true,cls=''){const G=[];let cur={h:null,it:[]};G.push(cur);let any=false;
  const add=x=>{tvTxtSplit(x,plus).forEach(y=>{if(cur.h&&/\s\/\s/.test(y)){const P=y.split(/\s+\/\s+/);if(P.length>2&&!/[a-zà-ÿ]/i.test(P[0])){cur.h+=' · '+P.shift();}if(P.filter(q=>/[a-zà-ÿ]{3}/i.test(q)).length>=2){P.forEach(q=>cur.it.push(q.charAt(0).toUpperCase()+q.slice(1)));return}}cur.it.push(y)})};
  String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
@@ -7345,7 +7355,7 @@ function tvWod(D,cls){const o=D.wod;if(!o)return'';
  // adaptations écrites dans la ligne : « (scaled … ) »
  mv.forEach(r=>{r.t=r.t.replace(/\(\s*(scaled?|scaling|d[ée]b[^)]*?)\s*:?\s*([^)]*)\)/i,(x,a,b)=>{if(!b.trim())return x;r.ad.push(b.trim());return''}).trim()});
  // adaptations de la ligne Scaling : chaque morceau va sur le mouvement qui lui ressemble le plus
- const rest=[];if(scal){scal.split(/\s*(?:,|;|\/\/| – | - |\.\s+)\s*/).flatMap(x=>{const P=x.split(/\s+\/\s+/),O=[];P.forEach(q=>{if(O.length&&(!/[a-zà-ÿ]{2}/i.test(O[O.length-1])||!/[a-zà-ÿ]{2}/i.test(q)))O[O.length-1]+=' / '+q;else O.push(q)});return O}).map(x=>x.trim()).filter(Boolean).forEach(f=>{const ft=tvToks(f);let best=-1,bs=0;mv.forEach((r,i)=>{const rt=tvToks(r.t);let n=0;ft.forEach(t=>{if(rt.has(t))n++});if(n>bs){bs=n;best=i}});if(best>=0)mv[best].ad.push(f);else rest.push(f)})}
+ const rest=[];if(scal){scal.split(/\s*(?:,|;|\/\/| – | - |\.\s+)\s*/).flatMap(x=>{const P=x.split(/\s+\/\s+/),O=[];P.forEach(q=>{if(O.length&&(!/[a-zà-ÿ]{2}/i.test(O[O.length-1])||!/[a-zà-ÿ]{2}/i.test(q)))O[O.length-1]+=' / '+q;else O.push(q)});return O}).map(x=>x.trim()).filter(Boolean).filter(f=>!/^aucun\b|coefficient/i.test(f)).forEach(f=>{if(/\b(raccourcir|au besoin|si besoin|en cas de)\b/i.test(f)){rest.push(f);return}const ft=tvToks(f);let best=-1,bs=0;mv.forEach((r,i)=>{const rt=tvToks(r.t);let n=0;ft.forEach(t=>{if(rt.has(t))n++});if(n>bs){bs=n;best=i}});if(best>=0)mv[best].ad.push(f);else rest.push(f)})}
  const tgt=target?`<div class="tvtgt"><b>Target</b><span>${esc(target)}</span></div>`:'';
  mv.forEach(r=>{r.t=r.t.replace(/\(([^)]*)\)/g,(x,g)=>'('+g.replace(/(\d)\.(\d)/g,'$1,$2')+')')});mv.forEach(r=>{r.t=r.t.replace(/^[-–•]\s+/,'').replace(/\s*:\s*$/,'').replace(/([a-zà-ÿ\)]\s+)(?!\()(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)(\s*kg\b)?(?![\d\/)]|\s*(?:cal|m\b|cm\b|reps?\b))/gi,(x,p,a,b,k)=>p+'('+a.replace('.',',')+'/'+b.replace('.',',')+(k?' '+k.trim():'')+')')}); for(let i=0;i<mv.length-1;i++){const a=mv[i].t.trim(),b=mv[i+1].t.trim();if(/^\d+(\s*[-–]\s*\d+)+$/.test(a)&&/%/.test(b)&&/^[\d\s\-–%]+$/.test(b)){const G=x=>x.replace(/%/g,'').split(/\s+[–-]\s+|\s*–\s*/).map(g=>g.split(/\s*-\s*/).filter(Boolean));const ga=G(a),gb=G(b);if(ga.length===gb.length&&ga.every((g,k)=>g.length===gb[k].length)){mv[i].sch=ga.map((g,k)=>g.map((r,j)=>[r,gb[k][j]]));mv[i].ad=mv[i].ad.concat(mv[i+1].ad);mv.splice(i+1,1)}}}
  for(let i=mv.length-1;i>=0;i--)if(!/[a-z0-9à-ÿ]/i.test(mv[i].t))mv.splice(i,1); let sch2='';{const si=mv.findIndex(r=>!r.sch&&/^\d+(\s*[-–]\s*\d+)+$/.test(r.t.trim()));if(si>=0&&!r0(si)){sch2=mv[si].t.trim().replace(/\s*[-–]\s*/g,'-');mv.splice(si,1)}function r0(i){return mv[i+1]&&/%/.test(mv[i+1].t)}}
@@ -7353,7 +7363,7 @@ function tvWod(D,cls){const o=D.wod;if(!o)return'';
  const ri=mv.findIndex(r=>/^\d+\s*min(?:utes?)?\.?\s*(?:de\s+)?(?:rest|repos|récup)/i.test(r.t.trim())&&!/\w+\s*:/.test(r.t));const rowH=r=>`<div class="tvwr" data-mv="${esc(r.t)}"><div class="tvwa${lv?' tvwa2':''}">${tvAdL(r.v,lv)}</div><div class="tvwm${r.sch?' tvwsch':''}${!r.sch&&tvMvL(r.t).some(x=>x.length>40)?' wr':''}">${r.sch?r.sch.map(g=>`<span class="tvsg">${g.map(([n,p])=>`<span class="tvsc"><b>${esc(n)}</b><i>${esc(p)}%</i></span>`).join('')}</span>`).join('<span class="tvsgs">–</span>'):tvMvL(r.t).length>1?tvMvL(r.t).map((x,i)=>`<span class="tvwml${i&&/^(ou|or)\s/i.test(x)?' tvwou':''}">${esc(x)}</span>`).join(''):esc(r.t)}</div></div>`;let rows;if(ri>0&&ri<mv.length-1){const B=mv.slice(ri+1);let tag='';B.forEach((r,k)=>{if(!k){const m=r.t.match(/^(\d+\s*min(?:utes?)?)\s*[:·-]\s*(.+)$/i);if(m){tag=m[1].replace(/\s*min.*/i,' MIN');r.t=m[2]}}});rows=mv.slice(0,ri).map(rowH).join('')+`<div class="tvwrest"><span>${esc(mv[ri].t.replace(/(\d)\s*min/i,'$1 min'))}</span></div><div class="tvw2"><div class="tvw2h"><span>2ᵉ score</span>${tag?`<b>${esc(tag)}</b>`:''}</div>${B.map(rowH).join('')}</div>`}else rows=mv.map(rowH).join('');
  const nm=(D.title||'').trim();
  return`<section class="tvc tvwod ${cls||''}"><div class="tvch"><span class="tvrib">WOD</span><span class="tvsp"></span>${tvTm(o.a,o.b)}</div>
- <div class="tvbd tvfit tvwbd"><div class="tvwhr"><div class="tvwhl">${tgt}${rest.length?`<div class="tvwg">${`<span>${esc(rest.map(x=>tvShort(x)).join(' · '))}</span>`}</div>`:''}</div><div class="tvwh"><span class="tvwhx">${esc(tvFmtHead(tvTeam(head).h,D))}${cap&&+cap>0?`<small class="tvwcap">CAP : ${cap} MIN</small>`:''}</span>${sch2?`<div class="tvwsch2">${esc(sch2)}</div>`:''}</div><div class="tvwhc"></div>${tvTeam(head).t?`<div class="tvwteam">${esc(tvTeam(head).t)}</div>`:''}</div><div class="tvwrs${lv?' lv':''}${(()=>{const L=mv.flatMap(r=>r.v||[]).map(x=>String(x).length);return!L.length?' na':Math.max(...L)<=7?' sh':''})()}">${lv?`<div class="tvwr tvwrh"><div class="tvwa tvwa2"><span>INTER</span><span>DÉB</span></div><div class="tvwm"></div></div>`:''}${rows}</div>${kv.map(([k,v])=>`<p class="tvkv"><b>${esc(k)}</b>${esc(v)}</p>`).join('')}${tvFoc(o.f)}</div></section>`}
+ <div class="tvbd tvfit tvwbd"><div class="tvwhr"><div class="tvwhl">${tgt}${rest.length?`<div class="tvwg">${`<span>${esc(rest.map(x=>x.replace(/\.$/,'').replace(/^./,c=>c.toUpperCase())).join(' · '))}</span>`}</div>`:''}</div><div class="tvwh"><span class="tvwhx">${esc(tvFmtHead(tvTeam(head).h,D))}${cap&&+cap>0?`<small class="tvwcap">CAP : ${cap} MIN</small>`:''}</span>${sch2?`<div class="tvwsch2">${esc(sch2)}</div>`:''}</div><div class="tvwhc"></div>${tvTeam(head).t?`<div class="tvwteam">${esc(tvTeam(head).t)}</div>`:''}</div><div class="tvwrs${lv?' lv':''}${(()=>{const L=mv.flatMap(r=>r.v||[]).map(x=>String(x).length);return!L.length?' na':Math.max(...L)<=7?' sh':''})()}">${lv?`<div class="tvwr tvwrh"><div class="tvwa tvwa2"><span>INTER</span><span>DÉB</span></div><div class="tvwm"></div></div>`:''}${rows}</div>${kv.map(([k,v])=>`<p class="tvkv"><b>${esc(k)}</b>${esc(v)}</p>`).join('')}${tvFoc(o.f)}</div></section>`}
 function tvSkills(D,one){const L=(D.skills||[]);if(!L.length)return'';const sel=one!=null?[L[one]].filter(Boolean):L;
  return`<section class="tvc tvsk"><div class="tvch"><span class="tvrib">Skills</span></div><div class="tvskl tvfit">${sel.map(s=>`<div class="tvsi"><div class="tvsih"><b>${esc(s.n)}</b>${tvTm(s.a,s.b)}</div><div class="tvsib">${tvWarmG(s.t,false,'sk')||tvTxtL(s.t)}${tvFoc(s.f)}</div></div>`).join('')}</div></section>`}
 function tvVers(D){return(D.versions||[]).length?`<section class="tvc tvver"><div class="tvch"><span class="tvrib alt">Versions</span></div><div class="tvvl">${D.versions.map(v=>`<div><b>${esc(v.l)}</b><span>${esc(v.t)}</span></div>`).join('')}</div></section>`:''}
@@ -7373,6 +7383,7 @@ function tvStage(st,live){const sc=st.sc||'all';
  if(sc==='all')body=`<div class="tvg g3"><div class="tvcol tvleft" style="--wf:${tvLn(D.warm?D.warm.t:'',1)+((D.warm&&D.warm.f)||[]).length*.8+1.5};--sf:${(D.skills||[]).reduce((n,x)=>n+tvLn(x.t)+1.2,0)/1.6+1.5}">${tvCard('Warm-up',D.warm,'','tvwarm')||'<section class="tvc tvnone"><p>Warm-up libre</p></section>'}${tvSkills(D)||''}</div>${D.wod?(D.p2?`<div class="tvcol tvright">${tvWod(D,'tvwod tvhero')}${tvP2(D)}</div>`:tvWod(D,'tvwod tvhero')):''}</div>`;
  else if(sc==='brief')body=`<div class="tvg g2b"><div class="tvcol">${wodX}</div><div class="tvcol">${tvStim(D)}${tvVers(D)}${tvFocus(D)}${(D.focus||[]).length&&(D.versions||[]).length?'':tvDer(D)}</div></div>`;
  else if(sc==='warm')body=`<div class="tvg g1">${tvCard('Warm-up',D.warm,'','tvbig')||'<section class="tvc tvnone"><p>Pas de warm-up écrit pour cette séance.</p></section>'}</div>`;
+ else if(sc==='ws')body=`<div class="tvg g2ws"><div class="tvcol">${tvCard('Warm-up',D.warm,'','tvbig')||'<section class="tvc tvnone"><p>Pas de warm-up écrit pour cette séance.</p></section>'}</div><div class="tvcol">${tvSkills(D)||'<section class="tvc tvnone"><p>Pas de skill pour cette séance.</p></section>'}</div></div>`;
  else if(sc==='skills'||sc.startsWith('skill:'))body=`<div class="tvg g1">${tvSkills(D,sc.startsWith('skill:')?+sc.slice(6):null)||'<section class="tvc tvnone"><p>Pas de skill pour cette séance.</p></section>'}</div>`;
  else if(sc==='wod')body=`<div class="tvg g1w">${D.wod?(D.p2?`<div class="tvcol tvright">${tvWod(D,'tvbig tvwod')}${tvP2(D)}</div>`:tvWod(D,'tvbig tvwod')):''}${tvVers(D)}</div>`;
  else if(sc==='acc')body=`<div class="tvg g1">${tvCard('Accessoire',D.acc,'','tvbig')||'<section class="tvc tvnone"><p>Pas d’accessoire.</p></section>'}</div>`;
@@ -7417,7 +7428,7 @@ function tvOpen(){if(TVM)return;const key=tvScreenKey();let st={d:TODAY,sc:key==
 function tvKey(e){if(!TVM)return;const L=TV_SC.map(x=>x[0]);let i=L.indexOf(TVM.st.sc);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){i=(i+(e.key==='ArrowRight'?1:L.length-1))%L.length;tvSet({sc:L[i]})}else if(e.key===' '&&TVM.st.sc==='timer'){tvCmd(TVM.tm&&!TVM.tm.done?(TVM.tm.run?'tpause':'tresume'):'tstart')}}
 function tvSet(p,el){Object.assign(TVM.st,p);if(p.sc||p.d)TVM.at=Date.now()-(el||0)*1000;TVM.st.el=0;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}tvDraw()}
 function tvOnMsg(m){if(!m)return;
- if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc;if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
+ if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc||(m.st.vi|0)!==(TVM.st.vi|0);if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
   else if(m.t==='cmd'&&(m.scr||'salle')===TVM.key)tvCmd(m.c);
   else if(m.t==='reload'){tvLoad(true).then(tvDraw)}}
  if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};tvrLive()}else if(m.t==='hello'&&m.scr===TVR.scr)tvrSend(true)}}
@@ -7433,7 +7444,7 @@ function tvBeat(){if(!TVM)return;const o=document.getElementById('tvscr');if(!o)
  const k=o.querySelector('[data-tvclk]');if(k)k.textContent=new Date().toTimeString().slice(0,8);
  const c=tvCountdown(st,TVM.at),cd=o.querySelector('[data-tvcd]');if(cd){cd.innerHTML=tvCdHTML(c,st.sc);cd.className='tvcd'+(c?c.rem<0?' over':c.rem<60?' soon':'':' off')}
  if(st.sc==='timer')tvTimerStep();
- if(st.sc==='vie'){const n=tvVieSlides().length,i=n?Math.floor((Date.now()-TVM.at)/15000)%n:0;if(i!==TVM.vi){TVM.vi=i;o.innerHTML=tvVie(true);tvScale();tvFit(o)}}
+ if(st.sc==='vie'){const n=tvVieSlides().length,i=n?(((st.vi|0)%n)+n)%n:0;if(i!==TVM.vi){TVM.vi=i;o.innerHTML=tvVie(true);tvScale();tvFit(o)}}
  const now=Date.now();if(!TVM.sent||now-TVM.sent>1500){TVM.sent=now;tvCh&&tvCh.send({t:'tv',scr:TVM.key,st:{d:st.d,sc:st.sc},el:Math.round((now-TVM.at)/1000),tm:TVM.tm?tvTmView():null,pv:(()=>{const v=o.querySelector('video.tvvid');return v?{src:v.currentSrc||v.src||'',on:!v.paused&&!v.ended&&v.readyState>=2,t:Math.floor(v.currentTime||0),d:Math.floor(v.duration||0),er:!!v.error}:null})()})}}
 /* Timer du WOD sur la télé (moteur du timer de l'appli, horloge de la télé) */
 function tvCfg(d){const w=WL(d)[0];let c=null;try{c=w&&wtCfg(w)}catch(e){}return c||{type:'fortime',cap:0}}
@@ -7459,9 +7470,9 @@ function tvrClose(){if(!TVR)return;tvfsClose();clearInterval(TVR.iv);TVR.o.remov
 window.addEventListener('popstate',()=>{if(TVR)tvrClose()});
 function tvrCur(){return TVR.st[TVR.scr]}
 function tvrSave(){const c=tvrCur();try{localStorage.setItem('cfsb-tvr',JSON.stringify({scr:TVR.scr,d:TVR.st.salle.d,sc:TVR.st.salle.sc,at:TVR.st.salle.at}))}catch(e){}}
-function tvrSend(force){const c=tvrCur();tvCh&&tvCh.send({t:'st',scr:TVR.scr,force:!!force,st:{d:c.d,sc:c.sc,el:Math.round((Date.now()-c.at)/1000)}})}
+function tvrSend(force){const c=tvrCur();tvCh&&tvCh.send({t:'st',scr:TVR.scr,force:!!force,st:{d:c.d,sc:c.sc,vi:c.vi|0,el:Math.round((Date.now()-c.at)/1000)}})}
 function tvrSet(p){const c=tvrCur();const ch=(p.sc&&p.sc!==c.sc)||(p.d&&p.d!==c.d);Object.assign(c,p);if(ch)c.at=Date.now();tvrSave();tvrSend(true);tvrDraw()}
-const TV_IC={all:'<path d="M3 5h5v14H3zM9.5 5h5v14h-5zM16 5h5v14h-5z"/>',brief:'<path d="M4 4h16v12H8l-4 4z"/>',warm:'<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',skills:'<path d="M12 2l3 6 6 1-4.5 4.4 1 6.6L12 17l-5.5 3 1-6.6L3 9l6-1z"/>',wod:'<path d="M2 10h2v4H2zM20 10h2v4h-2zM5 8h2v8H5zM17 8h2v8h-2zM7 11h10v2H7z"/>',acc:'<path d="M4 12h16M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',vie:'<path d="M4 21V10l8-6 8 6v11h-5v-6H9v6z"/>',pub:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5zM8 21h8"/>'};
+const TV_IC={all:'<path d="M3 5h5v14H3zM9.5 5h5v14h-5zM16 5h5v14h-5z"/>',brief:'<path d="M4 4h16v12H8l-4 4z"/>',warm:'<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',ws:'<path d="M3 5h8v14H3zM13 5h8v14h-8z"/>',skills:'<path d="M12 2l3 6 6 1-4.5 4.4 1 6.6L12 17l-5.5 3 1-6.6L3 9l6-1z"/>',wod:'<path d="M2 10h2v4H2zM20 10h2v4h-2zM5 8h2v8H5zM17 8h2v8h-2zM7 11h10v2H7z"/>',acc:'<path d="M4 12h16M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',vie:'<path d="M4 21V10l8-6 8 6v11h-5v-6H9v6z"/>',pub:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5zM8 21h8"/>'};
 const tvIc=k=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TV_IC[k]||TV_IC.all}</svg>`;
 function tvrWeek(){const c=tvrCur(),b=pd(c.d),dw=(b.getDay()+6)%7,mon=add(c.d,-dw);let h='';for(let i=0;i<7;i++){const d=add(mon,i),x=pd(d),has=WL(d).length||(TVJ&&TVJ.days&&TVJ.days[d]);h+=`<button type="button" data-tvrd="${d}" class="${d===c.d?'on':''} ${d===TODAY?'td':''} ${has?'has':''}" aria-label="${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}"><small>${'LMMJVSD'[i]}</small><span>${x.getDate()}</span><i></i></button>`}
  const ic=(document.getElementById('dlab')||{}).innerHTML||'📅';
@@ -7475,7 +7486,7 @@ function tvrDraw(){if(!TVR)return;const c=tvrCur(),D=tvDay(c.d),acc=TVR.scr==='a
  <div class="tvrscr">${TV_SCR.map(([k,l])=>`<button type="button" class="${TVR.scr===k?'on':''}" data-tvrscr="${k}">${l}</button>`).join('')}</div>
  ${acc?'':tvrWeek()}
  <div class="tvrpv"><div class="tvrpvi" data-tvrpv>${tvStage(c,false)}</div></div><div class="tvrcdl"><div class="tvrcd" data-tvrcd></div><button type="button" class="lnk" data-tvrrz="1">↺ Relancer le décompte</button></div>
- <div class="tvrsc">${scs.map(([k,l])=>`<button type="button" class="tvrb${c.sc===k||(k==='skills'&&c.sc.startsWith('skill:'))?' on':''}" data-tvrsc="${k}">${tvIc(k)}<span>${l}</span></button>`).join('')}</div>${sk}${tmc}${pub}
+ <div class="tvrsc">${scs.map(([k,l])=>`<button type="button" class="tvrb${c.sc===k||(k==='skills'&&c.sc.startsWith('skill:'))?' on':''}" data-tvrsc="${k}">${tvIc(k)}<span>${l}</span></button>`).join('')}</div>${sk}${tmc}${c.sc==='vie'?(()=>{const n=tvVieSlides().length;return n>1?`<div class="tvrvie"><button type="button" class="btn" data-tvrvi="-1">‹ Précédente</button><span>${tvVieIdx()+1} / ${n}</span><button type="button" class="btn" data-tvrvi="1">Suivante ›</button></div>`:''})():''}${pub}
  <div class="tvrinfo"><p>Sur la télé, ouvre <b>app.crossfit-samarobriva.fr/?tv${acc?'=accueil':''}</b> avec un compte coach, puis touche l’écran une fois (plein écran et son).</p></div>
  ${progOk()&&!acc?`<div class="tvradm"><button type="button" class="ghost" data-tvredit="1">✏️ Modifier le contenu de l’écran</button><button type="button" class="ghost" data-progref="1">🔄 Actualiser la programmation</button></div>`:''}${progOk()||S.isAdmin?`<div class="tvradm"><button type="button" class="ghost" data-tvpopen="1">📣 Gérer la vie de la box</button></div>`:''}`;
  tvrPreview();tvrLive()}
@@ -7494,14 +7505,15 @@ function tvPhSync(root){if(!root)return;const now=Date.now();let tv=null;try{con
  root.querySelectorAll('video.tvvid').forEach(v=>{v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');if(v.preload!=='auto')v.preload='auto';
   if(!v.dataset.ph){v.dataset.ph=1;v.addEventListener('pause',()=>{if(v.isConnected&&!document.hidden)setTimeout(()=>{if(v.paused&&v.isConnected){const q=v.play();q&&q.catch&&q.catch(()=>{})}},300)})}if(v.paused&&!v.seeking){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(tv&&v.duration>0&&tv.pv.src.split('#')[0]===v.currentSrc.split('#')[0]){const d=tv.pv.d||v.duration,t=((tv.pv.t||0)+(now-tv.at)/1000)%d;const df=Math.abs(v.currentTime-t);if(!v.seeking&&v.readyState>=3&&now-(+v.dataset.sk||0)>15000&&df>4&&df<d-4){v.dataset.sk=now;v.currentTime=t}}})}
-function tvVieIdx(){const n=tvVieSlides().length;return n?Math.floor(Date.now()/15000)%n:0}
+function tvVieIdx(){const n=tvVieSlides().length,v=TVR?(tvrCur().vi|0):0;return n?((v%n)+n)%n:0}
 function tvrLive(){if(!TVR)return;try{const c=tvrCur(),b=TVR.o.querySelector('[data-tvrpv]');if(b){if(c.sc==='vie'){const k=tvVieIdx();if(TVR.vi!==undefined&&TVR.vi!==k){b.innerHTML=tvStage(c,false);tvrPreview()}TVR.vi=k}tvPhSync(b)}const f=document.getElementById('tvfs');if(f&&f.classList.contains('on'))tvPhSync(f)}catch(e){}const s=TVR.seen[TVR.scr],el=TVR.o.querySelector('[data-tvrst]');if(el){const ok=s&&Date.now()-s.at<5000;el.textContent=ok?'● Télé connectée':'○ Télé non connectée';el.className='tvrst'+(ok?' ok':'')}
  tvrCast();const c=tvrCur(),cd=TVR.o.querySelector('[data-tvrcd]');if(cd){const x=tvCountdown(c,c.at);cd.innerHTML=x?tvCdHTML(x,c.sc):'';cd.className='tvrcd'+(x&&x.rem<0?' over':'')}
  const tv=TVR.o.querySelector('[data-tvrtv]');if(tv){const t=s&&s.tm;tv.innerHTML=t?`<small>${esc(t.ph)}</small><b>${esc(t.big)}</b><small>${esc(t.sub||'')}</small>`:'<small>Timer prêt sur la télé</small>'}}
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tvopen],[data-tvrx],[data-tvrscr],[data-tvrd],[data-tvrw],[data-tvrsc],[data-tvrcmd],[data-tvrvdel],[data-tvredit],[data-progref],[data-tvrrz],[data-tvrcal]');if(!b)return;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tvopen],[data-tvrx],[data-tvrscr],[data-tvrd],[data-tvrw],[data-tvrsc],[data-tvrcmd],[data-tvrvdel],[data-tvredit],[data-progref],[data-tvrrz],[data-tvrcal],[data-tvrvi]');if(!b)return;
  if(b.dataset.tvopen){tvrOpen();return}if(!TVR&&!b.dataset.progref)return;
  if(b.dataset.tvrx){history.back();return}
  if(b.dataset.tvrcal){const x=TVR.o.querySelector('[data-tvrdate]');try{x.showPicker?x.showPicker():x.click()}catch(e){x.focus();x.click()}return}
+ if(b.dataset.tvrvi){const c=tvrCur(),n=tvVieSlides().length||1;c.vi=(((c.vi|0)+(+b.dataset.tvrvi))%n+n)%n;tvrSave();tvrSend(true);tvrDraw();return}
  if(b.dataset.tvrrz){tvrCur().at=Date.now();tvrSave();tvrSend(true);tvrLive();toast('Décompte relancé');return}
  if(b.dataset.tvrscr){TVR.scr=b.dataset.tvrscr;tvrSave();tvrDraw();tvrSend(true);return}
  if(b.dataset.tvrd){tvrSet({d:b.dataset.tvrd});return}
@@ -7567,7 +7579,7 @@ function tvVieSlides(){const P=(S.tvPromo||[]).filter(x=>x.on!==false).map(x=>({
  const off=S.tvEvOff||[],E=(S.events||[]).filter(e=>e.pub&&(typeof evStarted!=='function'||evStarted(e)&&!evEnded(e))&&e.date&&e.date>=TODAY&&!off.includes(e.id)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5).map(e=>{const n=evDays(e.date);return{k:'ev',tag:'Événement à venir',t:e.n,txt:e.desc||'',img:EVLOGO[e.n.trim().toLowerCase()]||e.photo||'',when:pd(e.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),cd:n===0?'Aujourd’hui':n===1?'Demain':'J-'+n,lieu:e.lieu||''}});
  return[...P,...E]}
 function tvVie(live){const L=tvVieSlides();if(!L.length)return`<div class="tvs tvvie"><div class="tvempty"><img src="logo-cfsb2.png" alt=""><p>Merci à toutes et à tous, à très vite à la box !</p></div></div>`;
- const i=live&&TVM?Math.floor((Date.now()-TVM.at)/15000)%L.length:Math.floor(Date.now()/15000)%L.length,x=L[i];
+ const n=L.length,v=live&&TVM?(TVM.st.vi|0):tvVieIdx(),i=((v%n)+n)%n,x=L[i];
  return`<div class="tvs tvvie"><div class="tvvz">${x.img?`<div class="tvvimg" style="background-image:url('${esc(x.img)}')"></div><img class="tvvim" src="${esc(x.img)}" alt="">`:`<div class="tvvimg nop"><img src="logo-cfsb2.png" alt=""></div>`}</div>
  <div class="tvvt"><img class="tvvlogo" src="logo-cfsb2.png" alt=""><span class="tvvtag">${esc(x.tag)}</span><h2>${esc(x.t)}</h2>${x.cd?`<div class="tvvcd"><b>${esc(x.cd)}</b><span>${esc(x.when)}${x.lieu?' · '+esc(x.lieu):''}</span></div>`:''}${x.px?`<div class="tvvpx">${esc(x.px)}</div>`:''}${x.txt?`<p class="tvfit">${esc(x.txt)}</p>`:''}
  <div class="tvvbar"><i></i></div><div class="tvvdots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="tvvfoot">La vie de la box · CrossFit Samarobriva</div></div></div>`}
