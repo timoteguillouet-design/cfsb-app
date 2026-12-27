@@ -1,0 +1,3 @@
+Fin gardée (pas de coupe d'annonce). Aucune phrase recommencée, seulement les silences raccourcis.
+Vers 55 s, j'ai sous-titré « de les dire à ton coach » : l'audio n'est pas très net à cet endroit, à vérifier.
+render.py coupe l'étiquette rouge quand le titre est plus court qu'elle (« MERCI / ET LA SUITE ») : corrigé ici sur une copie locale (largeur = max avec l'étiquette), render.py du dépôt pas modifié.
