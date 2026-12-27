@@ -14,7 +14,7 @@
     notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, avap: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
-  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone', 'ocp'];
+  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone', 'ocp', 'owp'];
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps', 'clk'], seeks: ['asks'] };
@@ -84,6 +84,8 @@
     if (col === 'members' && data && data.prenom === 'Démo' && data.nom === 'App Review' && String(id) !== String(uid())) { HID.add(String(id)); return true; }
     // Clients FIT4LEAD (coaching en ligne) : visibles par Timoté seul (25/12/2026)
     if (col === 'members' && data && data.oc && String(id) !== String(uid()) && !BOSS) { HID.add(String(id)); return true; }
+    // Owners FIT4LEAD (formation) : jamais parmi les membres ; Timoté les voit à part dans S.owMem (27/12/2026)
+    if (col === 'members' && data && data.ow && String(id) !== String(uid())) { HID.add(String(id)); if (BOSS) { (CFSB.S.owMem = CFSB.S.owMem || {})[String(id)] = data; } return true; }
     if (!HID.size || !data || !ARR[col] || col === 'members') return false;
     try { return HID.has(String(ARR[col](data))); } catch (e) { return false; }
   }
@@ -137,7 +139,7 @@
       try { const { data, error } = await sb.rpc('score_days', { p_before: co }); if (!error && Array.isArray(data)) sghosts = data; } catch (e) { console.warn('score_days', e); }
     }
     Object.keys(ARR).forEach(c => { CFSB.S[c] = []; });
-    Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; });
+    Object.keys(MAP).forEach(c => { CFSB.S[c] = {}; }); CFSB.S.owMem = {};
     CL.snap.clear(); CL.full = new Set([uid()]); CL.days = new Set();
     { const me = rows.find(r => r.col === 'members' && String(r.id) === String(uid())); BOSS = !!(me && bossData(me.data)); }
     rows.forEach(r => { if (r.col === 'members') hidden(r.col, r.id, r.data); });   // repère d'abord le compte démo
