@@ -7428,10 +7428,10 @@ function tvOpen(){if(TVM)return;const key=tvScreenKey();let st={d:TODAY,sc:key==
 function tvKey(e){if(!TVM)return;const L=TV_SC.map(x=>x[0]);let i=L.indexOf(TVM.st.sc);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){i=(i+(e.key==='ArrowRight'?1:L.length-1))%L.length;tvSet({sc:L[i]})}else if(e.key===' '&&TVM.st.sc==='timer'){tvCmd(TVM.tm&&!TVM.tm.done?(TVM.tm.run?'tpause':'tresume'):'tstart')}}
 function tvSet(p,el){Object.assign(TVM.st,p);if(p.sc||p.d)TVM.at=Date.now()-(el||0)*1000;TVM.st.el=0;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}tvDraw()}
 function tvOnMsg(m){if(!m)return;
- if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc||(m.st.vi|0)!==(TVM.st.vi|0);if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
+ if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc;if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
   else if(m.t==='cmd'&&(m.scr||'salle')===TVM.key)tvCmd(m.c);
   else if(m.t==='reload'){tvLoad(true).then(tvDraw)}}
- if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};tvrLive()}else if(m.t==='hello'&&m.scr===TVR.scr)tvrSend(true)}}
+ if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};const c=TVR.st[m.scr];if(c&&m.st&&Date.now()-(TVR.tap||0)>4000&&(c.d!==m.st.d||c.sc!==m.st.sc)){c.d=m.st.d;c.sc=m.st.sc;c.at=Date.now()-(m.el||0)*1000;if(m.scr===TVR.scr)tvrDraw()}tvrLive()}}}
 function tvDraw(){const o=document.getElementById('tvscr');if(!o||!TVM)return;const st=TVM.st;
  if(st.sc==='pub'){const v=(S.tvVid||[]).find(x=>x.on)||(S.tvVid||[])[0];const src=v?v.url:'';if(o.dataset.pub===src&&o.querySelector('.tvpub'))return;o.dataset.pub=src}else o.dataset.pub='';
  o.innerHTML=tvStage(st,true);tvScale();const v=o.querySelector('video');if(v)v.play().catch(()=>{});tvFit(o);tvBeat()}
@@ -7444,7 +7444,7 @@ function tvBeat(){if(!TVM)return;const o=document.getElementById('tvscr');if(!o)
  const k=o.querySelector('[data-tvclk]');if(k)k.textContent=new Date().toTimeString().slice(0,8);
  const c=tvCountdown(st,TVM.at),cd=o.querySelector('[data-tvcd]');if(cd){cd.innerHTML=tvCdHTML(c,st.sc);cd.className='tvcd'+(c?c.rem<0?' over':c.rem<60?' soon':'':' off')}
  if(st.sc==='timer')tvTimerStep();
- if(st.sc==='vie'){const n=tvVieSlides().length,i=n?(((st.vi|0)%n)+n)%n:0;if(i!==TVM.vi){TVM.vi=i;o.innerHTML=tvVie(true);tvScale();tvFit(o)}}
+ if(st.sc==='vie'){const n=tvVieSlides().length,i=n?Math.floor((Date.now()-TVM.at)/15000)%n:0;if(i!==TVM.vi){TVM.vi=i;o.innerHTML=tvVie(true);tvScale();tvFit(o)}}
  const now=Date.now();if(!TVM.sent||now-TVM.sent>1500){TVM.sent=now;tvCh&&tvCh.send({t:'tv',scr:TVM.key,st:{d:st.d,sc:st.sc},el:Math.round((now-TVM.at)/1000),tm:TVM.tm?tvTmView():null,pv:(()=>{const v=o.querySelector('video.tvvid');return v?{src:v.currentSrc||v.src||'',on:!v.paused&&!v.ended&&v.readyState>=2,t:Math.floor(v.currentTime||0),d:Math.floor(v.duration||0),er:!!v.error}:null})()})}}
 /* Timer du WOD sur la télé (moteur du timer de l'appli, horloge de la télé) */
 function tvCfg(d){const w=WL(d)[0];let c=null;try{c=w&&wtCfg(w)}catch(e){}return c||{type:'fortime',cap:0}}
@@ -7470,8 +7470,8 @@ function tvrClose(){if(!TVR)return;tvfsClose();clearInterval(TVR.iv);TVR.o.remov
 window.addEventListener('popstate',()=>{if(TVR)tvrClose()});
 function tvrCur(){return TVR.st[TVR.scr]}
 function tvrSave(){const c=tvrCur();try{localStorage.setItem('cfsb-tvr',JSON.stringify({scr:TVR.scr,d:TVR.st.salle.d,sc:TVR.st.salle.sc,at:TVR.st.salle.at}))}catch(e){}}
-function tvrSend(force){const c=tvrCur();tvCh&&tvCh.send({t:'st',scr:TVR.scr,force:!!force,st:{d:c.d,sc:c.sc,vi:c.vi|0,el:Math.round((Date.now()-c.at)/1000)}})}
-function tvrSet(p){const c=tvrCur();const ch=(p.sc&&p.sc!==c.sc)||(p.d&&p.d!==c.d);Object.assign(c,p);if(ch)c.at=Date.now();tvrSave();tvrSend(true);tvrDraw()}
+function tvrSend(force){const c=tvrCur();tvCh&&tvCh.send({t:'st',scr:TVR.scr,force:!!force,st:{d:c.d,sc:c.sc,el:Math.round((Date.now()-c.at)/1000)}})}
+function tvrSet(p){TVR.tap=Date.now();const c=tvrCur();const ch=(p.sc&&p.sc!==c.sc)||(p.d&&p.d!==c.d);Object.assign(c,p);if(ch)c.at=Date.now();tvrSave();tvrSend(true);tvrDraw()}
 const TV_IC={all:'<path d="M3 5h5v14H3zM9.5 5h5v14h-5zM16 5h5v14h-5z"/>',brief:'<path d="M4 4h16v12H8l-4 4z"/>',warm:'<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>',ws:'<path d="M3 5h8v14H3zM13 5h8v14h-8z"/>',skills:'<path d="M12 2l3 6 6 1-4.5 4.4 1 6.6L12 17l-5.5 3 1-6.6L3 9l6-1z"/>',wod:'<path d="M2 10h2v4H2zM20 10h2v4h-2zM5 8h2v8H5zM17 8h2v8h-2zM7 11h10v2H7z"/>',acc:'<path d="M4 12h16M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',vie:'<path d="M4 21V10l8-6 8 6v11h-5v-6H9v6z"/>',pub:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5zM8 21h8"/>'};
 const tvIc=k=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TV_IC[k]||TV_IC.all}</svg>`;
 function tvrWeek(){const c=tvrCur(),b=pd(c.d),dw=(b.getDay()+6)%7,mon=add(c.d,-dw);let h='';for(let i=0;i<7;i++){const d=add(mon,i),x=pd(d),has=WL(d).length||(TVJ&&TVJ.days&&TVJ.days[d]);h+=`<button type="button" data-tvrd="${d}" class="${d===c.d?'on':''} ${d===TODAY?'td':''} ${has?'has':''}" aria-label="${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}"><small>${'LMMJVSD'[i]}</small><span>${x.getDate()}</span><i></i></button>`}
@@ -7486,7 +7486,7 @@ function tvrDraw(){if(!TVR)return;const c=tvrCur(),D=tvDay(c.d),acc=TVR.scr==='a
  <div class="tvrscr">${TV_SCR.map(([k,l])=>`<button type="button" class="${TVR.scr===k?'on':''}" data-tvrscr="${k}">${l}</button>`).join('')}</div>
  ${acc?'':tvrWeek()}
  <div class="tvrpv"><div class="tvrpvi" data-tvrpv>${tvStage(c,false)}</div></div><div class="tvrcdl"><div class="tvrcd" data-tvrcd></div><button type="button" class="lnk" data-tvrrz="1">↺ Relancer le décompte</button></div>
- <div class="tvrsc">${scs.map(([k,l])=>`<button type="button" class="tvrb${c.sc===k||(k==='skills'&&c.sc.startsWith('skill:'))?' on':''}" data-tvrsc="${k}">${tvIc(k)}<span>${l}</span></button>`).join('')}</div>${sk}${tmc}${c.sc==='vie'?(()=>{const n=tvVieSlides().length;return n>1?`<div class="tvrvie"><button type="button" class="btn" data-tvrvi="-1">‹ Précédente</button><span>${tvVieIdx()+1} / ${n}</span><button type="button" class="btn" data-tvrvi="1">Suivante ›</button></div>`:''})():''}${pub}
+ <div class="tvrsc">${scs.map(([k,l])=>`<button type="button" class="tvrb${c.sc===k||(k==='skills'&&c.sc.startsWith('skill:'))?' on':''}" data-tvrsc="${k}">${tvIc(k)}<span>${l}</span></button>`).join('')}</div>${sk}${tmc}${pub}
  <div class="tvrinfo"><p>Sur la télé, ouvre <b>app.crossfit-samarobriva.fr/?tv${acc?'=accueil':''}</b> avec un compte coach, puis touche l’écran une fois (plein écran et son).</p></div>
  ${progOk()&&!acc?`<div class="tvradm"><button type="button" class="ghost" data-tvredit="1">✏️ Modifier le contenu de l’écran</button><button type="button" class="ghost" data-progref="1">🔄 Actualiser la programmation</button></div>`:''}${progOk()||S.isAdmin?`<div class="tvradm"><button type="button" class="ghost" data-tvpopen="1">📣 Gérer la vie de la box</button></div>`:''}`;
  tvrPreview();tvrLive()}
@@ -7505,17 +7505,16 @@ function tvPhSync(root){if(!root)return;const now=Date.now();let tv=null;try{con
  root.querySelectorAll('video.tvvid').forEach(v=>{v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');if(v.preload!=='auto')v.preload='auto';
   if(!v.dataset.ph){v.dataset.ph=1;v.addEventListener('pause',()=>{if(v.isConnected&&!document.hidden)setTimeout(()=>{if(v.paused&&v.isConnected){const q=v.play();q&&q.catch&&q.catch(()=>{})}},300)})}if(v.paused&&!v.seeking){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(tv&&v.duration>0&&tv.pv.src.split('#')[0]===v.currentSrc.split('#')[0]){const d=tv.pv.d||v.duration,t=((tv.pv.t||0)+(now-tv.at)/1000)%d;const df=Math.abs(v.currentTime-t);if(!v.seeking&&v.readyState>=3&&now-(+v.dataset.sk||0)>15000&&df>4&&df<d-4){v.dataset.sk=now;v.currentTime=t}}})}
-function tvVieIdx(){const n=tvVieSlides().length,v=TVR?(tvrCur().vi|0):0;return n?((v%n)+n)%n:0}
+function tvVieIdx(){const n=tvVieSlides().length;return n?Math.floor(Date.now()/15000)%n:0}
 function tvrLive(){if(!TVR)return;try{const c=tvrCur(),b=TVR.o.querySelector('[data-tvrpv]');if(b){if(c.sc==='vie'){const k=tvVieIdx();if(TVR.vi!==undefined&&TVR.vi!==k){b.innerHTML=tvStage(c,false);tvrPreview()}TVR.vi=k}tvPhSync(b)}const f=document.getElementById('tvfs');if(f&&f.classList.contains('on'))tvPhSync(f)}catch(e){}const s=TVR.seen[TVR.scr],el=TVR.o.querySelector('[data-tvrst]');if(el){const ok=s&&Date.now()-s.at<5000;el.textContent=ok?'● Télé connectée':'○ Télé non connectée';el.className='tvrst'+(ok?' ok':'')}
  tvrCast();const c=tvrCur(),cd=TVR.o.querySelector('[data-tvrcd]');if(cd){const x=tvCountdown(c,c.at);cd.innerHTML=x?tvCdHTML(x,c.sc):'';cd.className='tvrcd'+(x&&x.rem<0?' over':'')}
  const tv=TVR.o.querySelector('[data-tvrtv]');if(tv){const t=s&&s.tm;tv.innerHTML=t?`<small>${esc(t.ph)}</small><b>${esc(t.big)}</b><small>${esc(t.sub||'')}</small>`:'<small>Timer prêt sur la télé</small>'}}
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tvopen],[data-tvrx],[data-tvrscr],[data-tvrd],[data-tvrw],[data-tvrsc],[data-tvrcmd],[data-tvrvdel],[data-tvredit],[data-progref],[data-tvrrz],[data-tvrcal],[data-tvrvi]');if(!b)return;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tvopen],[data-tvrx],[data-tvrscr],[data-tvrd],[data-tvrw],[data-tvrsc],[data-tvrcmd],[data-tvrvdel],[data-tvredit],[data-progref],[data-tvrrz],[data-tvrcal]');if(!b)return;
  if(b.dataset.tvopen){tvrOpen();return}if(!TVR&&!b.dataset.progref)return;
  if(b.dataset.tvrx){history.back();return}
  if(b.dataset.tvrcal){const x=TVR.o.querySelector('[data-tvrdate]');try{x.showPicker?x.showPicker():x.click()}catch(e){x.focus();x.click()}return}
- if(b.dataset.tvrvi){const c=tvrCur(),n=tvVieSlides().length||1;c.vi=(((c.vi|0)+(+b.dataset.tvrvi))%n+n)%n;tvrSave();tvrSend(true);tvrDraw();return}
  if(b.dataset.tvrrz){tvrCur().at=Date.now();tvrSave();tvrSend(true);tvrLive();toast('Décompte relancé');return}
- if(b.dataset.tvrscr){TVR.scr=b.dataset.tvrscr;tvrSave();tvrDraw();tvrSend(true);return}
+ if(b.dataset.tvrscr){TVR.scr=b.dataset.tvrscr;tvrSave();tvrDraw();return}
  if(b.dataset.tvrd){tvrSet({d:b.dataset.tvrd});return}
  if(b.dataset.tvrw){tvrSet({d:add(tvrCur().d,+b.dataset.tvrw)});return}
  if(b.dataset.tvrsc){tvrSet({sc:b.dataset.tvrsc});return}
@@ -7579,7 +7578,7 @@ function tvVieSlides(){const P=(S.tvPromo||[]).filter(x=>x.on!==false).map(x=>({
  const off=S.tvEvOff||[],E=(S.events||[]).filter(e=>e.pub&&(typeof evStarted!=='function'||evStarted(e)&&!evEnded(e))&&e.date&&e.date>=TODAY&&!off.includes(e.id)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5).map(e=>{const n=evDays(e.date);return{k:'ev',tag:'Événement à venir',t:e.n,txt:e.desc||'',img:EVLOGO[e.n.trim().toLowerCase()]||e.photo||'',when:pd(e.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),cd:n===0?'Aujourd’hui':n===1?'Demain':'J-'+n,lieu:e.lieu||''}});
  return[...P,...E]}
 function tvVie(live){const L=tvVieSlides();if(!L.length)return`<div class="tvs tvvie"><div class="tvempty"><img src="logo-cfsb2.png" alt=""><p>Merci à toutes et à tous, à très vite à la box !</p></div></div>`;
- const n=L.length,v=live&&TVM?(TVM.st.vi|0):tvVieIdx(),i=((v%n)+n)%n,x=L[i];
+ const i=live&&TVM?Math.floor((Date.now()-TVM.at)/15000)%L.length:Math.floor(Date.now()/15000)%L.length,x=L[i];
  return`<div class="tvs tvvie"><div class="tvvz">${x.img?`<div class="tvvimg" style="background-image:url('${esc(x.img)}')"></div><img class="tvvim" src="${esc(x.img)}" alt="">`:`<div class="tvvimg nop"><img src="logo-cfsb2.png" alt=""></div>`}</div>
  <div class="tvvt"><img class="tvvlogo" src="logo-cfsb2.png" alt=""><span class="tvvtag">${esc(x.tag)}</span><h2>${esc(x.t)}</h2>${x.cd?`<div class="tvvcd"><b>${esc(x.cd)}</b><span>${esc(x.when)}${x.lieu?' · '+esc(x.lieu):''}</span></div>`:''}${x.px?`<div class="tvvpx">${esc(x.px)}</div>`:''}${x.txt?`<p class="tvfit">${esc(x.txt)}</p>`:''}
  <div class="tvvbar"><i></i></div><div class="tvvdots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="tvvfoot">La vie de la box · CrossFit Samarobriva</div></div></div>`}
