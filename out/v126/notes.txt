@@ -1,0 +1,3 @@
+Fin dite deux fois (« Lancer coûte cher, entretenir presque rien ») : gardé la 2e, plus fluide ; silence avant le défi retiré.
+Whisper a entendu « et l'on pose deux semaines » : sous-titré « et une longue pause, deux semaines sans venir » (à vérifier à l'écoute).
+Titre court : espaces insécables ajoutés à t1 pour que l'étiquette « E-LEARNING · MINDSET » ne soit pas coupée (render.py dimensionne l'encart sur le titre seul). Un bout du dossier de chaise reste parfois visible derrière l'oreille droite.
