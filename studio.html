@@ -358,7 +358,7 @@ async function send(){
   up.add(n);bt.textContent='Envoyée et vérifiée ✓';bar.style.width='100%';loadTakes();
 }
 function alertBox(t){$('rinfo').textContent=t}
-function closeReview(){if(send.busy){msg('Envoi en cours : attends la fin avant de passer à la suite.');throw 0}$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer dans l\'appli';$('upb').style.display='none'}
+function closeReview(){if(send.busy)msg('Envoi en cours : il continue en arrière-plan, garde le studio ouvert jusqu\'à la fin.');$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer dans l\'appli';$('upb').style.display='none'}
 
 $('go').onclick=()=>rec?stopRec():startRec();
 $('x').onclick=closeStudio;
