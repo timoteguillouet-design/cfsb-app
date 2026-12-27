@@ -9,6 +9,9 @@
 <title>Studio CFSB · Challenge 12 semaines</title>
 <link rel="icon" href="/icon-180.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/studio-manifest.json">
+<meta name="apple-mobile-web-app-title" content="Studio CFSB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14152a;--card:#1e2038;--line:#2c2f4d;--ink:#f3f3f7;--mut:#9a9cb6;--red:#e8232f;--nut:#ffb020;--min:#5fd3f3;--ok:#3ddc84;--fs:30px}
@@ -69,6 +72,7 @@ h2 span{color:var(--ink)}
   <div class="prog"><i id="pbar"></i></div>
   <div class="progt"><span><b id="pdone">0</b> / 24 vidéos tournées</span><span id="pmin"></span></div>
   <div class="tip"><b>Avant de tourner :</b> téléphone en portrait, sur pied, objectif à hauteur des yeux. Le texte défile en haut de l'écran, juste sous la caméra : en le lisant, tu regardes presque l'objectif.</div>
+  <div class="tip" id="pwa" style="display:none"><b>Pour filmer en plein écran, en portrait comme en paysage :</b> dans Safari, touche Partager puis « Sur l'écran d'accueil ». Ouvre ensuite le Studio depuis son icône : la barre d'adresse disparaît.</div>
   <div class="tip" id="auth" style="display:none"></div>
   <div class="acct" id="acct"></div>
   <div id="takes"></div>
@@ -121,6 +125,21 @@ h2 span{color:var(--ink)}
 #rev p{margin:0;color:var(--mut);font-size:14px;text-align:center}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:420px}
 .bt{flex:1 1 140px;min-height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;padding:0 14px}
+#ed{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:8}
+#ed.on{display:flex}
+.edin{flex:1;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;max-width:760px;width:100%;margin:0 auto}
+.edtop{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.edtop small{color:var(--mut);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.edtop h3{margin:0;font:800 24px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.rx2{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px}
+.edh{color:var(--mut);font-size:14px;margin:6px 0 14px}
+.edb{margin:0 0 12px}
+.edb label{display:block;font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.edb label.d{color:var(--red)}.edb label.c{color:#ffd36b}
+.edb textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 17px/1.45 Barlow,sans-serif;resize:none;overflow:hidden}
+.edb textarea.mod{border-color:var(--nut)}
+.edbar{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
+@media (orientation:landscape){#tp{left:14%;right:14%;height:40%}#studio.nocam #tp{left:0;right:0}#side{bottom:calc(96px + env(safe-area-inset-bottom))}#rev video{max-height:52vh}}
 .rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:#fff;font:700 18px Barlow;border:0}
 .bt.p{background:var(--red);border-color:var(--red);color:#fff}
 </style>
@@ -143,6 +162,15 @@ h2 span{color:var(--ink)}
   </div>
   <div id="cd"></div>
   <div id="msg"></div>
+</section>
+
+<section id="ed">
+  <div class="edin">
+    <div class="edtop"><button class="rx2" id="edx" aria-label="Retour">←</button><div><small id="edk"></small><h3 id="edt"></h3></div></div>
+    <p class="edh">Relis et modifie le texte si tu veux. Tes changements sont gardés sur ce téléphone et servent aussi aux sous-titres.</p>
+    <div id="edl"></div>
+  </div>
+  <div class="edbar"><button class="bt" id="edr">Texte d'origine</button><button class="bt p" id="edgo">Tourner cette vidéo</button></div>
 </section>
 
 <section id="rev">
@@ -185,14 +213,28 @@ function drawHome(){
   const left=V.filter(v=>!done[v.n]&&!up.has(v.n)).reduce((a,v)=>a+v.du,0);
   $('pmin').textContent=left?`≈ ${left} min de texte restantes`:'Tout est tourné';
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)openStudio(+b.dataset.n)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)openEd(+b.dataset.n)});
+const KL={acc:'Texte',pt:'Point clé',cue:'À faire (non lu)',defi:'Défi de la semaine',fin:'Fin'};
+let edN=0;
+function autoH(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+function openEd(n){edN=n;const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`Vidéo ${n} · ${v.th}`;$('edt').textContent=v.ti;
+  $('edl').innerHTML=B.map((b,i)=>`<div class="edb"><label class="${b.k==='defi'?'d':b.k==='cue'?'c':''}">${KL[b.k]||b.k}</label><textarea data-i="${i}" rows="2" class="${b.t!==v.b[i].t?'mod':''}">${esc(b.t)}</textarea></div>`).join('');
+  $('ed').classList.add('on');document.body.style.overflow='hidden';$('edl').querySelectorAll('textarea').forEach(autoH)}
+function saveEd(){const v=V.find(x=>x.n===edN),E=ls.get('edits',{});const T=[...$('edl').querySelectorAll('textarea')].map(t=>t.value.trim());
+  if(T.every((t,i)=>t===v.b[i].t))delete E[edN];else E[edN]=T;ls.set('edits',E)}
+$('edl').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;autoH(t);const v=V.find(x=>x.n===edN);t.classList.toggle('mod',t.value.trim()!==v.b[+t.dataset.i].t)});
+$('edx').onclick=()=>{saveEd();$('ed').classList.remove('on');document.body.style.overflow=''};
+$('edr').onclick=()=>{if(!confirm('Revenir au texte d\'origine pour cette vidéo ?'))return;const E=ls.get('edits',{});delete E[edN];ls.set('edits',E);openEd(edN)};
+$('edgo').onclick=()=>{saveEd();$('ed').classList.remove('on');openStudio(edN)};
+if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('pwa').style.display='block';
 
 let cur=null,stream=null,off=0,playing=false,last=0,raf=0,rec=null,chunks=[],t0=0,tick=0,blob=null,lock=null;
 const st=$('studio'),tx=$('tx'),tp=$('tp');
 
+function blocks(v){const E=ls.get('edits',{})[v.n];return v.b.map((b,i)=>E&&typeof E[i]==='string'?Object.assign({},b,{t:E[i]}):b)}
 function buildText(v){
   let h=`<div class="ttl">Vidéo ${v.n} · ${v.th} · ${esc(v.ti)}</div>`;
-  v.b.forEach(b=>{
+  blocks(v).forEach(b=>{
     if(b.k==='acc')h+=`<p>${esc(b.t)}</p>`;
     else if(b.k==='pt')h+=`<p class="pt">${esc(b.t)}</p>`;
     else if(b.k==='cue')h+=`<p class="cue">${esc(b.t)}</p>`;
@@ -338,7 +380,7 @@ async function upload(n,b,ui){
   const path=`nutri/raw/v${pad(n)}/${ts}.${ext}`,cfg=window.CFSB_CONFIG;
   const er=await new Promise(res=>{const x=new XMLHttpRequest();
     x.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/studio/'+path.split('/').map(encodeURIComponent).join('/'));
-    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');x.setRequestHeader('Content-Type',/webm/.test(b.type)?'video/webm':/quicktime/.test(b.type)?'video/quicktime':'video/mp4');
+    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');try{const E=ls.get('edits',{})[n];if(E)x.setRequestHeader('x-metadata',btoa(unescape(encodeURIComponent(JSON.stringify({texte:E})))))}catch(e){}x.setRequestHeader('Content-Type',/webm/.test(b.type)?'video/webm':/quicktime/.test(b.type)?'video/quicktime':'video/mp4');
     if(ui)x.upload.onprogress=e=>{if(e.lengthComputable)ui(e.loaded/e.total)};
     x.onload=()=>{if(x.status>=200&&x.status<300)res(null);else{let m='erreur '+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}res(m)}};
     x.onerror=()=>res('connexion interrompue');x.send(b)});
