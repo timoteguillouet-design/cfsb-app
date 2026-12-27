@@ -1,0 +1,2 @@
+Phrase de fin « Dans la prochaine vidéo… famille » coupée. Tu dis « Compare souvent pour 100 g » (le texte prévu disait « toujours ») : sous-titre fidèle, l'écran de fin garde « Toujours comparer ».
+À noter : render.py coupe l'étiquette quand le titre est plus court qu'elle (« LIRE LES / ÉTIQUETTES ») ; corrigé ici avec une copie locale du script, render.py du dépôt non modifié.
