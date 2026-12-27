@@ -1018,7 +1018,13 @@
 "focus": [
 "Partager tôt, par séries efficaces de 10–15 wall balls.",
 "Garder une exécution nette et changer avant l’échec."
+],
+"adapt": {
+"150 wall-ball shots (6/9 kg)": [
+"120",
+"100"
 ]
+}
 },
 "2027-01-11": {
 "title": "SQUAT & SHOULDER-TO-OVERHEAD",
@@ -1084,7 +1090,13 @@
 "focus": [
 "Amplitude complète sur chaque squat et chaque verrouillage.",
 "Continuer le dip-drive malgré la fatigue des jambes."
+],
+"adapt": {
+"25 shoulder-to-overheads (35/52,5 kg)": [
+"20",
+"15"
 ]
+}
 },
 "2027-01-12": {
 "title": ": HANG CLEAN & BURPEES",
@@ -1286,7 +1298,21 @@
 "focus": [
 "Réduire les transitions et tenir les swings sans pause.",
 "Adapter tôt pour conserver la vitesse et les standards."
+],
+"adapt": {
+"800/1 000 m bikeerg or 400/500 m row": [
+"",
+"Demi-distance"
+],
+"21 kb swings (16/24 kg)": [
+"",
+"Russian swings"
+],
+"12 pull-ups (rx + c2b)": [
+"6 pull-ups",
+"12 ring rows"
 ]
+}
 },
 "2027-01-16": {
 "title": "THE CROSSFIT TOTAL",

@@ -92,5 +92,10 @@ for d,w in sorted(P.items()):
     if best is None:continue
     used.add(best);tv[d]=S[best]
 miss=[s['title'] for k,s in enumerate(S) if k not in used]
+try:
+    _old=json.load(open(out)).get('days',{})
+except Exception:_old={}
+for d,x in tv.items():
+    if isinstance(_old.get(d),dict) and _old[d].get('adapt'):x['adapt']=_old[d]['adapt']
 json.dump({'v':1,'days':tv},open(out,'w'),ensure_ascii=False,indent=0)
 print('séances doc:',len(S),'rattachées:',len(tv));print('non rattachées:',miss)
