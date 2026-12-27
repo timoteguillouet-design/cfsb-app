@@ -60,6 +60,7 @@ SC=CFG['sc'];pw,ph=int(SW*SC),int(SH*SC);px,py=(W-pw)//2,H-ph
 pre=max(0,SS-1.0)
 src=subprocess.Popen(['ffmpeg','-v','error','-ss',str(pre),'-t',str(DUR+SS-pre),'-i',CFG.get('raw','raw.mp4'),'-vf',f'fps=30,scale={SW}:{SH}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',OUT],stdin=subprocess.PIPE)
+CX0=max(0,int(-px/SC));CX1=min(SW,int((W-px)/SC)+2)
 n=0;last=None
 def emit(fr):enc.stdin.write(fr.tobytes())
 while True:
@@ -67,13 +68,13 @@ while True:
     if len(b)<SW*SH*3:break
     t=pre+n/FPS;n+=1
     f=np.frombuffer(b,np.uint8).reshape(SH,SW,3)
-    x=(f.astype(np.float32)/255).transpose(2,0,1)[None]
+    x=(f[:,CX0:CX1].astype(np.float32)/255).transpose(2,0,1)[None]
     fgr,pha,*rec=s.run(None,{'src':x,'r1i':rec[0],'r2i':rec[1],'r3i':rec[2],'r4i':rec[3],'downsample_ratio':dr})
     if t<SS-1e-6:continue
     fg=(np.clip(fgr[0].transpose(1,2,0),0,1)*255).astype(np.uint8)[:,:,::-1]
     a=np.clip((pha[0,0]-0.10)/0.80,0,1);a=cv2.GaussianBlur(a,(0,0),1.2)
     # partie visible (recadrage portrait centré)
-    cx0=int(-px/SC);cx1=int((W-px)/SC)+2;fg=fg[:,cx0:cx1];a=a[:,cx0:cx1]
+    cx0=CX0;cx1=CX1  # détourage fait seulement sur la zone visible (plus rapide)
     ow=int((cx1-cx0)*SC);fg=cv2.resize(fg,(ow,ph),interpolation=cv2.INTER_CUBIC);a=cv2.resize(a,(ow,ph),interpolation=cv2.INTER_LINEAR)[...,None]
     ox=px+int(cx0*SC);fr=bg.copy();x0=max(0,ox);x1=min(W,ox+ow)
     y0=max(0,py);sy=y0-py;roi=fr[y0:,x0:x1];F_=fg[sy:,x0-ox:x1-ox];A_=a[sy:,x0-ox:x1-ox];roi[:]=(F_*A_+roi*(1-A_)).astype(np.uint8)
