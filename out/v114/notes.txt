@@ -1,0 +1,3 @@
+Pas d'annonce de vidéo suivante : la phrase de fin « Un petit geste, répété longtemps… » est gardée. Seuls les silences ont été raccourcis.
+À vérifier vers 55 s : « On ne voit pas ce qui s'est passé » (audio peu net). « Un verre d'eau au réveil » : le « au » est peu audible.
+Étiquette rouge élargie sur une copie locale de render.py (même souci que v113), dépôt pas modifié.
