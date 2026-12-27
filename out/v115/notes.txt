@@ -1,0 +1,3 @@
+Prise propre, aucune phrase recommencée : seuls les silences ont été raccourcis (88 s → 78 s + écran récap).
+Sous-titres fidèles à ce que tu dis (« un petit peu moins de sommeil », « tu veux devenir »), pas au texte prévu.
+L’étiquette du titre était coupée par le script quand le titre est court : contourné en élargissant t1 avec des espaces insécables dans cfg.json.
