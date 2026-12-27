@@ -121,6 +121,7 @@ h2 span{color:var(--ink)}
 #rev p{margin:0;color:var(--mut);font-size:14px;text-align:center}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:420px}
 .bt{flex:1 1 140px;min-height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;padding:0 14px}
+.rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:#fff;font:700 18px Barlow;border:0}
 .bt.p{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <section id="studio">
@@ -145,6 +146,7 @@ h2 span{color:var(--ink)}
 </section>
 
 <section id="rev">
+  <button class="rx" id="rclose" aria-label="Fermer">✕</button>
   <h3 id="rt">Prise terminée</h3>
   <video id="rv" controls playsinline></video>
   <p id="rinfo"></p>
@@ -154,6 +156,7 @@ h2 span{color:var(--ink)}
     <button class="bt" id="save">Garder sur le téléphone</button>
     <button class="bt" id="again">Refaire la prise</button>
     <button class="bt" id="next">Vidéo suivante</button>
+    <button class="bt" id="done">Fermer et revenir à la liste</button>
   </div>
 </section>
 
@@ -373,6 +376,8 @@ $('impf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value=
 $('save').onclick=save;
 $('send').onclick=send;
 $('again').onclick=()=>{closeReview();setOff(0);applyUI()};
+const finish=()=>{closeReview();closeStudio()};
+$('rclose').onclick=finish;$('done').onclick=finish;
 $('next').onclick=()=>{closeReview();const n=cur.n+1;buildText(V.find(v=>v.n===n));cur=V.find(v=>v.n===n);setOff(0);applyUI()};
 
 let ty=null,toff=0,moved=false;
