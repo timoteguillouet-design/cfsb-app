@@ -230,10 +230,10 @@ const KL={acc:'Texte',pt:'Point clé',cue:'À faire (non lu)',defi:'Défi de la 
 let edN=0;
 function autoH(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
 async function openEd(n){edN=n;$('edst').textContent='';$('edst').style.color='';drawEdTakes(n);
-  cloudLoad(n).then(j=>{if(!j||edN!==n)return;const E=ls.get('edits',{}),cur=JSON.stringify(E[n]||null);if(cur!==JSON.stringify(j.texte)){E[n]=j.texte;ls.set('edits',E);openEdFill(n)}});openEdFill(n)}
-function openEdFill(n){const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`Vidéo ${numOf(v)} · ${v.th}`;$('edt').textContent=v.ti;
+  cloudLoad(n).then(j=>{if(!j||edN!==n)return;const E=ls.get('edits',{}),cur=JSON.stringify(E[n]||null);if(cur!==JSON.stringify(j.texte)){E[n]=j.texte;ls.set('edits',E);if($('ed').classList.contains('on'))openEdFill(n,true)}});openEdFill(n)}
+function openEdFill(n,keep){const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`Vidéo ${numOf(v)} · ${v.th}`;$('edt').textContent=v.ti;
   $('edl').innerHTML=B.map((b,i)=>`<div class="edb"><label class="${b.k==='defi'?'d':b.k==='cue'?'c':''}">${KL[b.k]||b.k}</label><textarea data-i="${i}" rows="2" class="${b.t!==v.b[i].t?'mod':''}">${esc(b.t)}</textarea></div>`).join('');
-  $('ed').classList.add('on');document.body.style.overflow='hidden';$('edl').querySelectorAll('textarea').forEach(autoH)}
+  if(!keep){$('ed').classList.add('on');document.body.style.overflow='hidden'}$('edl').querySelectorAll('textarea').forEach(autoH)}
 const txtPath=n=>`nutri/text/v${pad(n)}.json`;
 async function cloudLoad(n){try{const r=await fetch(pubUrl(txtPath(n))+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.texte)?j:null}catch(e){return null}}
 async function cloudSave(n,T){if(!sb)return'hors ligne';const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)return'pas connecté en admin';
@@ -427,7 +427,7 @@ async function send(){
   const k=await keepLocal(n,b);
   const er=await upload(n,b,p=>{bar.style.width=(p*100)+'%';bt.textContent=`Envoi… ${Math.round(p*100)} %`});
   send.busy=false;bt.disabled=false;
-  if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise reste gardée sur ce téléphone : elle repartira toute seule à la prochaine ouverture du studio, ou depuis « Mes prises ».');drawTakes();return}
+  if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise reste gardée sur ce téléphone : elle repartira toute seule à la prochaine ouverture du studio, ou depuis « Prises à envoyer » en haut du studio.');drawTakes();return}
   if(k)await dropLocal(k);
   up.add(n);bt.textContent='Envoyée pour le montage ✓';bar.style.width='100%';loadTakes();
 }
