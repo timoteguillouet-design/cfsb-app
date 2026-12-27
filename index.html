@@ -1291,6 +1291,7 @@ html.tvron body{overflow:hidden}
 .tvs .tvtag b{display:block;letter-spacing:.04em!important;white-space:nowrap}
 .tvrvie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.tvrvie span{font-weight:800;font-variant-numeric:tabular-nums}.tvrvie .btn{flex:1}
 .tvg.g2ws{grid-template-columns:1fr 1fr}
+.tvs>.tvtl{height:46px;gap:5px}.tvs>.tvtl .tvseg b{font-size:15px}.tvs>.tvtl .tvseg small{font-size:12px}
 
 .czt-tv{background:linear-gradient(135deg,#0f0f1c,#E41818)!important}.czt-tv small{color:#ffe1e1}
 /* Programme vidéo nutrition */
@@ -7236,6 +7237,7 @@ function tvP2(D){return(D.p2||[]).map(x=>tvCard('2ᵉ partie · '+x.n,x,'','tvp2
 function tvDay(d){const D=tvDay0(d);if(D&&D.title)D.title=String(D.title).replace(/^[\s:·–-]+/,'');return tvP2split(D)}
 /* Nettoyage du texte du doc : guillemets « idem », mots collés, flèches entre deux mots */
 function tvClean(t){const L=String(t||'').split('\n'),O=[];L.forEach(l=>{const m=l.match(/^[\s‘’'"“”„″〃]{2,}([+].*)$/);if(m&&O.length){O.push(O[O.length-1].replace(/\s*[.;,]\s*$/,'')+' '+m[1].trim());return}const m2=l.match(/^(.*\+)\s*[‘’'"“”„″〃\s]{2,}$/);if(m2&&O.length){const pm=O[O.length-1].match(/\+\s*([^+]+?)\s*[.;,]?\s*$/);if(pm){O.push(m2[1]+' '+pm[1]);return}}O.push(l)});
+ {const DT=/^[‘’'"“”„″〃]{1,2}$/;let ref=null;for(let k=0;k<O.length;k++){const T=O[k].trim().split(/\s+/);if(T.some(x=>DT.test(x))){if(ref&&T.length>1)O[k]=T.map((x,i)=>DT.test(x)&&ref[i]&&!DT.test(ref[i])?ref[i]:x).filter(x=>!DT.test(x)).join(' ')}else if(T.length>=3)ref=T}}
  return O.join('\n').replace(/\bpush[\s-]*up\s*push[\s-]*ups?\b/gi,'push-ups').replace(/([a-zà-ÿ])→([a-zà-ÿ])/gi,'$1 à $2').replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}
 function tvDay0(d){const ov=(S.tvx||{})[d];if(ov&&ov.v)return Object.assign({d},ov);
  const base=TVJ&&TVJ.days&&TVJ.days[d],W=WL(d),w=W[0];if(!base&&!w)return null;
@@ -7371,7 +7373,7 @@ function tvStim(D){return D.stim?`<section class="tvc tvst"><div class="tvch"><s
 function tvDer(D){const T=tvTL(D);return T.length?`<section class="tvc tvder"><div class="tvch"><span class="tvrib alt">Déroulé de la séance</span></div><div class="tvdl">${T.map(x=>`<div><b>${x.a}–${x.b}′</b><span>${esc(x.l)}</span></div>`).join('')}</div></section>`:''}
 function tvFocus(D){return(D.focus||[]).length?`<section class="tvc tvfo"><div class="tvch"><span class="tvrib">Focus de la séance</span></div><div class="tvbd tvfit">${tvFoc(D.focus)}</div></section>`:''}
 function tvTimeline(D,sc){const T=tvTL(D);if(!T.length)return'';const a0=T[0].a,tot=Math.max(1,T[T.length-1].b-a0);const cur=sc==='skills'?'skill:':sc;
- return`<div class="tvtl">${T.map(x=>`<div class="tvseg ${x.k===cur||(cur==='skill:'&&x.k.startsWith('skill:'))||(sc==='timer'&&x.k==='wod')?'on':''}" style="flex:${Math.max(1,x.b-x.a)} 1 0"><b>${esc(x.l)}</b><small>${x.a}–${x.b}′</small></div>`).join('')}</div>`}
+ return`<div class="tvtl">${T.map(x=>`<div class="tvseg ${x.k===cur||(cur==='skill:'&&x.k.startsWith('skill:'))||(sc==='timer'&&x.k==='wod')||(sc==='ws'&&(x.k==='warm'||x.k.startsWith('skill:')))?'on':''}" style="flex:${Math.max(1,x.b-x.a)} 1 0"><b>${esc(x.l)}</b><small>${x.a}–${x.b}′</small></div>`).join('')}</div>`}
 /* Une scène complète (utilisée par l'écran et par l'aperçu de la télécommande) */
 function tvStage(st,live){const sc=st.sc||'all';
  if(sc==='vie')return tvVie(live);
@@ -7388,7 +7390,7 @@ function tvStage(st,live){const sc=st.sc||'all';
  else if(sc==='wod')body=`<div class="tvg g1w">${D.wod?(D.p2?`<div class="tvcol tvright">${tvWod(D,'tvbig tvwod')}${tvP2(D)}</div>`:tvWod(D,'tvbig tvwod')):''}${tvVers(D)}</div>`;
  else if(sc==='acc')body=`<div class="tvg g1">${tvCard('Accessoire',D.acc,'','tvbig')||'<section class="tvc tvnone"><p>Pas d’accessoire.</p></section>'}</div>`;
  else if(sc==='timer')body=`<div class="tvg g2t"><section class="tvc tvtimer"><div class="tvtph" data-tvtph>Timer prêt</div><div class="tvtbig" data-tvtbig>0:00</div><div class="tvtsub" data-tvtsub>Lance le timer depuis la télécommande</div></section>${D.wod?tvWod(D,'tvwod'):''}</div>`;
- return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div></div>`}
+ return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div>${sc==='timer'?'':tvTimeline(D,sc)}</div>`}
 /* Ajuste la taille du texte pour que tout tienne sans dépasser */
 function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).fontSize));el.dataset.f0=f0;const NW=[...el.querySelectorAll('.tvwm,.tvln,.tvwh')];
  const one=()=>{let lo=8,hi=el.classList.contains("tvwbd")?Math.round(f0*6):Math.min(Math.round(f0*3.2),Math.max(f0,64)),best=lo;while(lo<=hi){const m=(lo+hi)>>1;el.style.fontSize=m+'px';if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&!NW.some(x=>x.scrollWidth>x.clientWidth+1)){best=m;lo=m+1}else hi=m-1}return best};
@@ -7420,7 +7422,7 @@ function tvChan(on){if(tvCh)return tvCh;try{if(typeof CLOUD!=='undefined'&&CLOUD
 /* ================= Écran (télé) ================= */
 function tvScreenKey(){const q=new URLSearchParams(location.search).get('tv');return q==='accueil'?'accueil':'salle'}
 function tvOpen(){if(TVM)return;const key=tvScreenKey();let st={d:TODAY,sc:key==='accueil'?'pub':'all',el:0};try{const o=JSON.parse(localStorage.getItem('cfsb-tv-'+key)||'null');if(o&&o.d)st=o}catch(e){}
- TVM={key,st,at:Date.now()-(st.el||0)*1000,tm:null,pubSrc:''};document.documentElement.classList.add('tvmode');let o=document.getElementById('tvscr');if(!o){o=document.createElement('div');o.id='tvscr';document.body.appendChild(o)}
+ TVM={fitN:0,key,st,at:Date.now()-(st.el||0)*1000,tm:null,pubSrc:''};document.documentElement.classList.add('tvmode');let o=document.getElementById('tvscr');if(!o){o=document.createElement('div');o.id='tvscr';document.body.appendChild(o)}
  o.onclick=()=>{try{acOn()}catch(e){}try{document.documentElement.requestFullscreen&&!document.fullscreenElement&&document.documentElement.requestFullscreen()}catch(e){}const v=o.querySelector('video');if(v){v.muted=false;v.play().catch(()=>{})}};
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  tvChan(tvOnMsg);tvLoad(true).then(tvDraw);tvDraw();clearInterval(tvTick);tvTick=setInterval(tvBeat,250);setTimeout(()=>tvCh&&tvCh.send({t:'hello',scr:key}),800);
@@ -7434,7 +7436,7 @@ function tvOnMsg(m){if(!m)return;
  if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};const c=TVR.st[m.scr];if(c&&m.st&&Date.now()-(TVR.tap||0)>4000&&(c.d!==m.st.d||c.sc!==m.st.sc)){c.d=m.st.d;c.sc=m.st.sc;c.at=Date.now()-(m.el||0)*1000;if(m.scr===TVR.scr)tvrDraw()}tvrLive()}}}
 function tvDraw(){const o=document.getElementById('tvscr');if(!o||!TVM)return;const st=TVM.st;
  if(st.sc==='pub'){const v=(S.tvVid||[]).find(x=>x.on)||(S.tvVid||[])[0];const src=v?v.url:'';if(o.dataset.pub===src&&o.querySelector('.tvpub'))return;o.dataset.pub=src}else o.dataset.pub='';
- o.innerHTML=tvStage(st,true);tvScale();const v=o.querySelector('video');if(v)v.play().catch(()=>{});tvFit(o);tvBeat()}
+ o.innerHTML=tvStage(st,true);tvScale();const v=o.querySelector('video');if(v)v.play().catch(()=>{});tvFit(o);tvBeat();const n=++TVM.fitN,re=()=>{if(TVM&&TVM.fitN===n){try{tvFit(o)}catch(e){}}};try{document.fonts&&document.fonts.ready.then(re)}catch(e){}setTimeout(re,1500)}
 function tvScale(){const o=document.getElementById('tvscr'),x=o&&o.firstElementChild;if(!x)return;const vv=window.visualViewport,W=Math.min(innerWidth,vv?vv.width:1e9,o.clientWidth||1e9),H=Math.min(innerHeight,vv?vv.height:1e9,o.clientHeight||1e9);x.style.transform='scale('+Math.min(W/1600,H/900)+')'}
 try{window.visualViewport&&visualViewport.addEventListener('resize',()=>{try{tvScale()}catch(e){}});document.addEventListener('fullscreenchange',()=>setTimeout(()=>{try{tvScale()}catch(e){}},200))}catch(e){}
 function tvCountdown(st,at){const D=tvDay(st.d),r=D&&tvDur(D,st.sc);if(!r||st.sc==='all'||st.sc==='timer'||st.sc==='pub'||st.sc==='wod')return null;const dur=(r.min||(r.b-r.a))*60,el=(Date.now()-at)/1000;return{rem:dur-el,dur}}
