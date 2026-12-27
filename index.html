@@ -1396,6 +1396,18 @@ html.nvon body{overflow:hidden}
 .nvmp u{top:8px;background:#137a3f}.nvmp s{top:30px;background:#c47a08}.nvmp q{bottom:8px;background:#E41818}.nvmp q::before,.nvmp q::after{content:none}
 .nvmi small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#c47a08}.nvmi.min small{color:#1f7fb5}
 .nvmi b{font-size:14px;line-height:1.25}.nvms{font-size:12px;opacity:.7}.nvmi.new .nvms{color:var(--red);opacity:1;font-weight:700}
+/* Bouton défi (27/12) : case à cocher lisible */
+.nvdb.nvdc{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;border-radius:14px;text-align:left;font-size:16px}
+.nvdc i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900}
+.nvdc span{display:flex;flex-direction:column;line-height:1.2}
+.nvdf .nvdc small,.nvdc small{display:block;color:inherit;opacity:.85;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:2px}
+.nvdb.nvdc.ok{background:#1aa257;border-color:#1aa257;color:#fff}.nvdb.nvdc.ok i{background:#fff;color:#1aa257;border-color:#fff}
+/* Bouton défi (27/12) : case à cocher lisible */
+.nvdb.nvdc{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;border-radius:14px;text-align:left;font-size:16px}
+.nvdc i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900}
+.nvdc span{display:flex;flex-direction:column;line-height:1.2}
+.nvdf .nvdc small,.nvdc small{display:block;color:inherit;opacity:.85;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:2px}
+.nvdb.nvdc.ok{background:#1aa257;border-color:#1aa257;color:#fff}.nvdb.nvdc.ok i{background:#fff;color:#1aa257;border-color:#fff}
 
 /* FIT4LEAD */
 body.ocu #tabs button[data-t=lb],body.ocu #tabs button[data-t=pr],body.ocu #tabs button[data-t=ev],body.ocu #tabs button[data-t=coach],body.ocu #socBtn,body.ocu #logBtn{display:none!important}
@@ -7758,7 +7770,7 @@ function nvPlay(uid,k){const c=(S.chal||[]).find(x=>x.uid===uid&&x.on!==false)||
  document.body.appendChild(o);document.documentElement.classList.add('nvon');
  const vd=o.querySelector('video'),pb=o.querySelector('[data-nvpip]');
  if((document.pictureInPictureEnabled&&!vd.disablePictureInPicture)||typeof vd.webkitSetPresentationMode==='function')pb.hidden=false;
- if(me){const mark=()=>{if((c.nvw||{})[k])return;c.nvw=Object.assign({},c.nvw,{[k]:TODAY});save()};vd.addEventListener('timeupdate',()=>{if(vd.duration&&vd.currentTime/vd.duration>.8)mark()});vd.addEventListener('ended',mark)}
+ if(me){const mark=()=>{if((c.nvw||{})[k])return;c.nvw=Object.assign({},c.nvw,{[k]:TODAY});save();try{toast('✓ Vidéo marquée comme vue');render()}catch(e){}};vd.addEventListener('timeupdate',()=>{if(vd.duration&&vd.currentTime/vd.duration>=.8)mark()});vd.addEventListener('ended',mark)}
  vd.play&&vd.play().catch(()=>{})}
 function nvClose(){const o=document.getElementById('nvp');if(!o)return;const v=o.querySelector('video');try{if(document.pictureInPictureElement===v)return o.classList.add('nvhid')}catch(e){}try{v.pause()}catch(e){}o.remove();document.documentElement.classList.remove('nvon');if(S.tab==='chal')render()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nvw],[data-nvplay],[data-nvdf],[data-nvx],[data-nvpip],[data-nvsem]');if(!t)return;
@@ -7789,8 +7801,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const[u,id]=b.dataset.semrpdf.split('|'),v=semVersions(u).find(x=>x.id===id);if(v)semPDF(v.data)});
 
 /* Défi : on peut cocher et décocher (27/12) */
-function nvDfLab(on){return on?'✓ Défi réussi <small>· toucher pour décocher</small>':'Défi réussi ?'}
-function nvDfBtn(uid,k,on){return`<button type="button" class="nvdb${on?' ok':''}" data-nvdf="${uid}|${k}">${nvDfLab(on)}</button>`}
+function nvDfLab(on){return on?'<i>✓</i><span>Défi réussi<small>Touche pour annuler</small></span>':'<i></i><span>J’ai réussi le défi</span>'}
+function nvDfBtn(uid,k,on){return`<button type="button" class="nvdb nvdc${on?' ok':''}" data-nvdf="${uid}|${k}">${nvDfLab(on)}</button>`}
 /* Questions sous une vidéo : l'adhérent écrit, le coach répond (c.nvq = {clé: [{by,at,txt}]}) */
 function nvQ(uid,c,key,me,st){const L=((c.nvq||{})[key])||[];if(!me&&!st&&!L.length)return'';const who=b=>b===uid?(me?'Toi':esc(dn(uid))):(b===S.session?'Toi':'💬 '+esc(dn(b)));
  return`<div class="nvq"><small>${L.length?'Questions sur cette vidéo':'Une question sur cette vidéo ?'}</small>${L.map(m=>`<div class="nvqm${m.by===uid?'':' co'}"><b>${who(m.by)}</b><p>${esc(m.txt)}</p><i>${new Date(m.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</i></div>`).join('')}
@@ -7833,7 +7845,7 @@ function elPlay(uid,k){const c=(S.chal||[]).find(x=>x.uid===uid&&x.on!==false)||
  document.body.appendChild(o);document.documentElement.classList.add('nvon');
  const vd=o.querySelector('video'),pb=o.querySelector('[data-nvpip]');
  if((document.pictureInPictureEnabled&&!vd.disablePictureInPicture)||typeof vd.webkitSetPresentationMode==='function')pb.hidden=false;
- if(me){const mark=()=>{if((c.elw||{})[k])return;c.elw=Object.assign({},c.elw,{[k]:TODAY});save()};vd.addEventListener('timeupdate',()=>{if(vd.duration&&vd.currentTime/vd.duration>.8)mark()});vd.addEventListener('ended',mark)}
+ if(me){const mark=()=>{if((c.elw||{})[k])return;c.elw=Object.assign({},c.elw,{[k]:TODAY});save();try{toast('✓ Vidéo marquée comme vue');render()}catch(e){}};vd.addEventListener('timeupdate',()=>{if(vd.duration&&vd.currentTime/vd.duration>=.8)mark()});vd.addEventListener('ended',mark)}
  vd.play&&vd.play().catch(()=>{})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-elw],[data-elplay],[data-eldf]');if(!t)return;
  if(t.dataset.elw){const[u,w]=t.dataset.elw.split('|');ELW[u]=+w;render();return}
@@ -7843,8 +7855,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 /* Accueil : badge sur la carte du challenge */
 {const _c=chalCard;chalCard=function(){let h=_c();try{const c=(S.chal||[]).find(x=>x.uid===S.session&&x.on!==false);if(c&&c.vid&&c.start){elLoad();let n=0;for(let k=1;k<=ELC.length;k++)if(elState(c,k).s==='new')n++;if(n&&h.indexOf('<span class="chcgo">')>=0)h=h.replace('<span class="chcgo">',`<span class="nvbadge">🎓 ${n>1?n+' vidéos e-learning':'1 vidéo e-learning'} à voir</span><span class="chcgo">`)}}catch(e){}return h}}
 
-function elDfLab(on){return on?'✓ Action faite <small>· toucher pour décocher</small>':'C’est fait ?'}
-function elDfBtn(uid,k,on){return`<button type="button" class="nvdb${on?' ok':''}" data-eldf="${uid}|${k}">${elDfLab(on)}</button>`}
+function elDfLab(on){return on?'<i>✓</i><span>Action faite<small>Touche pour annuler</small></span>':'<i></i><span>J’ai fait l’action</span>'}
+function elDfBtn(uid,k,on){return`<button type="button" class="nvdb nvdc${on?' ok':''}" data-eldf="${uid}|${k}">${elDfLab(on)}</button>`}
 
 /* ===== FIT4LEAD : coaching en ligne à la maison (Timoté, 25/12/2026) =====
  Membre m.oc=true (activé par Timoté seul) : onglets WOD / Records / Box masqués, outils limités à nutrition, timer, mobilité.
