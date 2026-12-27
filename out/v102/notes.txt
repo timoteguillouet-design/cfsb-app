@@ -1,0 +1,3 @@
+Coupé la phrase de fin « Prochaine vidéo : les légumes… » (ordre changé).
+Titre sur une seule ligne (« L’HYDRATATION »), pas de 2e ligne.
+Petit défaut de détourage par moments : un bout du dossier de chaise apparaît derrière l’oreille (vers 1:09).
