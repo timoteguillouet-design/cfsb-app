@@ -1301,6 +1301,8 @@ html.tvmode body>#tvpre{display:block!important}
 .tvs .tvwhr.hascap .tvwteam{margin-top:.25em}
 .tvs .tvwh.hascap{padding-bottom:.3em!important}
 .tvs .tvwhr.hascap .tvwsch2{margin-top:.32em}
+/* Règle : warm-up et skills toujours collés en haut de leur espace, jamais centrés */
+.tvs .tvc:not(.tvwod)>.tvbd,.tvs .tvbig:not(.tvwod) .tvbd,.tvs .tvskl,.sc-skills .tvskl,[class*="sc-skill-"] .tvskl{justify-content:flex-start!important;align-content:start!important}
 
 .czt-tv{background:linear-gradient(135deg,#0f0f1c,#E41818)!important}.czt-tv small{color:#ffe1e1}
 /* Programme vidéo nutrition */
