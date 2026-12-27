@@ -50,6 +50,11 @@ h2 span{color:var(--ink)}
 #auth{border-color:var(--red)}
 .upb{width:100%;max-width:420px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:none}
 .upb i{display:block;height:100%;width:0;background:var(--min)}
+.acct{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.acct .vt small{display:block}
+.acct button{flex:none;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#2a2c48;color:#fff;font:700 13px Barlow,sans-serif}
+.acct input{flex:1;min-width:0;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#14152a;color:#fff;padding:0 10px;font:600 16px Barlow,sans-serif}
+.acct form{display:flex;gap:8px;width:100%;flex-wrap:wrap}
 #takes h2 small{font-weight:600;color:var(--mut);font-size:13px;text-transform:none;letter-spacing:0}
 .tk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
 .tk .vt b{font-size:15px}
@@ -65,6 +70,7 @@ h2 span{color:var(--ink)}
   <div class="progt"><span><b id="pdone">0</b> / 24 vidéos tournées</span><span id="pmin"></span></div>
   <div class="tip"><b>Avant de tourner :</b> téléphone en portrait, sur pied, objectif à hauteur des yeux. Le texte défile en haut de l'écran, juste sous la caméra : en le lisant, tu regardes presque l'objectif.</div>
   <div class="tip" id="auth" style="display:none"></div>
+  <div class="acct" id="acct"></div>
   <div id="takes"></div>
   <div id="list"></div>
 </main>
@@ -280,7 +286,7 @@ async function initSb(){
   try{const cfg=window.CFSB_CONFIG||{};if(!window.supabase||!cfg.url)throw 0;
     sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cfsb-auth'}});
     const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
-    if(!tok){authMsg('Tu n\'es pas connecté. Ouvre d\'abord <b>app.crossfit-samarobriva.fr</b> dans Safari avec ton compte admin, puis reviens ici : les prises partiront directement dans l\'appli.');return}
+    await drawAcct();if(!tok)return;
     await loadTakes();retryPending();
   }catch(e){authMsg('Envoi vers l\'appli indisponible pour l\'instant : garde les prises sur le téléphone.')}
 }
@@ -309,6 +315,17 @@ async function keepLocal(n,b){const k='t'+Date.now();try{await idb('readwrite',s
 async function dropLocal(k){try{await idb('readwrite',s=>s.delete(k))}catch(e){}PEND=PEND.filter(p=>p.k!==k);ls.set('pend',PEND)}
 async function retryOne(k){const p=PEND.find(x=>x.k===k);if(!p)return;let b=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(!b){await dropLocal(k);return}const er=await upload(p.n,b,null);if(!er)await dropLocal(k)}
 async function retryPending(){for(const p of PEND.slice())await retryOne(p.k);if(PEND.length)drawTakes()}
+/* Compte connecté : voir lequel, en changer, se connecter ici par code mail */
+async function drawAcct(step,mail){const o=$('acct');$('auth').style.display='none';
+  const {data}=await sb.auth.getSession();const s=data&&data.session;tok=s&&s.access_token;
+  if(s&&!step){let r='';try{r=(await sb.rpc('my_role')).data||''}catch(e){}
+    o.innerHTML=`<span class="vt"><b>${esc(s.user.email)}</b><small>${r==='admin'?'Compte admin · les prises partent dans l\'appli':'Compte '+esc(r||'membre')+' · il faut un compte admin pour envoyer et voir les prises'}</small></span><button id="lo">Changer de compte</button>`;
+    $('lo').onclick=async()=>{await sb.auth.signOut();TK=[];up=new Set();drawTakes();drawHome();drawAcct()};return}
+  if(step==='code'){o.innerHTML=`<form id="lf"><span class="vt" style="flex-basis:100%"><b>Code envoyé à ${esc(mail)}</b><small>Recopie le code reçu par mail</small></span><input id="lc" inputmode="numeric" autocomplete="one-time-code" placeholder="Code"><button>Valider</button><button type="button" id="lb">Retour</button></form>`;
+    $('lb').onclick=()=>drawAcct();
+    $('lf').onsubmit=async e=>{e.preventDefault();const t=$('lc').value.trim();if(!t)return;const {error}=await sb.auth.verifyOtp({email:mail,token:t,type:'email'});if(error){msg('Code refusé : '+error.message);return}await drawAcct();await loadTakes();retryPending()};return}
+  o.innerHTML=`<form id="lf"><span class="vt" style="flex-basis:100%"><b>Connecte-toi avec ton compte admin</b><small>Tu reçois un code par mail</small></span><input id="lm" type="email" autocomplete="email" placeholder="Adresse mail"><button>Recevoir le code</button></form>`;
+  $('lf').onsubmit=async e=>{e.preventDefault();const m=$('lm').value.trim();if(!m)return;const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false}});if(error){msg('Envoi du code impossible : '+error.message);return}drawAcct('code',m)}}
 function authMsg(h){const a=$('auth');a.innerHTML=h;a.style.display='block'}
 async function upload(n,b,ui){
   if(!sb)return'envoi indisponible';
