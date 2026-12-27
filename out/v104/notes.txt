@@ -1,0 +1,3 @@
+Prise unique propre : coupé l’annonce de fin « Prochaine vidéo : le petit-déjeuner… » et raccourci les silences > 0,9 s.
+À l’oral : « l’entraînement » (au lieu de « la box »), « commander puis te faire livrer quand tu manques de temps » ; sous-titré tel quel.
+Défi de l’écran de fin mis entre parenthèses pour éviter un « : » seul en début de ligne.
