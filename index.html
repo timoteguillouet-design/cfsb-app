@@ -1292,6 +1292,9 @@ html.tvron body{overflow:hidden}
 .tvrvie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.tvrvie span{font-weight:800;font-variant-numeric:tabular-nums}.tvrvie .btn{flex:1}
 .tvg.g2ws{grid-template-columns:1fr 1fr}
 .tvs>.tvtl{height:46px;gap:5px}.tvs>.tvtl .tvseg b{font-size:15px}.tvs>.tvtl .tvseg small{font-size:12px}
+html.tvmode body>#tvpre{display:block!important}
+#tvpre{position:fixed;left:-40000px;top:0;width:1600px;height:900px;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
+#tvpre>.tvs{transform:none!important}
 
 .czt-tv{background:linear-gradient(135deg,#0f0f1c,#E41818)!important}.czt-tv small{color:#ffe1e1}
 /* Programme vidéo nutrition */
@@ -7241,7 +7244,7 @@ function tvClean(t){const L=String(t||'').split('\n'),O=[];L.forEach(l=>{const m
  return O.join('\n').replace(/\bpush[\s-]*up\s*push[\s-]*ups?\b/gi,'push-ups').replace(/([a-zà-ÿ])→([a-zà-ÿ])/gi,'$1 à $2').replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}
 function tvDay0(d){const ov=(S.tvx||{})[d];if(ov&&ov.v)return Object.assign({d},ov);
  const base=TVJ&&TVJ.days&&TVJ.days[d],W=WL(d),w=W[0];if(!base&&!w)return null;
- const D={d,v:1,title:(w&&w.title)||(base&&tvCap(base.title))||'WOD',stim:base?base.stim||'':'',versions:base?base.versions||[]:[],warm:null,skills:[],wod:null,acc:null,focus:base?(base.focus||[]).slice():[],tl:base&&base.tl||null};
+ const D={d,v:1,title:(w&&w.title)||(base&&tvCap(base.title))||'WOD',stim:base?base.stim||'':'',versions:base?base.versions||[]:[],warm:null,skills:[],wod:null,acc:null,focus:base?(base.focus||[]).slice():[],tl:base&&base.tl||null,adapt:base&&base.adapt||null};
  (base?base.blocks:[]).forEach(b0=>{const b=Object.assign({},b0,{t:tvClean(b0.t),f:(b0.f||[]).map(x=>String(x).replace(/\.{2,}\s*$/,'.'))});if(!b.t&&!(b.f||[]).length)return;const r=tvRg(b.tm),h=b.h||'';
   if(/^WARM/.test(h))D.warm={a:r.a,b:r.b,t:b.t,f:b.f||[]};
   else if(/^WOD/.test(h))D.wod={a:r.a,b:r.b,t:b.t,f:b.f||[]};
@@ -7397,7 +7400,13 @@ function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).
  const SB=[...el.querySelectorAll('.tvsib')],sb=n=>SB.forEach(x=>{const many=x.querySelectorAll('.tvln').length>3;x.style.columnCount=n>1&&many?n:'';x.style.columnGap=n>1&&many?'1.2em':''});const V=el.classList.contains('tvskl')?[['1fr',1],['repeat(2,minmax(0,1fr))',1],['repeat(3,minmax(0,1fr))',1]].map(([g,n])=>()=>{el.style.gridTemplateColumns=g;sb(n)}):el.dataset.cols?[1,2,3].map(n=>()=>{if(n===1){el.style.display='';el.style.columnCount=''}else{el.style.display='block';el.style.columnCount=n}}):null;
  if(!V){const f=one();el.style.fontSize=f+'px';return f}
  let bi=0,bf=0;V.forEach((v,k)=>{v();const f=one();if(f>bf*1.04){bf=f;bi=k}});V[bi]();const f=one();el.style.fontSize=f+'px';return f}
-function tvFit(root){root=root||document;const TX=[];for(let e=root.nodeType===1?root:null;e&&e!==document.body;e=e.parentElement)if(e.style&&e.style.transform){TX.push([e,e.style.transform]);e.style.transform='none'}if(root.nodeType===1)root.querySelectorAll('[style*="transform"]').forEach(e=>{if(e.closest('.tvs')!==e&&!e.classList.contains('tvs'))return;TX.push([e,e.style.transform]);e.style.transform='none'});try{tvFit0(root);tvAdMid(root)}finally{TX.forEach(([e,t])=>e.style.transform=t)}}
+function tvFit(root){root=root||document;const TX=[];for(let e=root.nodeType===1?root:null;e&&e!==document.body;e=e.parentElement)if(e.style&&e.style.transform){TX.push([e,e.style.transform]);e.style.transform='none'}if(root.nodeType===1)root.querySelectorAll('[style*="transform"]').forEach(e=>{if(e.closest('.tvs')!==e&&!e.classList.contains('tvs'))return;TX.push([e,e.style.transform]);e.style.transform='none'});try{tvFit0(root);tvAdMid(root);tvGuard(root)}finally{TX.forEach(([e,t])=>e.style.transform=t)}}
+/* Garde-fou : aucun texte ne doit en chevaucher un autre ni sortir de sa carte. On réduit la carte jusqu'à ce que ce soit propre. */
+function tvHits(S){const rs=[];const w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.nodeValue.trim())continue;const e=n.parentElement;if(!e||!e.offsetParent&&getComputedStyle(e).position!=='fixed')continue;const R=document.createRange();R.selectNodeContents(n);let ab=null;for(let x=e;x&&x!==S;x=x.parentElement){if(getComputedStyle(x).position==='absolute'){ab=x;break}}[...R.getClientRects()].forEach(b=>{if(b.width>=1&&b.height>=1){const y=b.height*.2;rs.push({e,ab,b:{left:b.left,right:b.right,top:b.top+y,bottom:b.bottom-y}})}})}
+ const C=S.getBoundingClientRect(),k=C.height/(S.offsetHeight||1)||1,t=2*k,X=(p,q)=>p.b.left<q.b.right-t&&q.b.left<p.b.right-t&&p.b.top<q.b.bottom-t&&q.b.top<p.b.bottom-t;let h=0;
+ rs.forEach(p=>{if(p.b.bottom>C.bottom+t||p.b.right>C.right+t)h++});
+ for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const p=rs[i],q=rs[j];if(p.e===q.e||p.e.contains(q.e)||q.e.contains(p.e))continue;if(!p.ab&&!q.ab)continue;if(p.ab&&p.ab===q.ab)continue;if(X(p,q))h++}return h}
+function tvGuard(root){(root.querySelectorAll?root:document).querySelectorAll('.tvfit').forEach(F=>{const S=F.closest('section')||F.parentElement;if(!S)return;let z=0;while(z<14&&tvHits(S)){const f=parseFloat(F.style.fontSize||getComputedStyle(F).fontSize);if(!(f>8))break;F.style.fontSize=(f*.95).toFixed(1)+'px';z++}if(z)F.dataset.gd=z})}
 function tvAdMid(root){(root.querySelectorAll?root:document).querySelectorAll('.tvwr:not(.tvwrh)').forEach(r=>{const a=r.querySelector(':scope>.tvwa'),m=r.querySelector(':scope>.tvwm');if(!a||!m||getComputedStyle(a).position!=='absolute'){if(a)a.style.top='';return}const l=m.querySelector('.tvwml')||m,R0=r.getBoundingClientRect(),L=l.getBoundingClientRect(),K=R0.height/(r.offsetHeight||1)||1;a.style.top=((L.top-R0.top)+L.height/2)/K+'px'})}
 function tvFit0(root){root.querySelectorAll('.tvtag').forEach(t=>{const a=t.querySelector('span'),b=t.querySelector('b');if(!a||!b)return;b.style.fontSize='';const w=b.getBoundingClientRect().width;if(w>0)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*a.getBoundingClientRect().width/w+'px'});
  root.querySelectorAll('.tvleft').forEach(L=>{const W=L.querySelector(':scope>.tvwarm'),K=L.querySelector(':scope>.tvsk');if(!W||!K)return;const a=W.querySelector('.tvfit'),b=K.querySelector('.tvfit');if(!a||!b)return;
@@ -7429,14 +7438,34 @@ function tvOpen(){if(TVM)return;const key=tvScreenKey();let st={d:TODAY,sc:key==
  document.addEventListener('keydown',tvKey)}
 function tvKey(e){if(!TVM)return;const L=TV_SC.map(x=>x[0]);let i=L.indexOf(TVM.st.sc);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){i=(i+(e.key==='ArrowRight'?1:L.length-1))%L.length;tvSet({sc:L[i]})}else if(e.key===' '&&TVM.st.sc==='timer'){tvCmd(TVM.tm&&!TVM.tm.done?(TVM.tm.run?'tpause':'tresume'):'tstart')}}
 function tvSet(p,el){Object.assign(TVM.st,p);if(p.sc||p.d)TVM.at=Date.now()-(el||0)*1000;TVM.st.el=0;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}tvDraw()}
-function tvOnMsg(m){if(!m)return;
+function tvOnMsg(m){if(!m)return;TVC.last=Date.now();
  if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc;if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
   else if(m.t==='cmd'&&(m.scr||'salle')===TVM.key)tvCmd(m.c);
-  else if(m.t==='reload'){tvLoad(true).then(tvDraw)}}
+  else if(m.t==='reload'){TVC.m.clear();tvLoad(true).then(tvDraw)}}
  if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};const c=TVR.st[m.scr];if(c&&m.st&&Date.now()-(TVR.tap||0)>4000&&(c.d!==m.st.d||c.sc!==m.st.sc)){c.d=m.st.d;c.sc=m.st.sc;c.at=Date.now()-(m.el||0)*1000;if(m.scr===TVR.scr)tvrDraw()}tvrLive()}}}
 function tvDraw(){const o=document.getElementById('tvscr');if(!o||!TVM)return;const st=TVM.st;
  if(st.sc==='pub'){const v=(S.tvVid||[]).find(x=>x.on)||(S.tvVid||[])[0];const src=v?v.url:'';if(o.dataset.pub===src&&o.querySelector('.tvpub'))return;o.dataset.pub=src}else o.dataset.pub='';
- o.innerHTML=tvStage(st,true);tvScale();const v=o.querySelector('video');if(v)v.play().catch(()=>{});tvFit(o);tvBeat();const n=++TVM.fitN,re=()=>{if(TVM&&TVM.fitN===n){try{tvFit(o)}catch(e){}}};try{document.fonts&&document.fonts.ready.then(re)}catch(e){}setTimeout(re,1500)}
+ const ck=tvCKey(st),hit=ck&&TVC.m.get(ck);const n=++TVM.fitN;
+ if(hit){o.innerHTML=hit;tvScale();tvBeat();tvPreQ();return}
+ o.innerHTML=tvStage(st,true);tvScale();const v=o.querySelector('video');if(v)v.play().catch(()=>{});tvFit(o);tvBeat();
+ const fl=!document.fonts||document.fonts.status==='loaded';if(ck&&fl)TVC.m.set(ck,o.innerHTML);
+ if(!fl){const re=()=>{if(TVM&&TVM.fitN===n){try{tvFit(o);if(ck)TVC.m.set(ck,o.innerHTML)}catch(e){}}};try{document.fonts.ready.then(re)}catch(e){}setTimeout(re,1500)}
+ tvPreQ()}
+/* Cache des écrans déjà mis en page : le changement d'écran depuis le téléphone est instantané.
+   Les écrans des jours voisins sont préparés en tâche de fond, hors de la vue. */
+const TVC={m:new Map(),q:[],t:0,last:0};const TV_CS=['all','wod','ws','warm','skills','brief','acc'];
+function tvHash(x){let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h.toString(36)}
+function tvCKey(st){const sc=st.sc||'all';if(!(TV_CS.includes(sc)||/^skill:\d+$/.test(sc)))return'';let D;try{D=tvDay(st.d)}catch(e){return''}if(!D)return'';return st.d+'|'+sc+'|'+innerWidth+'x'+innerHeight+'|'+tvHash(JSON.stringify(D))}
+function tvPreEl(){let p=document.getElementById('tvpre');if(!p){p=document.createElement('div');p.id='tvpre';p.setAttribute('aria-hidden','true');document.body.appendChild(p)}return p}
+function tvPreQ(){if(!TVM)return;TVC.last=Date.now();const d0=TVM.st.d,ds=Object.keys((TVJ&&TVJ.days)||{}).sort(),q=[];const add=(d,scs)=>{let D=null;try{D=tvDay(d)}catch(e){}if(!D)return;scs.concat((D.skills||[]).map((x,i)=>'skill:'+i)).forEach(sc=>q.push({d,sc}))};
+ add(d0,TV_CS);const i0=ds.indexOf(d0);for(let k=1;k<=7;k++){[ds[i0+k],ds[i0-k]].forEach(d=>{if(d&&i0>=0)add(d,TV_CS)})}if(i0<0)ds.filter(d=>d>=TODAY).slice(0,7).forEach(d=>add(d,TV_CS));
+ TVC.q=q;clearTimeout(TVC.t);TVC.t=setTimeout(tvPreRun,600)}
+function tvPreRun(){if(!TVM||!TVC.q.length)return;if(Date.now()-TVC.last<500){TVC.t=setTimeout(tvPreRun,500);return}
+ if(TVC.m.size>260)TVC.m.delete(TVC.m.keys().next().value);
+ let j;while((j=TVC.q.shift())){const ck=tvCKey(j);if(ck&&!TVC.m.has(ck)){const p=tvPreEl();try{p.innerHTML=tvStage(j,true);p.querySelectorAll('video').forEach(v=>v.removeAttribute('autoplay'));tvFit(p);if(!document.fonts||document.fonts.status==='loaded')TVC.m.set(ck,p.innerHTML)}catch(e){}p.innerHTML='';break}}
+ if(TVC.q.length)TVC.t=setTimeout(tvPreRun,80)}
+setInterval(()=>{try{const o=TVM&&document.querySelector('.tvs');if(!o)return;const bad=[...o.querySelectorAll('.tvfit')].some(F=>{const S=F.closest('section')||F.parentElement;return S&&tvHits(S)});if(bad){const w=o.parentElement||o;tvFit(w);const ck=tvCKey(TVM.st);if(ck&&w.id==='tvscr')TVC.m.set(ck,w.innerHTML)}}catch(e){}},5000);
+window.addEventListener('resize',()=>{try{const o=TVM&&document.querySelector('.tvs');if(o)setTimeout(()=>tvFit(o.parentElement||o),300)}catch(e){}});
 function tvScale(){const o=document.getElementById('tvscr'),x=o&&o.firstElementChild;if(!x)return;const vv=window.visualViewport,W=Math.min(innerWidth,vv?vv.width:1e9,o.clientWidth||1e9),H=Math.min(innerHeight,vv?vv.height:1e9,o.clientHeight||1e9);x.style.transform='scale('+Math.min(W/1600,H/900)+')'}
 try{window.visualViewport&&visualViewport.addEventListener('resize',()=>{try{tvScale()}catch(e){}});document.addEventListener('fullscreenchange',()=>setTimeout(()=>{try{tvScale()}catch(e){}},200))}catch(e){}
 function tvCountdown(st,at){const D=tvDay(st.d),r=D&&tvDur(D,st.sc);if(!r||st.sc==='all'||st.sc==='timer'||st.sc==='pub'||st.sc==='wod')return null;const dur=(r.min||(r.b-r.a))*60,el=(Date.now()-at)/1000;return{rem:dur-el,dur}}
