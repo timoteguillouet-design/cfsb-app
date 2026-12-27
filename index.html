@@ -1295,6 +1295,12 @@ html.tvron body{overflow:hidden}
 html.tvmode body>#tvpre{display:block!important}
 #tvpre{position:fixed;left:-40000px;top:0;width:1600px;height:900px;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
 #tvpre>.tvs{transform:none!important}
+.sc-skills .tvskl.one{grid-template-columns:1fr}
+.tvs .tvc.hastm:not(.tvwod)>.tvbd{padding-top:34px!important}
+.tvs .tvsi.hastm .tvsib{padding-top:.85em}
+.tvs .tvwhr.hascap .tvwteam{margin-top:.25em}
+.tvs .tvwh.hascap{padding-bottom:.3em!important}
+.tvs .tvwhr.hascap .tvwsch2{margin-top:.32em}
 
 .czt-tv{background:linear-gradient(135deg,#0f0f1c,#E41818)!important}.czt-tv small{color:#ffe1e1}
 /* Programme vidéo nutrition */
@@ -7400,13 +7406,19 @@ function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).
  const SB=[...el.querySelectorAll('.tvsib')],sb=n=>SB.forEach(x=>{const many=x.querySelectorAll('.tvln').length>3;x.style.columnCount=n>1&&many?n:'';x.style.columnGap=n>1&&many?'1.2em':''});const V=el.classList.contains('tvskl')?[['1fr',1],['repeat(2,minmax(0,1fr))',1],['repeat(3,minmax(0,1fr))',1]].map(([g,n])=>()=>{el.style.gridTemplateColumns=g;sb(n)}):el.dataset.cols?[1,2,3].map(n=>()=>{if(n===1){el.style.display='';el.style.columnCount=''}else{el.style.display='block';el.style.columnCount=n}}):null;
  if(!V){const f=one();el.style.fontSize=f+'px';return f}
  let bi=0,bf=0;V.forEach((v,k)=>{v();const f=one();if(f>bf*1.04){bf=f;bi=k}});V[bi]();const f=one();el.style.fontSize=f+'px';return f}
-function tvFit(root){root=root||document;const TX=[];for(let e=root.nodeType===1?root:null;e&&e!==document.body;e=e.parentElement)if(e.style&&e.style.transform){TX.push([e,e.style.transform]);e.style.transform='none'}if(root.nodeType===1)root.querySelectorAll('[style*="transform"]').forEach(e=>{if(e.closest('.tvs')!==e&&!e.classList.contains('tvs'))return;TX.push([e,e.style.transform]);e.style.transform='none'});try{tvFit0(root);tvAdMid(root);tvGuard(root)}finally{TX.forEach(([e,t])=>e.style.transform=t)}}
+function tvFit(root){root=root||document;const TX=[];for(let e=root.nodeType===1?root:null;e&&e!==document.body;e=e.parentElement)if(e.style&&e.style.transform){TX.push([e,e.style.transform]);e.style.transform='none'}if(root.nodeType===1)root.querySelectorAll('[style*="transform"]').forEach(e=>{if(e.closest('.tvs')!==e&&!e.classList.contains('tvs'))return;TX.push([e,e.style.transform]);e.style.transform='none'});try{tvHas(root);tvFit0(root);tvAdMid(root);tvGuard(root)}finally{TX.forEach(([e,t])=>e.style.transform=t)}}
 /* Garde-fou : aucun texte ne doit en chevaucher un autre ni sortir de sa carte. On réduit la carte jusqu'à ce que ce soit propre. */
 function tvHits(S){const rs=[];const w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.nodeValue.trim())continue;const e=n.parentElement;if(!e||!e.offsetParent&&getComputedStyle(e).position!=='fixed')continue;const R=document.createRange();R.selectNodeContents(n);let ab=null;for(let x=e;x&&x!==S;x=x.parentElement){if(getComputedStyle(x).position==='absolute'){ab=x;break}}[...R.getClientRects()].forEach(b=>{if(b.width>=1&&b.height>=1){const y=b.height*.2;rs.push({e,ab,b:{left:b.left,right:b.right,top:b.top+y,bottom:b.bottom-y}})}})}
  const C=S.getBoundingClientRect(),k=C.height/(S.offsetHeight||1)||1,t=2*k,X=(p,q)=>p.b.left<q.b.right-t&&q.b.left<p.b.right-t&&p.b.top<q.b.bottom-t&&q.b.top<p.b.bottom-t;let h=0;
  rs.forEach(p=>{if(p.b.bottom>C.bottom+t||p.b.right>C.right+t)h++});
  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const p=rs[i],q=rs[j];if(p.e===q.e||p.e.contains(q.e)||q.e.contains(p.e))continue;if(!p.ab&&!q.ab)continue;if(p.ab&&p.ab===q.ab)continue;if(X(p,q))h++}return h}
 function tvGuard(root){(root.querySelectorAll?root:document).querySelectorAll('.tvfit').forEach(F=>{const S=F.closest('section')||F.parentElement;if(!S)return;let z=0;while(z<14&&tvHits(S)){const f=parseFloat(F.style.fontSize||getComputedStyle(F).fontSize);if(!(f>8))break;F.style.fontSize=(f*.95).toFixed(1)+'px';z++}if(z)F.dataset.gd=z})}
+/* Les navigateurs des télés ne connaissent pas :has() : on pose des classes à la place */
+function tvHas(root){const Q=x=>[...(root.querySelectorAll?root:document).querySelectorAll(x)];
+ Q('.tvc').forEach(e=>e.classList.toggle('hastm',!!e.querySelector(':scope>.tvch .tvtm')));
+ Q('.tvsi').forEach(e=>e.classList.toggle('hastm',!!e.querySelector('.tvsih .tvtm')));
+ Q('.tvwhr,.tvwh').forEach(e=>e.classList.toggle('hascap',!!e.querySelector('.tvwcap')));
+ Q('.tvskl').forEach(e=>e.classList.toggle('one',e.querySelectorAll(':scope>.tvsi').length===1))}
 function tvAdMid(root){(root.querySelectorAll?root:document).querySelectorAll('.tvwr:not(.tvwrh)').forEach(r=>{const a=r.querySelector(':scope>.tvwa'),m=r.querySelector(':scope>.tvwm');if(!a||!m||getComputedStyle(a).position!=='absolute'){if(a)a.style.top='';return}const l=m.querySelector('.tvwml')||m,R0=r.getBoundingClientRect(),L=l.getBoundingClientRect(),K=R0.height/(r.offsetHeight||1)||1;a.style.top=((L.top-R0.top)+L.height/2)/K+'px'})}
 function tvFit0(root){root.querySelectorAll('.tvtag').forEach(t=>{const a=t.querySelector('span'),b=t.querySelector('b');if(!a||!b)return;b.style.fontSize='';const w=b.getBoundingClientRect().width;if(w>0)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*a.getBoundingClientRect().width/w+'px'});
  root.querySelectorAll('.tvleft').forEach(L=>{const W=L.querySelector(':scope>.tvwarm'),K=L.querySelector(':scope>.tvsk');if(!W||!K)return;const a=W.querySelector('.tvfit'),b=K.querySelector('.tvfit');if(!a||!b)return;
