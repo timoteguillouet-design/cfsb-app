@@ -18,6 +18,10 @@ Format validé par Timoté le 27/12/2026 (vidéo 1) :
 - Fin : écran « À RETENIR » (3 à 4 points courts) + encadré « TON ACTION CETTE SEMAINE » (le défi de la vidéo), 9 s, fondu 0,6 s. Pas de clown, pas d'animation.
 - Son : voix seule, nettoyée (highpass 80 Hz, débruitage, compresseur, loudnorm -16 LUFS). PAS de musique.
 
+## Déclenchement
+
+Pas d'automatisme : Timoté envoie depuis le studio uniquement la prise qui lui convient (« Envoyer pour le montage »), puis il écrit « go » dans la conversation. On monte alors toutes les vidéos dont la dernière prise envoyée est plus récente que leur montage final (ou qui n'en ont pas).
+
 ## Où sont les fichiers (Supabase, compartiment public `studio`)
 
 - Prises : `nutri/raw/v{NN}/{horodatage}.mp4`. NN = numéro de vidéo ; 101 à 113 = e-learning module nutrition. On ne monte QUE la prise la plus récente de chaque vidéo (consigne de Timoté) ; les anciennes prises sont ignorées.

@@ -183,11 +183,12 @@ h2 span{color:var(--ink)}
 <section id="rev">
   <button class="rx" id="rclose" aria-label="Fermer">✕</button>
   <h3 id="rt">Prise terminée</h3>
+  <p class="edh" style="margin:0;text-align:center">Relis ta prise. Si elle te convient, envoie-la pour le montage. Sinon, refais-la : elle ne sera pas gardée.</p>
   <video id="rv" controls playsinline></video>
   <p id="rinfo"></p>
   <div class="upb" id="upb"><i></i></div>
   <div class="btns">
-    <button class="bt p" id="send">Envoyer dans l'appli</button>
+    <button class="bt p" id="send">Envoyer pour le montage</button>
     <button class="bt" id="save">Garder sur le téléphone</button>
     <button class="bt" id="again">Refaire la prise</button>
     <button class="bt" id="next">Vidéo suivante</button>
@@ -332,7 +333,6 @@ function showReview(){
   $('rinfo').textContent=`${mm((Date.now()-t0)/1000)} · ${(blob.size/1048576).toFixed(0)} Mo · ${type.includes('mp4')?'MP4':'WebM'}`;
   $('next').style.display=V.some(x=>x.n===cur.n+1)?'':'none';
   $('rev').classList.add('on');applyUI();
-  send();
 }
 function fname(){const slug=cur.ti.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `CFSB-${String(cur.n).padStart(2,'0')}-${cur.th}-${slug}.${blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm'}`}
 async function save(){
@@ -427,10 +427,10 @@ async function send(){
   send.busy=false;bt.disabled=false;
   if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise reste gardée sur ce téléphone : elle repartira toute seule à la prochaine ouverture du studio, ou depuis « Mes prises ».');drawTakes();return}
   if(k)await dropLocal(k);
-  up.add(n);bt.textContent='Envoyée et vérifiée ✓';bar.style.width='100%';loadTakes();
+  up.add(n);bt.textContent='Envoyée pour le montage ✓';bar.style.width='100%';loadTakes();
 }
 function alertBox(t){$('rinfo').textContent=t}
-function closeReview(){if(send.busy)msg('Envoi en cours : il continue en arrière-plan, garde le studio ouvert jusqu\'à la fin.');$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer dans l\'appli';$('upb').style.display='none'}
+function closeReview(){if(send.busy)msg('Envoi en cours : il continue en arrière-plan, garde le studio ouvert jusqu\'à la fin.');$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer pour le montage';$('upb').style.display='none'}
 
 $('go').onclick=()=>rec?stopRec():startRec();
 $('x').onclick=closeStudio;
@@ -444,7 +444,7 @@ $('fp').onclick=()=>{const r=off/fs;fs=Math.min(56,fs+2);ls.set('fs',fs);applyUI
 $('imp').onclick=()=>$('impf').click();
 $('impf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>200*1048576){msg('Fichier trop lourd ('+Math.round(f.size/1048576)+' Mo, 200 Mo max). Filme en 1080p 30 i/s, format Haute efficacité.');return}
   play(false);blob=f;t0=Date.now();const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(f);
-  $('rt').textContent=`Vidéo ${numOf(cur)} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=V.some(x=>x.n===cur.n+1)?'':'none';$('rev').classList.add('on');send()};
+  $('rt').textContent=`Vidéo ${numOf(cur)} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=V.some(x=>x.n===cur.n+1)?'':'none';$('rev').classList.add('on')};
 $('save').onclick=save;
 $('send').onclick=send;
 $('again').onclick=()=>{closeReview();setOff(0);applyUI()};
