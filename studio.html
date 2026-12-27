@@ -138,6 +138,10 @@ h2 span{color:var(--ink)}
 .edb label.d{color:var(--red)}.edb label.c{color:#ffd36b}
 .edb textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 17px/1.45 Barlow,sans-serif;resize:none;overflow:hidden}
 .edb textarea.mod{border-color:var(--nut)}
+#edtk video{width:100%;max-height:46vh;border-radius:14px;background:#000;margin:4px 0 8px}
+#edtk .tk{margin-bottom:12px}
+.tk .del{color:#ff8a8a}
+.edst{font-size:13px;color:var(--ok);margin:-6px 0 10px;min-height:18px}
 .edbar{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
 @media (orientation:landscape){#tp{left:14%;right:14%;height:40%}#studio.nocam #tp{left:0;right:0}#side{bottom:calc(96px + env(safe-area-inset-bottom))}#rev video{max-height:52vh}}
 .rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:#fff;font:700 18px Barlow;border:0}
@@ -167,10 +171,12 @@ h2 span{color:var(--ink)}
 <section id="ed">
   <div class="edin">
     <div class="edtop"><button class="rx2" id="edx" aria-label="Retour">←</button><div><small id="edk"></small><h3 id="edt"></h3></div></div>
-    <p class="edh">Relis et modifie le texte si tu veux. Tes changements sont gardés sur ce téléphone et servent aussi aux sous-titres.</p>
+    <p class="edh">Relis et modifie le texte si tu veux, puis « Enregistrer le texte » : c'est cette version qui défile au tournage et qui sert aux sous-titres, sur tous tes appareils.</p>
+    <div class="edst" id="edst"></div>
+    <div id="edtk"></div>
     <div id="edl"></div>
   </div>
-  <div class="edbar"><button class="bt" id="edr">Texte d'origine</button><button class="bt p" id="edgo">Tourner cette vidéo</button></div>
+  <div class="edbar"><button class="bt" id="edr">Texte d'origine</button><button class="bt" id="edsv">Enregistrer le texte</button><button class="bt p" id="edgo">Tourner</button></div>
 </section>
 
 <section id="rev">
@@ -217,15 +223,24 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)openE
 const KL={acc:'Texte',pt:'Point clé',cue:'À faire (non lu)',defi:'Défi de la semaine',fin:'Fin'};
 let edN=0;
 function autoH(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
-function openEd(n){edN=n;const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`Vidéo ${n} · ${v.th}`;$('edt').textContent=v.ti;
+async function openEd(n){edN=n;$('edst').textContent='';$('edst').style.color='';drawEdTakes(n);
+  cloudLoad(n).then(j=>{if(!j||edN!==n)return;const E=ls.get('edits',{}),cur=JSON.stringify(E[n]||null);if(cur!==JSON.stringify(j.texte)){E[n]=j.texte;ls.set('edits',E);openEdFill(n)}});openEdFill(n)}
+function openEdFill(n){const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`Vidéo ${n} · ${v.th}`;$('edt').textContent=v.ti;
   $('edl').innerHTML=B.map((b,i)=>`<div class="edb"><label class="${b.k==='defi'?'d':b.k==='cue'?'c':''}">${KL[b.k]||b.k}</label><textarea data-i="${i}" rows="2" class="${b.t!==v.b[i].t?'mod':''}">${esc(b.t)}</textarea></div>`).join('');
   $('ed').classList.add('on');document.body.style.overflow='hidden';$('edl').querySelectorAll('textarea').forEach(autoH)}
+const txtPath=n=>`nutri/text/v${pad(n)}.json`;
+async function cloudLoad(n){try{const r=await fetch(pubUrl(txtPath(n))+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.texte)?j:null}catch(e){return null}}
+async function cloudSave(n,T){if(!sb)return'hors ligne';const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)return'pas connecté en admin';
+  const body=new Blob([JSON.stringify({texte:T,at:new Date().toISOString()})],{type:'video/mp4'});
+  try{const r=await fetch(window.CFSB_CONFIG.url+'/storage/v1/object/studio/'+txtPath(n),{method:'POST',headers:{Authorization:'Bearer '+tk,apikey:window.CFSB_CONFIG.key,'x-upsert':'true','Content-Type':'video/mp4'},body});if(!r.ok)return'erreur '+r.status}catch(e){return'connexion'}return null}
+async function cloudDel(n){if(!sb)return;try{await sb.storage.from('studio').remove([txtPath(n)])}catch(e){}}
 function saveEd(){const v=V.find(x=>x.n===edN),E=ls.get('edits',{});const T=[...$('edl').querySelectorAll('textarea')].map(t=>t.value.trim());
   if(T.every((t,i)=>t===v.b[i].t))delete E[edN];else E[edN]=T;ls.set('edits',E)}
 $('edl').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;autoH(t);const v=V.find(x=>x.n===edN);t.classList.toggle('mod',t.value.trim()!==v.b[+t.dataset.i].t)});
 $('edx').onclick=()=>{saveEd();$('ed').classList.remove('on');document.body.style.overflow=''};
-$('edr').onclick=()=>{if(!confirm('Revenir au texte d\'origine pour cette vidéo ?'))return;const E=ls.get('edits',{});delete E[edN];ls.set('edits',E);openEd(edN)};
-$('edgo').onclick=()=>{saveEd();$('ed').classList.remove('on');openStudio(edN)};
+$('edr').onclick=async()=>{if(!confirm('Revenir au texte d\'origine pour cette vidéo ? Ta version enregistrée sera effacée.'))return;const E=ls.get('edits',{});delete E[edN];ls.set('edits',E);await cloudDel(edN);openEd(edN);$('edst').textContent='Texte d\'origine remis'};
+$('edsv').onclick=async()=>{saveEd();const E=ls.get('edits',{})[edN];const st=$('edst');if(!E){await cloudDel(edN);st.textContent='Texte d\'origine conservé ✓';return}st.textContent='Enregistrement…';const er=await cloudSave(edN,E);st.style.color=er?'#ff8a8a':'';st.textContent=er?'Gardé sur ce téléphone seulement ('+er+')':'Texte enregistré ✓ — c\'est lui qui défilera au tournage'};
+$('edgo').onclick=()=>{saveEd();const E=ls.get('edits',{})[edN];if(E)cloudSave(edN,E);$('ed').classList.remove('on');openStudio(edN)};
 if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('pwa').style.display='block';
 
 let cur=null,stream=null,off=0,playing=false,last=0,raf=0,rec=null,chunks=[],t0=0,tick=0,blob=null,lock=null;
@@ -350,7 +365,13 @@ function drawTakes(){const o=$('takes');if(!o)return;const P=pendList();
   const fd=s=>{try{return new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
   o.innerHTML=`<h2>Mes prises <small>· ${TK.length} envoyée${TK.length>1?'s':''}</small></h2>`+
    P.map(p=>`<div class="tk"><span class="vt"><b>Vidéo ${p.n} · pas encore envoyée</b><small class="pend">Gardée sur ce téléphone · ${(p.size/1048576).toFixed(0)} Mo</small></span><button data-retry="${p.k}">Envoyer</button></div>`).join('')+
-   TK.map(t=>{const v=V.find(x=>x.n===t.n);return`<div class="tk"><span class="vt"><b>Vidéo ${t.n} · ${esc(v?v.ti:'')}</b><small>${fd(t.at)} · ${(t.size/1048576).toFixed(0)} Mo</small></span><a href="${pubUrl(t.path)}" target="_blank" rel="noopener">Voir</a><a href="${pubUrl(t.path)}?download=${encodeURIComponent('CFSB-'+pad(t.n)+'-'+t.path.split('/').pop())}">Télécharger</a></div>`}).join('')}
+   TK.map(t=>tkRow(t,false)).join('')}
+function tkRow(t,withVid){const v=V.find(x=>x.n===t.n);const fd=s=>{try{return new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+  return`${withVid?`<video src="${pubUrl(t.path)}#t=0.5" controls playsinline preload="metadata"></video>`:''}<div class="tk"><span class="vt"><b>${withVid?'Prise du '+fd(t.at):'Vidéo '+t.n+' · '+esc(v?v.ti:'')}</b><small>${withVid?'':fd(t.at)+' · '}${(t.size/1048576).toFixed(0)} Mo</small></span>${withVid?'':`<a href="${pubUrl(t.path)}" target="_blank" rel="noopener">Voir</a>`}<a href="${pubUrl(t.path)}?download=${encodeURIComponent('CFSB-'+pad(t.n)+'-'+t.path.split('/').pop())}">Télécharger</a><button class="del" data-del="${esc(t.path)}">Supprimer</button></div>`}
+function drawEdTakes(n){const L=TK.filter(t=>t.n===n);$('edtk').innerHTML=L.length?`<div class="edh" style="margin:0 0 6px"><b>${L.length>1?L.length+' prises déjà tournées':'Prise déjà tournée'}</b></div>`+L.map(t=>tkRow(t,true)).join(''):''}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-del]');if(!b)return;if(!confirm('Supprimer définitivement cette prise ? Elle ne pourra pas être récupérée.'))return;b.disabled=true;b.textContent='Suppression…';
+  const {error}=await sb.storage.from('studio').remove([b.dataset.del]);if(error){b.disabled=false;b.textContent='Supprimer';msg('Suppression impossible : '+error.message);alert('Suppression impossible : '+error.message);return}
+  TK=TK.filter(t=>t.path!==b.dataset.del);up=new Set(TK.map(x=>x.n));drawTakes();drawHome();if($('ed').classList.contains('on'))drawEdTakes(edN)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-retry]');if(b){b.disabled=true;b.textContent='Envoi…';retryOne(b.dataset.retry).then(()=>loadTakes())}});
 /* Copie de secours sur le téléphone (IndexedDB) tant que l'envoi n'est pas vérifié */
 const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('cfsbStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
