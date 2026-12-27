@@ -50,6 +50,11 @@ h2 span{color:var(--ink)}
 #auth{border-color:var(--red)}
 .upb{width:100%;max-width:420px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:none}
 .upb i{display:block;height:100%;width:0;background:var(--min)}
+#takes h2 small{font-weight:600;color:var(--mut);font-size:13px;text-transform:none;letter-spacing:0}
+.tk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.tk .vt b{font-size:15px}
+.tk a,.tk button{flex:none;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#2a2c48;color:#fff;font:700 13px Barlow,sans-serif;display:grid;place-items:center;text-decoration:none}
+.tk .pend{color:#ffd36b}
 </style>
 <main id="home">
   <div class="top">
@@ -60,6 +65,7 @@ h2 span{color:var(--ink)}
   <div class="progt"><span><b id="pdone">0</b> / 24 vidéos tournées</span><span id="pmin"></span></div>
   <div class="tip"><b>Avant de tourner :</b> téléphone en portrait, sur pied, objectif à hauteur des yeux. Le texte défile en haut de l'écran, juste sous la caméra : en le lisant, tu regardes presque l'objectif.</div>
   <div class="tip" id="auth" style="display:none"></div>
+  <div id="takes"></div>
   <div id="list"></div>
 </main>
 
@@ -257,6 +263,7 @@ function showReview(){
   $('rinfo').textContent=`${mm((Date.now()-t0)/1000)} · ${(blob.size/1048576).toFixed(0)} Mo · ${type.includes('mp4')?'MP4':'WebM'}`;
   $('next').style.display=cur.n<24?'':'none';
   $('rev').classList.add('on');applyUI();
+  send();
 }
 function fname(){const slug=cur.ti.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `CFSB-${String(cur.n).padStart(2,'0')}-${cur.th}-${slug}.${blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm'}`}
 async function save(){
@@ -274,31 +281,64 @@ async function initSb(){
     sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cfsb-auth'}});
     const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
     if(!tok){authMsg('Tu n\'es pas connecté. Ouvre d\'abord <b>app.crossfit-samarobriva.fr</b> dans Safari avec ton compte admin, puis reviens ici : les prises partiront directement dans l\'appli.');return}
-    const {data:dirs}=await sb.storage.from('studio').list('nutri/raw',{limit:100});
-    (dirs||[]).forEach(d=>{const m=/^v(\d+)$/.exec(d.name);if(m)up.add(+m[1])});drawHome();
+    await loadTakes();retryPending();
   }catch(e){authMsg('Envoi vers l\'appli indisponible pour l\'instant : garde les prises sur le téléphone.')}
 }
+/* Prises envoyées : liste, lecture et re-téléchargement */
+let TK=[];
+const pubUrl=path=>window.CFSB_CONFIG.url.replace(/\/$/,'')+'/storage/v1/object/public/studio/'+path.split('/').map(encodeURIComponent).join('/');
+async function loadTakes(){
+  const {data:dirs,error}=await sb.storage.from('studio').list('nutri/raw',{limit:100});
+  if(error){authMsg('Impossible de lire les prises envoyées ('+esc(error.message)+').');return}
+  const L=[];await Promise.all((dirs||[]).map(async d=>{const m=/^v(\d+)$/.exec(d.name);if(!m)return;const {data:f}=await sb.storage.from('studio').list('nutri/raw/'+d.name,{limit:100,sortBy:{column:'created_at',order:'desc'}});(f||[]).filter(x=>x.id).forEach(x=>L.push({n:+m[1],path:'nutri/raw/'+d.name+'/'+x.name,at:x.created_at,size:(x.metadata&&x.metadata.size)||0}))}));
+  L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));TK=L;up=new Set(L.map(x=>x.n));
+  if(!L.length&&(!dirs||!dirs.length)){const {data:r}=await sb.rpc('my_role');if(r&&r!=='admin')authMsg('Tu es connecté avec un compte <b>'+esc(r)+'</b> : seul un compte admin peut envoyer et voir les prises. Connecte-toi à l\'appli avec ton compte admin.')}
+  drawHome();drawTakes()}
+function drawTakes(){const o=$('takes');if(!o)return;const P=pendList();
+  if(!TK.length&&!P.length){o.innerHTML='';return}
+  const fd=s=>{try{return new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+  o.innerHTML=`<h2>Mes prises <small>· ${TK.length} envoyée${TK.length>1?'s':''}</small></h2>`+
+   P.map(p=>`<div class="tk"><span class="vt"><b>Vidéo ${p.n} · pas encore envoyée</b><small class="pend">Gardée sur ce téléphone · ${(p.size/1048576).toFixed(0)} Mo</small></span><button data-retry="${p.k}">Envoyer</button></div>`).join('')+
+   TK.map(t=>{const v=V.find(x=>x.n===t.n);return`<div class="tk"><span class="vt"><b>Vidéo ${t.n} · ${esc(v?v.ti:'')}</b><small>${fd(t.at)} · ${(t.size/1048576).toFixed(0)} Mo</small></span><a href="${pubUrl(t.path)}" target="_blank" rel="noopener">Voir</a><a href="${pubUrl(t.path)}?download=${encodeURIComponent('CFSB-'+pad(t.n)+'-'+t.path.split('/').pop())}">Télécharger</a></div>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-retry]');if(b){b.disabled=true;b.textContent='Envoi…';retryOne(b.dataset.retry).then(()=>loadTakes())}});
+/* Copie de secours sur le téléphone (IndexedDB) tant que l'envoi n'est pas vérifié */
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('cfsbStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(mode,fn){const db=await IDB();return new Promise((res,rej)=>{const t=db.transaction('takes',mode),st=t.objectStore('takes');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+let PEND=ls.get('pend',[]);const pendList=()=>PEND;
+async function keepLocal(n,b){const k='t'+Date.now();try{await idb('readwrite',s=>s.put(b,k));PEND=PEND.concat({k,n,size:b.size,type:b.type});ls.set('pend',PEND)}catch(e){return null}return k}
+async function dropLocal(k){try{await idb('readwrite',s=>s.delete(k))}catch(e){}PEND=PEND.filter(p=>p.k!==k);ls.set('pend',PEND)}
+async function retryOne(k){const p=PEND.find(x=>x.k===k);if(!p)return;let b=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(!b){await dropLocal(k);return}const er=await upload(p.n,b,null);if(!er)await dropLocal(k)}
+async function retryPending(){for(const p of PEND.slice())await retryOne(p.k);if(PEND.length)drawTakes()}
 function authMsg(h){const a=$('auth');a.innerHTML=h;a.style.display='block'}
-async function send(){
-  if(!blob)return;
-  if(!sb){msg('Envoi indisponible');return}
+async function upload(n,b,ui){
+  if(!sb)return'envoi indisponible';
   const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
-  if(!tok){alertBox('Pas connecté : ouvre l\'appli CFSB dans Safari avec ton compte admin, puis réessaie.');return}
-  const ext=blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm',ts=new Date().toISOString().replace(/[:.]/g,'-');
-  const path=`nutri/raw/v${pad(cur.n)}/${ts}.${ext}`,cfg=window.CFSB_CONFIG;
-  const bt=$('send'),pb=$('upb'),bar=pb.firstElementChild;bt.disabled=true;pb.style.display='block';bar.style.width='0';
+  if(!tok)return'pas connecté : ouvre l\'appli CFSB dans Safari avec ton compte admin';
+  const ext=b.name?(b.name.split('.').pop()||'mp4').toLowerCase():b.type.includes('mp4')?'mp4':'webm',ts=new Date().toISOString().replace(/[:.]/g,'-');
+  const path=`nutri/raw/v${pad(n)}/${ts}.${ext}`,cfg=window.CFSB_CONFIG;
   const er=await new Promise(res=>{const x=new XMLHttpRequest();
     x.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/studio/'+path.split('/').map(encodeURIComponent).join('/'));
-    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');x.setRequestHeader('Content-Type',/webm/.test(blob.type)?'video/webm':'video/mp4');
-    x.upload.onprogress=e=>{if(e.lengthComputable){const p=e.loaded/e.total;bar.style.width=(p*100)+'%';bt.textContent=`Envoi… ${Math.round(p*100)} %`}};
+    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');x.setRequestHeader('Content-Type',/webm/.test(b.type)?'video/webm':/quicktime/.test(b.type)?'video/quicktime':'video/mp4');
+    if(ui)x.upload.onprogress=e=>{if(e.lengthComputable)ui(e.loaded/e.total)};
     x.onload=()=>{if(x.status>=200&&x.status<300)res(null);else{let m='erreur '+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}res(m)}};
-    x.onerror=()=>res('connexion interrompue');x.send(blob)});
-  bt.disabled=false;
-  if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise est toujours là, tu peux réessayer ou la garder sur le téléphone.');return}
-  up.add(cur.n);bt.textContent='Envoyée dans l\'appli ✓';bar.style.width='100%';
+    x.onerror=()=>res('connexion interrompue');x.send(b)});
+  if(er)return er;
+  // Vérification : le fichier doit être lisible en ligne, à la bonne taille
+  for(let k=0;k<3;k++){try{const r=await fetch(pubUrl(path)+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});const L=+r.headers.get('content-length')||0;if(r.ok&&(!L||Math.abs(L-b.size)<1024))return null}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+  return'le fichier n\'est pas arrivé en entier';
+}
+async function send(){
+  if(!blob||send.busy)return;send.busy=true;
+  const b=blob,n=cur.n,bt=$('send'),pb=$('upb'),bar=pb.firstElementChild;bt.disabled=true;bt.textContent='Envoi…';pb.style.display='block';bar.style.width='0';
+  const k=await keepLocal(n,b);
+  const er=await upload(n,b,p=>{bar.style.width=(p*100)+'%';bt.textContent=`Envoi… ${Math.round(p*100)} %`});
+  send.busy=false;bt.disabled=false;
+  if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise reste gardée sur ce téléphone : elle repartira toute seule à la prochaine ouverture du studio, ou depuis « Mes prises ».');drawTakes();return}
+  if(k)await dropLocal(k);
+  up.add(n);bt.textContent='Envoyée et vérifiée ✓';bar.style.width='100%';loadTakes();
 }
 function alertBox(t){$('rinfo').textContent=t}
-function closeReview(){$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer dans l\'appli';$('upb').style.display='none'}
+function closeReview(){if(send.busy){msg('Envoi en cours : attends la fin avant de passer à la suite.');throw 0}$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer dans l\'appli';$('upb').style.display='none'}
 
 $('go').onclick=()=>rec?stopRec():startRec();
 $('x').onclick=closeStudio;
@@ -312,7 +352,7 @@ $('fp').onclick=()=>{const r=off/fs;fs=Math.min(56,fs+2);ls.set('fs',fs);applyUI
 $('imp').onclick=()=>$('impf').click();
 $('impf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>200*1048576){msg('Fichier trop lourd ('+Math.round(f.size/1048576)+' Mo, 200 Mo max). Filme en 1080p 30 i/s, format Haute efficacité.');return}
   play(false);blob=f;t0=Date.now();const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(f);
-  $('rt').textContent=`Vidéo ${cur.n} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=cur.n<24?'':'none';$('rev').classList.add('on')};
+  $('rt').textContent=`Vidéo ${cur.n} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=cur.n<24?'':'none';$('rev').classList.add('on');send()};
 $('save').onclick=save;
 $('send').onclick=send;
 $('again').onclick=()=>{closeReview();setOff(0);applyUI()};
