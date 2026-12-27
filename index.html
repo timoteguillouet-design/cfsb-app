@@ -7393,7 +7393,7 @@ function tvStage(st,live){const sc=st.sc||'all';
  else if(sc==='wod')body=`<div class="tvg g1w">${D.wod?(D.p2?`<div class="tvcol tvright">${tvWod(D,'tvbig tvwod')}${tvP2(D)}</div>`:tvWod(D,'tvbig tvwod')):''}${tvVers(D)}</div>`;
  else if(sc==='acc')body=`<div class="tvg g1">${tvCard('Accessoire',D.acc,'','tvbig')||'<section class="tvc tvnone"><p>Pas d’accessoire.</p></section>'}</div>`;
  else if(sc==='timer')body=`<div class="tvg g2t"><section class="tvc tvtimer"><div class="tvtph" data-tvtph>Timer prêt</div><div class="tvtbig" data-tvtbig>0:00</div><div class="tvtsub" data-tvtsub>Lance le timer depuis la télécommande</div></section>${D.wod?tvWod(D,'tvwod'):''}</div>`;
- return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div>${sc==='timer'?'':tvTimeline(D,sc)}</div>`}
+ return`<div class="tvs sc-${sc.replace(':','-')}">${head}<div class="tvm">${body}</div></div>`}
 /* Ajuste la taille du texte pour que tout tienne sans dépasser */
 function tvFitOne(el){const f0=+(el.dataset.f0||parseFloat(getComputedStyle(el).fontSize));el.dataset.f0=f0;const NW=[...el.querySelectorAll('.tvwm,.tvln,.tvwh')];
  const one=()=>{let lo=8,hi=el.classList.contains("tvwbd")?Math.round(f0*6):Math.min(Math.round(f0*3.2),Math.max(f0,64)),best=lo;while(lo<=hi){const m=(lo+hi)>>1;el.style.fontSize=m+'px';if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&!NW.some(x=>x.scrollWidth>x.clientWidth+1)){best=m;lo=m+1}else hi=m-1}return best};
@@ -7442,7 +7442,7 @@ function tvOnMsg(m){if(!m)return;TVC.last=Date.now();
  if(TVM){if(m.t==='st'&&(m.scr||'salle')===TVM.key){const ch=m.st.d!==TVM.st.d||m.st.sc!==TVM.st.sc;if(ch||m.force){const same=!ch&&TVM.st.sc==='pub';Object.assign(TVM.st,m.st);TVM.at=Date.now()-(m.st.el||0)*1000;try{localStorage.setItem('cfsb-tv-'+TVM.key,JSON.stringify(TVM.st))}catch(e){}if(ch||!same)tvDraw();else tvBeat()}}
   else if(m.t==='cmd'&&(m.scr||'salle')===TVM.key)tvCmd(m.c);
   else if(m.t==='reload'){TVC.m.clear();tvLoad(true).then(tvDraw)}}
- if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};const c=TVR.st[m.scr];if(c&&m.st&&Date.now()-(TVR.tap||0)>4000&&(c.d!==m.st.d||c.sc!==m.st.sc)){c.d=m.st.d;c.sc=m.st.sc;c.at=Date.now()-(m.el||0)*1000;if(m.scr===TVR.scr)tvrDraw()}tvrLive()}}}
+ if(TVR){if(m.t==='tv'){TVR.seen[m.scr]={at:Date.now(),tm:m.tm,st:m.st,el:m.el,pv:m.pv};tvrLive()}}}
 function tvDraw(){const o=document.getElementById('tvscr');if(!o||!TVM)return;const st=TVM.st;
  if(st.sc==='pub'){const v=(S.tvVid||[]).find(x=>x.on)||(S.tvVid||[])[0];const src=v?v.url:'';if(o.dataset.pub===src&&o.querySelector('.tvpub'))return;o.dataset.pub=src}else o.dataset.pub='';
  const ck=tvCKey(st),hit=ck&&TVC.m.get(ck);const n=++TVM.fitN;
