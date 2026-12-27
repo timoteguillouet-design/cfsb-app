@@ -1,0 +1,3 @@
+Prise unique sans phrase recommencée ; silence de 4 s avant « Quand c'est dur » retiré.
+Il dit « À la box » (Whisper : « boxe ») et « les 3 premières semaines piquent un peu », corrigé.
+Encadré action reformulé sans guillemets (« dis-toi que c'est normal, que c'est le signe que ça marche ») : le guillemet ouvrant tombait seul en fin de ligne.
