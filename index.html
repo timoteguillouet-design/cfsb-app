@@ -1439,6 +1439,14 @@ html.nvon body{overflow:hidden}
 #view:has(.nch.chv){background:linear-gradient(180deg,transparent 0,#e9edf5 600px)}
 #view:has(.nch.chv) .card:not(.nch):not(.nvc) h2{display:flex;align-items:center;gap:8px}
 #view:has(.nch.chv) .card:not(.nch):not(.nvc) .btn.red,#view:has(.nch.chv) .card:not(.nch):not(.nvc) button.primary{box-shadow:0 8px 18px -8px rgb(225 38 28/.6)}
+/* 28/12 : textes en blanc dans la carte vidéo */
+.nvc .nvwt small,.nvc .nvnav small{color:#fff!important;opacity:.9}
+.nvc .nvwd,.nvc .nvwd small,.nvc .nvwd b{color:#fff!important}
+.nvc .nvwd small{opacity:.85}
+.nvc .nvwd.fut{opacity:1;background:rgba(255,255,255,.03)}
+.nvc .nvwd.on{background:rgba(255,255,255,.14);border:2px solid #f2cf6b;box-shadow:0 0 0 3px rgb(242 207 107/.18);transform:none}
+.nvc .nvwd.on i{background:rgba(255,255,255,.2)}.nvc .nvwd.on i u{background:#f2cf6b}
+.nvc .nvwd.ok{background:rgba(26,162,87,.28)}
 
 /* FIT4LEAD */
 body.ocu #tabs button[data-t=lb],body.ocu #tabs button[data-t=pr],body.ocu #tabs button[data-t=ev],body.ocu #tabs button[data-t=coach],body.ocu #socBtn,body.ocu #logBtn{display:none!important}
@@ -7784,14 +7792,14 @@ const nvTh=t=>t==='Nutrition'?'nut':'min';
 const nvDu=(k,v)=>(NVS[k]&&NVS[k].du)||v.du;
 function nvWeekNow(c){return Math.max(1,Math.min(12,Math.floor(Math.max(0,Math.round((pd(TODAY)-pd(c.start))/864e5))/7)+1))}
 function nvCard(uid,c,st,me){if(!c||!c.start)return'';nvLoad();
- if(!c.vid)return st?`<div class="card nvc nvoff"><div class="nvhd"><h2>🎬 Programme vidéo</h2></div><p class="nvdesc">55 vidéos nutrition et mindset, environ 5 par semaine pendant 12 semaines, débloquées à partir du départ du challenge (${dFr(c.start)}). Une notification part à chaque nouvelle vidéo.</p><label class="nvsw"><input type="checkbox" data-nvon="${uid}"><span></span>Activer pour ${esc(dn(uid))}</label></div>`:'';
+ if(!c.vid)return st?`<div class="card nvc nvoff"><div class="nvhd"><h2>Programme vidéo</h2></div><p class="nvdesc">55 vidéos nutrition et mindset, environ 5 par semaine pendant 12 semaines, débloquées à partir du départ du challenge (${dFr(c.start)}). Une notification part à chaque nouvelle vidéo.</p><label class="nvsw"><input type="checkbox" data-nvon="${uid}"><span></span>Activer pour ${esc(dn(uid))}</label></div>`:'';
  const W=NVW[uid]||nvWeekNow(c),cw=nvWeekNow(c),seen=Object.keys(c.nvw||{}).length,dfs=Object.keys(c.nvd||{}).length;
  const wk=Array.from({length:12},(_,i)=>{const w=i+1,ks=[2*w-1,2*w],es=typeof ELC!=='undefined'?[3*w-2,3*w-1,3*w].filter(k=>k<=ELC.length):[],tot=ks.length+es.length,vu=ks.filter(k=>(c.nvw||{})[k]).length+es.filter(k=>(c.elw||{})[k]).length,ok=vu>=tot,fut=w>cw;return`<button type="button" class="nvwd${w===W?' on':''}${ok?' ok':''}${fut?' fut':''}" data-nvw="${uid}|${w}" aria-label="Semaine ${w}"><small>Sem.</small><b>${ok?'✓':w}</b><i><u style="width:${Math.round(vu/tot*100)}%"></u></i></button>`}).join('');
  const tile=k=>{const v=NVC[k-1],x=nvState(c,k),po=NVS[k]&&NVS[k].poster,df=(c.nvd||{})[k];
   const stt=x.s==='lock'?`🔒 Disponible le ${pd(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:x.s==='soon'?'⏳ Bientôt en ligne':x.s==='seen'?'✓ Vue · revoir':'▶ Nouvelle vidéo';
   return`<div class="nvt ${nvTh(v.th)} ${x.s}"><button type="button" class="nvpl" ${x.s==='new'||x.s==='seen'?`data-nvplay="${uid}|${k}"`:'disabled'}><span class="nvpo"${po?` style="background-image:url('${esc(po)}')"`:''}><i>${x.s==='lock'?'🔒':x.s==='soon'?'⏳':'▶'}</i><em>${nvDu(k,v)} min</em></span><span class="nvtx"><small>${v.th} · vidéo ${k}</small><b>${esc(v.ti)}</b><span class="nvst">${stt}</span></span></button>
   ${x.s==='lock'?'':`<div class="nvdf"><small>Défi de la semaine</small><p>${esc(v.df)}</p>${me?nvDfBtn(uid,k,df):df?'<span class="nvdok">✓ Défi réussi</span>':''}${k===1&&me&&!st?`<button type="button" class="nvdb nvsem" data-nvsem="1">📝 Ouvrir mon semainier</button>`:''}</div>${nvQ(uid,c,'v'+k,me,st)}`}</div>`};
- return`<div class="card nvc"><div class="nvhd"><h2>🎬 Programme vidéo</h2><span>${seen+Object.keys(c.elw||{}).length}/${24+ELC.length} vues · ${dfs+Object.keys(c.eld||{}).length} défi${dfs+Object.keys(c.eld||{}).length>1?'s':''}</span></div>
+ return`<div class="card nvc"><div class="nvhd"><h2>Programme vidéo</h2><span>${seen+Object.keys(c.elw||{}).length}/${24+ELC.length} vues · ${dfs+Object.keys(c.eld||{}).length} défi${dfs+Object.keys(c.eld||{}).length>1?'s':''}</span></div>
  <div class="nvnav"><button type="button" class="nvar" data-nvw="${uid}|${Math.max(1,W-1)}" ${W<=1?'disabled':''} aria-label="Semaine précédente">‹</button><div class="nvwt"><b>Semaine ${W}</b><small>${W<=4?'Poser les bases':W<=8?'Monter en compétences':'Ancrer pour la suite'}${W===cw?' · cette semaine':''}</small></div><button type="button" class="nvar" data-nvw="${uid}|${Math.min(12,W+1)}" ${W>=12?'disabled':''} aria-label="Semaine suivante">›</button></div>
  <div class="nvwk">${wk}</div><div class="nvcar">${[2*W-1,2*W].map(k=>{const v=NVC[k-1];if(!v)return'';const x=nvState(c,k);return nvMini({th:nvTh(v.th),s:x.s,play:(x.s==='new'||x.s==='seen')?`nvplay="${uid}|${k}"`:'',po:NVS[k]&&NVS[k].poster,du:nvDu(k,v),ok:!!(c.nvw||{})[k],df:!!(c.nvd||{})[k],q:nvQn(c,'v'+k,st),lab:v.th,ti:v.ti,st:nvStt(x)})}).join('')}${typeof elSec==='function'?elSec(uid,c,st,me,W):''}</div>
  ${st?`<label class="nvsw"><input type="checkbox" data-nvon="${uid}" checked><span></span>Programme vidéo activé pour ${esc(dn(uid))}</label>`:''}</div>`}
@@ -7847,7 +7855,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const Q=Object.assign({},c.nvq);Q[key]=((Q[key])||[]).concat({by:S.session,at:new Date().toISOString(),txt});c.nvq=Q;save();ta.value='';toast(u===S.session?'Question envoyée à ton coach':'Réponse envoyée');
  const box=b.closest('.nvq');if(box){const tmp=document.createElement('div');tmp.innerHTML=nvQ(u,c,key,u===S.session,u!==S.session);box.replaceWith(tmp.firstElementChild)}});
 /* Coach : badge des questions en attente sur la carte Programme vidéo */
-{const _nc=nvCard;nvCard=function(uid,c,st,me){let h=_nc(uid,c,st,me);try{const n=st?nvQPending(c):0;if(n)h=h.replace('<div class="nvhd"><h2>🎬 Programme vidéo</h2>',`<div class="nvhd"><h2>🎬 Programme vidéo</h2><span class="nvqb">💬 ${n} question${n>1?'s':''} à répondre</span>`)}catch(e){}return h}}
+{const _nc=nvCard;nvCard=function(uid,c,st,me){let h=_nc(uid,c,st,me);try{const n=st?nvQPending(c):0;if(n)h=h.replace('<div class="nvhd"><h2>Programme vidéo</h2>',`<div class="nvhd"><h2>Programme vidéo</h2><span class="nvqb">💬 ${n} question${n>1?'s':''} à répondre</span>`)}catch(e){}return h}}
 
 /* Carrousel : vignette verticale, le défi et les questions s'ouvrent dans le lecteur (Timoté, 27/12) */
 function nvMini(o){return`<button type="button" class="nvmi ${o.th} ${o.s}" ${o.play?`data-${o.play}`:'disabled'}><span class="nvmp"${o.po?` style="background-image:url('${esc(o.po)}')"`:''}><i>${o.s==='lock'?'🔒':o.s==='soon'?'⏳':'▶'}</i><em>${o.du} min</em>${o.ok?'<u>✓ Vue</u>':''}${o.df?'<s>🏆 Défi</s>':''}${o.q?`<q>💬 ${o.q}</q>`:''}</span><small>${esc(o.lab)}</small><b>${esc(o.ti)}</b><span class="nvms">${o.st}</span></button>`}
