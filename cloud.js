@@ -616,7 +616,7 @@
     const typ = /\.mov$/i.test(file.name) ? 'video/quicktime' : /\.webm$/i.test(file.name) ? 'video/webm' : 'video/mp4';
     const b64 = v => btoa(unescape(encodeURIComponent(v)));
     const H = { Authorization: 'Bearer ' + tok, apikey: cfg.key, 'Tus-Resumable': '1.0.0' };
-    let r = await fetch(base, { method: 'POST', headers: Object.assign({}, H, { 'Upload-Length': String(file.size), 'x-upsert': 'true',
+    let r = await fetch(base, { method: 'POST', headers: Object.assign({}, H, { 'Upload-Length': String(file.size), 'x-upsert': path.startsWith('ecran/') ? 'false' : 'true',
       'Upload-Metadata': 'bucketName ' + b64('studio') + ',objectName ' + b64(path) + ',contentType ' + b64(typ) + ',cacheControl ' + b64('3600') }) });
     if (r.status !== 201) { let m = 'erreur ' + r.status; try { m = (await r.text()) || m; } catch (e) {} return m; }
     let loc = r.headers.get('Location'); if (!loc) return 'pas d’adresse d’envoi';
