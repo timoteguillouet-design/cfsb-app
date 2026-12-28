@@ -1417,6 +1417,28 @@ html.nvon body{overflow:hidden}
 .nvwd.fut{opacity:.45}
 .nvwd.ok{background:#e9f8ef;border-color:#9fd9b6;color:#137a3f}
 .nvwd.on{background:var(--blue);border-color:var(--blue);color:#fff;opacity:1;transform:scale(1.06);box-shadow:0 6px 16px rgba(18,40,90,.28)}.nvwd.on small{opacity:.8}.nvwd.on i{background:rgba(255,255,255,.25)}.nvwd.on i u{background:#fff}
+/* ===== Challenge : design sombre assorti à la carte « Mon challenge » (28/12) ===== */
+.nvc{position:relative;overflow:hidden;isolation:isolate;border:0!important;color:#fff;background:radial-gradient(90% 50% at 0% 0%,rgb(240 180 60/.22) 0%,transparent 60%),radial-gradient(80% 50% at 100% 100%,rgb(225 38 28/.28) 0%,transparent 65%),linear-gradient(160deg,#1c2b4d 0%,#0f1b33 55%,#090f1f 100%)!important;box-shadow:0 18px 36px -16px rgb(9 15 31/.75)!important}
+.nvc h2{color:#fff}.nvc .nvhd span{color:#e9c46a}
+.nvc .nvnav b,.nvc .nvwt b{color:#fff}.nvc .nvnav small,.nvc .nvwt small,.nvc .nvnav span{color:rgba(255,255,255,.65)}
+.nvc .nvar{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}.nvc .nvar:disabled{opacity:.3}
+.nvc .nvwd{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff}
+.nvc .nvwd i{background:rgba(255,255,255,.15)}
+.nvc .nvwd.ok{background:rgba(26,162,87,.22);border-color:rgba(46,204,113,.55);color:#7ee2a8}.nvc .nvwd.ok i u{background:#2ecc71}
+.nvc .nvwd.on{background:linear-gradient(160deg,#f2cf6b,#c8952e);border-color:#f2cf6b;color:#1a1306;box-shadow:0 8px 20px rgb(232 180 60/.35)}.nvc .nvwd.on i{background:rgba(0,0,0,.18)}.nvc .nvwd.on i u{background:#1a1306}
+.nvc .nvwd.fut{opacity:.4}
+.nvc .nvmi b{color:#fff}.nvc .nvms{color:rgba(255,255,255,.6)}.nvc .nvmi.new .nvms{color:#ff6b5e}
+.nvc .nvmi small{color:#f2b84b}.nvc .nvmi.min small{color:#6cc4f5}
+.nvc .nvmp{box-shadow:0 10px 24px -10px rgb(0 0 0/.7);outline:1px solid rgba(255,255,255,.08)}
+.nvc .nvsw{color:#fff;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}.nvc .nvsw span{background:rgba(255,255,255,.25)}.nvc .nvsw input:checked+span{background:#1aa257}
+.nvc .nvdesc,.nvc p{color:rgba(255,255,255,.75)}
+/* autres cartes du challenge : plus de relief et une touche de couleur */
+#view:has(.nch.chv) .card:not(.nch):not(.nvc){border:0!important;border-radius:22px;box-shadow:0 12px 30px -14px rgb(15 27 51/.35)!important;position:relative;overflow:hidden}
+#view:has(.nch.chv) .card:not(.nch):not(.nvc)::before{content:'';position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,#1c2b4d,#c8952e 55%,#e1261c)}
+#view:has(.nch.chv) .card:not(.nch):not(.nvc)>h2:first-child,#view:has(.nch.chv) .card:not(.nch):not(.nvc) .chh h2{color:#0f1b33}
+#view:has(.nch.chv){background:linear-gradient(180deg,transparent 0,#e9edf5 600px)}
+#view:has(.nch.chv) .card:not(.nch):not(.nvc) h2{display:flex;align-items:center;gap:8px}
+#view:has(.nch.chv) .card:not(.nch):not(.nvc) .btn.red,#view:has(.nch.chv) .card:not(.nch):not(.nvc) button.primary{box-shadow:0 8px 18px -8px rgb(225 38 28/.6)}
 
 /* FIT4LEAD */
 body.ocu #tabs button[data-t=lb],body.ocu #tabs button[data-t=pr],body.ocu #tabs button[data-t=ev],body.ocu #tabs button[data-t=coach],body.ocu #socBtn,body.ocu #logBtn{display:none!important}
