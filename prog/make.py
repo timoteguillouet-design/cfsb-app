@@ -72,7 +72,7 @@ P["2026-12-26"]=W("Turkish Get-up × DB","fortime","time",
 P["2026-12-25"]=None
 P["2026-12-27"]=None
 P["2026-12-28"]=W("Scaredy O’Connor","fortime","time",
- "3 rounds for time\n15 thrusters (29/43 kg)\n15 pull-ups\n800/1 000 m BikeErg ou 400/500 m Row\n\nScore : temps total",
+ "3 rounds for time\n15 thrusters (30/42,5 kg)\n15 pull-ups\n800/1 000 m BikeErg ou 400/500 m Row\n\nScore : temps total",
  stim="10–15 min. Thrusters légers en 1–2 séries, pull-ups en 3 séries maximum avec pauses courtes. Machine en moins de 2 min 20. Dépasser légèrement son rythme habituel en gardant la technique.",
  vers="Scaling : charge · reps de pull-ups · distance machine. Première série de thrusters enchaînée.",
  coach="LOGISTIQUE : 9 BikeErg + 9 rameurs, chacun garde sa machine.\nWARM UP 0–11 : 2 séries · 45 s BikeErg ou Row facile/modéré · PVC 5 reps deadlift / clean / front squat / press / good morning. Mobilité : Spiderman stretches + PVC pass-throughs.\nSKILL KIPPING PULL-UP 11–29 : en binômes, 2 passages par étape de 5–8 reps · active hang → kip swings → kip + pull-up → cycling.\nSKILL THRUSTER : 5 reps + 3 seul · front squat → push press → thruster → thrusters cyclés.\nBUILD-UP : every 1:30 × 3 · 5 thrusters vers la charge WOD.\nPRACTICE ROUND 27–29 : 5 thrusters · 5 pull-ups adaptés · 200/250 m BikeErg ou 100/125 m Row.",
