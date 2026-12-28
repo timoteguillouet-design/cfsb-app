@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mise en ligne des vidéos · CFSB</title>
+<script src="/supabase.js"></script><script src="/config.js"></script>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f1b33;color:#fff}
+.w{max-width:520px;margin:0 auto;padding:28px 20px}
+h1{font-size:24px;margin:0 0 6px}p{color:#c9d3e6;line-height:1.5}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:#e1261c;color:#fff;font-size:17px;font-weight:800;margin-top:14px}
+button:disabled{opacity:.5}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #33456b;background:#16264a;color:#fff;font-size:16px;margin-top:10px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #22345a;font-size:15px}
+.ok{color:#4ade80}.err{color:#ff7a70}.bar{height:8px;border-radius:8px;background:#22345a;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#4ade80}
+a{color:#f2cf6b}
+</style></head><body><div class="w">
+<h1>📤 Mise en ligne des vidéos</h1>
+<p id="intro">Cette page met en ligne les vidéos que Claude vient de remonter. Garde-la ouverte jusqu’à la fin, en Wi-Fi de préférence.</p>
+<div id="login" style="display:none"><p>Connecte-toi avec ton compte admin : tu reçois un code par mail.</p>
+<input id="em" type="email" placeholder="Adresse mail" autocomplete="email"><button id="snd">Recevoir le code</button>
+<input id="cd" inputmode="numeric" placeholder="Code reçu" style="display:none"><button id="vfy" style="display:none">Valider</button></div>
+<div id="main" style="display:none"><div id="list"></div><div class="bar"><i id="pb"></i></div><button id="go">Mettre en ligne</button><p id="st"></p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),C=window.CFSB_CONFIG;
+const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cfsb-auth'}});
+let M=[];
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('login').style.display='block';return}
+  try{M=await fetch('/tmpup/manifest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){M=[]}
+  if(!M.length){$('intro').textContent='Rien à mettre en ligne pour le moment.';return}
+  $('list').innerHTML=M.map(x=>`<div class="row"><span>${x.label||x.dst}</span><span id="s_${x.f}">en attente</span></div>`).join('');
+  $('main').style.display='block';
+}
+$('snd').onclick=async()=>{const e=$('em').value.trim();if(!e)return;const {error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}});if(error){alert('Erreur : '+error.message);return}$('cd').style.display=$('vfy').style.display='block'};
+$('vfy').onclick=async()=>{const {error}=await sb.auth.verifyOtp({email:$('em').value.trim(),token:$('cd').value.trim(),type:'email'});if(error){alert('Code incorrect');return}$('login').style.display='none';start()};
+$('go').onclick=async()=>{
+  $('go').disabled=true;let done=0,bad=0;
+  try{await navigator.wakeLock.request('screen')}catch(e){}
+  for(const x of M){
+    const s=$('s_'+x.f);s.textContent='envoi…';s.className='';
+    try{
+      const blob=await fetch('/tmpup/'+x.f,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.blob()});
+      const {data:{session}}=await sb.auth.getSession();
+      const r=await fetch(C.url+'/storage/v1/object/studio/'+x.dst,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:C.key,'x-upsert':'true','Content-Type':x.type||'video/mp4','cache-control':'max-age=300'},body:blob});
+      if(!r.ok)throw await r.text();
+      s.textContent='✓ en ligne';s.className='ok';done++;
+    }catch(e){s.textContent='erreur';s.className='err';bad++;console.warn(e)}
+    $('pb').style.width=Math.round((done+bad)/M.length*100)+'%';
+  }
+  $('st').innerHTML=bad?`${done} vidéos en ligne, ${bad} en erreur. Relance la page pour réessayer.`:`C’est fini : ${done} vidéos en ligne. Tu peux le dire à Claude.`;
+  $('go').disabled=bad===0;if(bad)$('go').disabled=false;
+};
+start();
+</script></body></html>
