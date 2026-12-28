@@ -633,6 +633,7 @@
     }
     return null;
   }
+  CL.stDel = async path => { const { error } = await sb.storage.from('studio').remove([path]); if (error) { console.warn('stDel', error); return error.message || 'erreur'; } return null; };
   CL.stList = async () => {
     const out = [];
     const { data: dirs, error } = await sb.storage.from('studio').list('raw', { limit: 1000 });
