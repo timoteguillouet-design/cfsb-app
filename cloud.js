@@ -599,6 +599,7 @@
   CL.stUpP = async (path, file, onProg) => {
     const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token;
     if (!tok) return 'non connecté';
+    if (file.size > 20 * 1048576) return tusUp(path, file, onProg, tok);
     return new Promise(res => {
       const x = new XMLHttpRequest();
       x.open('POST', cfg.url.replace(/\/$/, '') + '/storage/v1/object/studio/' + path.split('/').map(encodeURIComponent).join('/'));
@@ -609,6 +610,29 @@
       x.onerror = () => res('connexion interrompue'); x.send(file);
     });
   };
+  // Gros fichiers : envoi par morceaux de 6 Mo (protocole TUS de Supabase), reprend en cas de coupure (28/12)
+  async function tusUp(path, file, onProg, tok) {
+    const base = cfg.url.replace(/\/$/, '') + '/storage/v1/upload/resumable', CH = 6 * 1024 * 1024;
+    const typ = /\.mov$/i.test(file.name) ? 'video/quicktime' : /\.webm$/i.test(file.name) ? 'video/webm' : 'video/mp4';
+    const b64 = v => btoa(unescape(encodeURIComponent(v)));
+    const H = { Authorization: 'Bearer ' + tok, apikey: cfg.key, 'Tus-Resumable': '1.0.0' };
+    let r = await fetch(base, { method: 'POST', headers: Object.assign({}, H, { 'Upload-Length': String(file.size), 'x-upsert': 'true',
+      'Upload-Metadata': 'bucketName ' + b64('studio') + ',objectName ' + b64(path) + ',contentType ' + b64(typ) + ',cacheControl ' + b64('3600') }) });
+    if (r.status !== 201) { let m = 'erreur ' + r.status; try { m = (await r.text()) || m; } catch (e) {} return m; }
+    let loc = r.headers.get('Location'); if (!loc) return 'pas d’adresse d’envoi';
+    if (loc.startsWith('/')) loc = cfg.url.replace(/\/$/, '') + loc;
+    let off = 0, tries = 0;
+    while (off < file.size) {
+      const chunk = file.slice(off, Math.min(off + CH, file.size));
+      try {
+        r = await fetch(loc, { method: 'PATCH', headers: Object.assign({}, H, { 'Upload-Offset': String(off), 'Content-Type': 'application/offset+octet-stream' }), body: chunk });
+        if (r.status === 204) { off = +r.headers.get('Upload-Offset') || off + chunk.size; tries = 0; if (onProg) onProg(off / file.size); continue; }
+        if (r.status === 409) { const h = await fetch(loc, { method: 'HEAD', headers: H }); off = +h.headers.get('Upload-Offset') || off; continue; }
+        let m = 'erreur ' + r.status; try { m = (await r.text()) || m; } catch (e) {} if (++tries > 3) return m;
+      } catch (e) { if (++tries > 5) return 'connexion interrompue'; await new Promise(z => setTimeout(z, 1500 * tries)); try { const h = await fetch(loc, { method: 'HEAD', headers: H }); off = +h.headers.get('Upload-Offset') || off; } catch (_) {} }
+    }
+    return null;
+  }
   CL.stList = async () => {
     const out = [];
     const { data: dirs, error } = await sb.storage.from('studio').list('raw', { limit: 1000 });
