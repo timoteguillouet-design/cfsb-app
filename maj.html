@@ -38,8 +38,10 @@ async function dumpRaws(){const st=sb.storage.from('studio');const {data:dirs}=a
   const D=dirs.filter(d=>!d.id).map(d=>d.name);
   for(let i=0;i<D.length;i+=8){await Promise.all(D.slice(i,i+8).map(async n=>{const {data:f}=await st.list('raw/'+n,{limit:100});if(f&&f.length)out[n]=f.filter(x=>x.id).map(x=>({f:x.name,at:x.created_at,size:(x.metadata||{}).size||0}))}))}
   const {data:{session}}=await sb.auth.getSession();
-  await fetch(C.url+'/storage/v1/object/studio/mob/raws.json',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:C.key,'x-upsert':'true','Content-Type':'application/json','cache-control':'no-cache'},body:JSON.stringify({at:new Date().toISOString(),raws:out})});
-  const p=document.createElement('p');p.className='ok';p.textContent='✓ Liste des prises du studio envoyée à Claude ('+Object.keys(out).length+' exercices).';document.querySelector('.w').appendChild(p)}
+  const body=JSON.stringify({at:new Date().toISOString(),raws:out});let ok=false,msg='';
+  /* le compartiment n'accepte que des types vidéo : on étiquette le fichier comme tel */
+  for(const dst of ['mob/raws.json','raw/zz-liste/raws.json']){const r=await fetch(C.url+'/storage/v1/object/studio/'+dst,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:C.key,'x-upsert':'true','Content-Type':'video/mp4','cache-control':'no-cache'},body});if(r.ok){ok=true;break}msg=await r.text()}
+  const p=document.createElement('p');p.className=ok?'ok':'err';p.textContent=ok?'✓ Liste des prises du studio envoyée à Claude ('+Object.keys(out).length+' exercices).':'⚠️ Envoi de la liste impossible : '+msg.slice(0,140);document.querySelector('.w').appendChild(p)}
 $('snd').onclick=async()=>{const e=$('em').value.trim();if(!e)return;const {error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}});if(error){alert('Erreur : '+error.message);return}$('cd').style.display=$('vfy').style.display='block'};
 $('vfy').onclick=async()=>{const {error}=await sb.auth.verifyOtp({email:$('em').value.trim(),token:$('cd').value.trim(),type:'email'});if(error){alert('Code incorrect');return}$('login').style.display='none';start()};
 $('go').onclick=async()=>{
