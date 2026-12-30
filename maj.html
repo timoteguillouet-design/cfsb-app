@@ -27,12 +27,12 @@ let M=[];
 async function start(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('login').style.display='block';return}
-  try{await dumpRaws()}catch(e){console.warn(e)}
   try{M=await fetch('/tmpup/manifest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){M=[]}
   if(!M.length){$('intro').textContent='Rien à mettre en ligne pour le moment.';return}
   $('list').innerHTML=M.map(x=>`<div class="row"><span>${x.label||x.dst}</span><span id="s_${x.f}">en attente</span></div>`).join('');
   $('main').style.display='block';
 }
+async function boot(){await start();const {data:{session}}=await sb.auth.getSession();if(session&&!M.length)dumpRaws().catch(e=>console.warn(e))}
 /* Liste des prises du studio tournage (dossier raw/), publiée pour que Claude puisse les monter */
 async function dumpRaws(){const st=sb.storage.from('studio');const {data:dirs}=await st.list('raw',{limit:2000});if(!dirs)return;const out={};
   const D=dirs.filter(d=>!d.id).map(d=>d.name);
@@ -43,7 +43,7 @@ async function dumpRaws(){const st=sb.storage.from('studio');const {data:dirs}=a
   for(const dst of ['mob/raws.json','raw/zz-liste/raws.json']){const r=await fetch(C.url+'/storage/v1/object/studio/'+dst,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:C.key,'x-upsert':'true','Content-Type':'video/mp4','cache-control':'no-cache'},body});if(r.ok){ok=true;break}msg=await r.text()}
   const p=document.createElement('p');p.className=ok?'ok':'err';p.textContent=ok?'✓ Liste des prises du studio envoyée à Claude ('+Object.keys(out).length+' exercices).':'⚠️ Envoi de la liste impossible : '+msg.slice(0,140);document.querySelector('.w').appendChild(p)}
 $('snd').onclick=async()=>{const e=$('em').value.trim();if(!e)return;const {error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}});if(error){alert('Erreur : '+error.message);return}$('cd').style.display=$('vfy').style.display='block'};
-$('vfy').onclick=async()=>{const {error}=await sb.auth.verifyOtp({email:$('em').value.trim(),token:$('cd').value.trim(),type:'email'});if(error){alert('Code incorrect');return}$('login').style.display='none';start()};
+$('vfy').onclick=async()=>{const {error}=await sb.auth.verifyOtp({email:$('em').value.trim(),token:$('cd').value.trim(),type:'email'});if(error){alert('Code incorrect');return}$('login').style.display='none';boot()};
 $('go').onclick=async()=>{
   $('go').disabled=true;let done=0,bad=0;
   try{await navigator.wakeLock.request('screen')}catch(e){}
@@ -61,5 +61,5 @@ $('go').onclick=async()=>{
   $('st').innerHTML=bad?`${done} vidéos en ligne, ${bad} en erreur. Relance la page pour réessayer.`:`C’est fini : ${done} vidéos en ligne. Tu peux le dire à Claude.`;
   $('go').disabled=bad===0;if(bad)$('go').disabled=false;
 };
-start();
+boot();
 </script></body></html>
