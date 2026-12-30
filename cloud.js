@@ -644,7 +644,7 @@
   CL.stTakes = async (slug) => {
     const { data, error } = await sb.storage.from('studio').list('raw/' + slug, { limit: 50, sortBy: { column: 'created_at', order: 'desc' } });
     if (error || !data) return [];
-    return data.filter(f => f.id).map(f => ({ at: f.created_at, size: (f.metadata || {}).size || 0, url: sb.storage.from('studio').getPublicUrl('raw/' + slug + '/' + f.name).data.publicUrl }));
+    return data.filter(f => f.id).map(f => ({ path: 'raw/' + slug + '/' + f.name, at: f.created_at, size: (f.metadata || {}).size || 0, url: sb.storage.from('studio').getPublicUrl('raw/' + slug + '/' + f.name).data.publicUrl }));
   };
   CL.stChan = (onMsg) => {
     const ch = sb.channel('studio-' + uid(), { config: { broadcast: { self: false, ack: false } } });
