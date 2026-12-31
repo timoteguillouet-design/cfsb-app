@@ -1,8 +1,8 @@
 {
  "source": "https://docs.google.com/document/d/1PeR7pes12crdN-O0X-VYJWL9_-_Q04cOrYq1YQkdMTM",
- "updated": "2026-12-24",
+ "updated": "2026-12-31",
  "from": "2026-12-14",
- "to": "2027-01-17",
+ "to": "2027-01-24",
  "wods": {
   "2026-12-14": {
    "fmt": "fortime",
@@ -664,7 +664,85 @@
     }
    ]
   },
-  "2027-01-17": null
+  "2027-01-17": null,
+  "2027-01-18": {
+   "fmt": "fortime",
+   "title": "Hang Clean & Burpees",
+   "type": "time",
+   "cap": "10 min",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "For time · cap 10\n9-15-21\nHang squat cleans (29/43 kg)\nBar-facing burpees\n\nScore : temps total"
+    }
+   ]
+  },
+  "2027-01-19": {
+   "fmt": "fortime",
+   "title": "Knees-to-Elbows & Barbell",
+   "type": "time",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "For time\n21 knees-to-elbows\n15 front squats\n9 thrusters\n15 front squats\n21 knees-to-elbows\nBarre : 56/84 kg\n\nScore : temps total"
+    }
+   ]
+  },
+  "2027-01-20": {
+   "fmt": "fortime",
+   "title": "Erg, Ring Dip & Deadlift",
+   "type": "time",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "3 rounds for time\n400/500 m Row ou 800/1 000 m BikeErg\n25 ring dips\n10 deadlifts (102/143 kg)\n\nScore : temps total"
+    }
+   ]
+  },
+  "2027-01-21": {
+   "fmt": "fortime",
+   "title": "Double-Under, Pistol & Carry",
+   "type": "time",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "Team of 2 · 4 rounds for time\n40 box jumps à partager\n30 goblet squats synchro (15/22,5 kg)\n15 pull-ups synchro\n\nScore : temps de l’équipe"
+    }
+   ]
+  },
+  "2027-01-22": {
+   "fmt": "amrap",
+   "title": "Partner Open 13.1",
+   "type": "reps",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "AMRAP 17 with a partner, à partager\n40 burpees to target (20 synchro / 20 à partager)\n30 snatches (20/35 kg)\n30 burpees to target (15/15)\n30 snatches (35/60 kg)\n20 burpees to target (10/10)\n30 snatches (40/70 kg)\n10 burpees to target (5/5)\nMax snatches (52,5/82,5 kg)\n\nScore : total de reps du binôme"
+    }
+   ]
+  },
+  "2027-01-23": {
+   "fmt": "emom",
+   "title": "Death by Clean & Jerk",
+   "type": "rounds",
+   "cap": "",
+   "parts": [
+    {
+     "n": "WOD",
+     "t": "Every 2:00 until failure · 10 tours max\n9/12 cal Row ou BikeErg\n1 clean and jerk (43/61 kg)\n+1 clean and jerk à chaque tour\nArrêt au premier intervalle non terminé\n\nScore : tours complétés + reps du tour manqué"
+    }
+   ],
+   "timer": {
+    "type": "emom",
+    "every": 120,
+    "rounds": 10
+   }
+  },
+  "2027-01-24": null
  },
  "force": [
   {
