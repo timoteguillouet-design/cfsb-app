@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14152a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Studio CFSB · Prise de muscle</title>
+<link rel="icon" href="/icon-180.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/studio-manifest.json">
+<meta name="apple-mobile-web-app-title" content="Studio Muscle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14152a;--card:#1e2038;--line:#2c2f4d;--ink:#f3f3f7;--mut:#9a9cb6;--red:#e8232f;--nut:#ffb020;--min:#5fd3f3;--ok:#3ddc84;--fs:30px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="/supabase.js"></script>
+<script src="/config.js"></script>
+</head>
+<body>
+<style>
+#home{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;border-radius:12px}
+.top h1{font:800 34px/1 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.01em;text-transform:uppercase}
+.top p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.prog{margin:18px 0 6px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);border-radius:6px;transition:width .4s}
+.progt{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.progt b{color:var(--ink)}
+.tip{margin:16px 0 8px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:#c9cbe0}
+.tip b{color:var(--ink)}
+h2{font:800 22px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:26px 0 10px;color:var(--mut)}
+h2 span{color:var(--ink)}
+.v{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:64px}
+.v:active{transform:scale(.99)}
+.num{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font:800 20px 'Barlow Condensed',sans-serif;background:#2a2c48}
+.v.n .num{color:var(--nut)}.v.m .num{color:var(--min)}
+.vt{flex:1}
+.vt b{display:block;font-weight:700;line-height:1.25}
+.vt small{color:var(--mut);font-size:13px}
+.vt small em{font-style:normal;font-weight:700}
+.v.n small em{color:var(--nut)}.v.m small em{color:var(--min)}
+.st{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent}
+.v.done .st{background:var(--ok);border-color:var(--ok);color:#06210f}
+.v.up .st{background:var(--min);border-color:var(--min);color:#04202a}
+#auth{border-color:var(--red)}
+.upb{width:100%;max-width:420px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:none}
+.upb i{display:block;height:100%;width:0;background:var(--min)}
+.acct{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.acct .vt small{display:block}
+.acct button{flex:none;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#2a2c48;color:#fff;font:700 13px Barlow,sans-serif}
+.acct input{flex:1;min-width:0;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#14152a;color:#fff;padding:0 10px;font:600 16px Barlow,sans-serif}
+.acct form{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+#takes h2 small{font-weight:600;color:var(--mut);font-size:13px;text-transform:none;letter-spacing:0}
+.tk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.tk .vt b{font-size:15px}
+.tk a,.tk button{flex:none;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#2a2c48;color:#fff;font:700 13px Barlow,sans-serif;display:grid;place-items:center;text-decoration:none}
+.tk .pend{color:#ffd36b}
+</style>
+<main id="home">
+  <div class="top">
+    <img src="/icon-180.png" alt="">
+    <div><h1>Studio Prise de muscle</h1><p>Programme 16 semaines · 36 vidéos</p></div>
+  </div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div class="progt"><span><b id="pdone">0</b> / <span id="ptot">24</span> vidéos tournées</span><span id="pmin"></span></div>
+  <div class="tip"><b>Avant de tourner :</b> téléphone en portrait, sur pied, objectif à hauteur des yeux. Le texte défile en haut de l'écran, juste sous la caméra : en le lisant, tu regardes presque l'objectif.</div>
+  <div class="tip" id="pwa" style="display:none"><b>Pour filmer en plein écran, en portrait comme en paysage :</b> dans Safari, touche Partager puis « Sur l'écran d'accueil ». Ouvre ensuite le Studio depuis son icône : la barre d'adresse disparaît.</div>
+  <div class="tip" id="auth" style="display:none"></div>
+  <div class="acct" id="acct"></div>
+  <div id="takes"></div>
+  <div id="list"></div>
+</main>
+
+<style>
+#studio{position:fixed;inset:0;background:#000;display:none;overflow:hidden;touch-action:none}
+#studio.on{display:block}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+#studio.nocam #cam{display:none}
+#tp{position:absolute;left:0;right:0;top:0;height:46%;padding-top:env(safe-area-inset-top);background:linear-gradient(#000e 0%,#000d 70%,#0000 100%);overflow:hidden}
+#studio.nocam #tp{height:calc(100% - 120px - env(safe-area-inset-bottom));background:#000}
+#tx{position:absolute;left:0;right:0;top:0;padding:0 22px;will-change:transform;font:600 var(--fs)/1.38 Barlow,system-ui,sans-serif;color:#fff}
+#tx p{margin:0 0 .75em}
+#tx .lab{display:inline-block;font:800 .5em/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:.35em .55em;border-radius:6px;margin:.4em 0 .5em;background:#fff2;color:#ddd}
+#tx .lab.d{background:var(--red);color:#fff}
+#tx .pt::before{content:'• ';color:var(--red)}
+#tx .cue{color:#ffd36b;font-style:italic;font-size:.72em}
+#tx .cue::before{content:'À faire · ';font-weight:700;font-style:normal}
+#tx .ttl{font:800 .62em/1.2 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#aaa;margin-bottom:.9em}
+#tx .end{color:#888;font-size:.6em;text-align:center;padding:1em 0 60vh}
+#mark{position:absolute;left:4px;top:calc(env(safe-area-inset-top) + 14%);width:0;height:0;border:9px solid transparent;border-left:12px solid var(--red);pointer-events:none}
+#hud{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:8px;align-items:center;z-index:3}
+#rec{display:none;align-items:center;gap:6px;background:#000a;padding:6px 10px;border-radius:20px;font:700 15px Barlow;color:#fff}
+#rec::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+#studio.recording #rec{display:flex}
+@keyframes bl{50%{opacity:.25}}
+#paused{display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#000c;padding:8px 14px;border-radius:20px;font-size:14px;color:#fff;pointer-events:none}
+#studio.ispaused #paused{display:block}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}
+.cb{width:48px;height:48px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font:700 17px Barlow;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.grp{display:flex;align-items:center;gap:4px;background:#ffffff1a;border-radius:26px;padding:3px}
+.grp .cb{width:42px;height:42px;background:none}
+.grp span{font:700 14px Barlow;color:#fff;min-width:34px;text-align:center}
+#go{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:none;display:grid;place-items:center;flex:none}
+#go i{display:block;width:58px;height:58px;border-radius:50%;background:var(--red);transition:all .2s}
+#studio.recording #go i{width:28px;height:28px;border-radius:7px}
+#side{position:absolute;right:12px;bottom:calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:3}
+#side .cb{font-size:12px;line-height:1.05;text-align:center;width:56px;height:56px}
+#studio.recording #side,#studio.recording #x{visibility:hidden}
+#cd{display:none;position:absolute;inset:0;place-items:center;font:800 160px 'Barlow Condensed';color:#fff;text-shadow:0 4px 30px #000;z-index:4;pointer-events:none}
+#cd.on{display:grid}
+#msg{display:none;position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#1e2038;border-radius:16px;padding:16px;font-size:15px;z-index:5;text-align:center}
+#msg.on{display:block}
+#rev{position:fixed;inset:0;background:#0b0c18f5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:10}
+#rev.on{display:flex}
+#rev video{max-height:58vh;max-width:100%;border-radius:16px;background:#000}
+#rev h3{margin:0;font:800 24px 'Barlow Condensed';text-transform:uppercase}
+#rev p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:420px}
+.bt{flex:1 1 140px;min-height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;padding:0 14px}
+#ed{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:8}
+#ed.on{display:flex}
+.edin{flex:1;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;max-width:760px;width:100%;margin:0 auto}
+.edtop{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.edtop small{color:var(--mut);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.edtop h3{margin:0;font:800 24px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.rx2{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px}
+.edh{color:var(--mut);font-size:14px;margin:6px 0 14px}
+.edb{margin:0 0 12px}
+.edb label{display:block;font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.edb label.d{color:var(--red)}.edb label.c{color:#ffd36b}
+.edb textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 17px/1.45 Barlow,sans-serif;resize:none;overflow:hidden}
+.edb textarea.mod{border-color:var(--nut)}
+#edfin video,#edtk video{width:100%;max-height:46vh;border-radius:14px;background:#000;margin:4px 0 8px}
+#edtk .tk{margin-bottom:12px}
+.tk .del{color:#ff8a8a}
+.edst{font-size:13px;color:var(--ok);margin:-6px 0 10px;min-height:18px}
+.edbar{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
+#rev{overflow-y:auto;justify-content:safe center}
+@media (orientation:landscape){#rev{display:none;flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px 16px;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}#rev.on{display:flex}#rev h3,#rev>p,#rev .upb{flex:0 0 100%;max-width:none;text-align:center}#rev h3{font-size:20px}#rev video{max-height:62vh!important;max-width:48vw}#rev .btns{flex:1 1 300px;max-width:420px}#rev .bt{min-height:42px;flex-basis:45%}#rev .rx{top:calc(8px + env(safe-area-inset-top))}#rev h3{order:0}#rev>p.edh{order:1;font-size:13px}#rev video{order:2}#rev .btns{order:3}#rinfo{order:4}#rev .upb{order:5}}
+@media (orientation:landscape){#tp{left:14%;right:14%;height:40%}#studio.nocam #tp{left:0;right:0}#side{bottom:calc(96px + env(safe-area-inset-bottom))}#rev video{max-height:52vh}}
+.rx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#ffffff22;color:#fff;font:700 18px Barlow;border:0}
+.bt.p{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<section id="studio">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="tp"><div id="tx"></div><div id="mark"></div></div>
+  <div id="hud"><div id="rec">00:00</div></div>
+  <div id="paused">En pause · glisse pour te replacer</div>
+  <div id="side">
+    <button class="cb" id="rehearse">Lire<br>sans<br>filmer</button>
+    <button class="cb" id="restart">Début</button>
+    <button class="cb" id="mode">Texte<br>seul</button>
+    <button class="cb" id="imp">Impor-<br>ter</button><input type="file" id="impf" accept="video/*" hidden>
+  </div>
+  <div id="bar">
+    <button class="cb" id="x" aria-label="Retour">✕</button>
+    <div class="grp" aria-label="Vitesse"><button class="cb" id="sm">−</button><span id="sv">40</span><button class="cb" id="sp">+</button></div>
+    <button id="go" aria-label="Enregistrer"><i></i></button>
+    <div class="grp" aria-label="Taille du texte"><button class="cb" id="fm">A−</button><button class="cb" id="fp">A+</button></div>
+  </div>
+  <div id="cd"></div>
+  <div id="msg"></div>
+</section>
+
+<section id="ed">
+  <div class="edin">
+    <div class="edtop"><button class="rx2" id="edx" aria-label="Retour">←</button><div><small id="edk"></small><h3 id="edt"></h3></div></div>
+    <p class="edh">Relis et modifie le texte si tu veux, puis « Enregistrer le texte » : c'est cette version qui défile au tournage et qui sert aux sous-titres, sur tous tes appareils.</p>
+    <div class="edst" id="edst"></div>
+    <div id="edfin"></div>
+    <div id="edtk"></div>
+    <div id="edl"></div>
+  </div>
+  <div class="edbar"><button class="bt" id="edr">Texte d'origine</button><button class="bt" id="edsv">Enregistrer le texte</button><button class="bt p" id="edgo">Tourner</button></div>
+</section>
+
+<section id="rev">
+  <button class="rx" id="rclose" aria-label="Fermer">✕</button>
+  <h3 id="rt">Prise terminée</h3>
+  <p class="edh" style="margin:0;text-align:center">Relis ta prise. Si elle te convient, envoie-la pour le montage. Sinon, refais-la : elle ne sera pas gardée.</p>
+  <video id="rv" controls playsinline></video>
+  <p id="rinfo"></p>
+  <div class="upb" id="upb"><i></i></div>
+  <div class="btns">
+    <button class="bt p" id="send">Envoyer pour le montage</button>
+    <button class="bt" id="save">Garder sur le téléphone</button>
+    <button class="bt" id="again">Refaire la prise</button>
+    <button class="bt" id="next">Vidéo suivante</button>
+    <button class="bt" id="done">Fermer et revenir à la liste</button>
+  </div>
+</section>
+
+<script>
+{
+const V=[{"n": 1, "th": "Nutrition", "ti": "Prendre du muscle : ce qui se passe vraiment", "du": 5, "b": [{"k": "acc", "t": "Salut, c’est Timoté. Pendant 16 semaines, on va construire du muscle ensemble. Pas en mangeant tout ce qui passe, pas en avalant des pots de poudre. En faisant trois choses bien, tous les jours."}, {"k": "pt", "t": "Le muscle se construit quand trois conditions sont réunies : un entraînement qui pousse ton corps, assez de protéines pour réparer, et un peu plus d’énergie que ce que tu dépenses."}, {"k": "pt", "t": "Si une des trois manque, ça ne marche pas. Tu peux manger beaucoup : sans entraînement, tu prends du gras. Tu peux t’entraîner dur : sans assez à manger, tu stagnes."}, {"k": "pt", "t": "Le muscle se prend lentement. Un bon rythme, c’est environ 500 g à 1 kg par mois sur la balance, pas plus. Au-delà, c’est surtout du gras."}, {"k": "pt", "t": "Dans ton espace, tu retrouves tes bilans InBody (au départ, puis en semaines 5, 10 et 16), tes photos, ton feedback de la semaine, les conseils de ton coach et ce programme : une idée par vidéo, un défi à cocher."}, {"k": "pt", "t": "Ces vidéos donnent des repères généraux. Si tu as un souci de santé ou un traitement, parles-en à ton médecin avant de changer ton alimentation."}, {"k": "defi", "t": "Remplis ton semainier pendant au moins 3 jours : tout ce que tu manges et bois, avec les quantités, même approximatives. Tu ne changes rien. Ton coach saura exactement d’où tu pars."}, {"k": "fin", "t": "Avant d’ajouter, on regarde ce qu’il y a déjà dans ton assiette. Note, et on se retrouve dans la prochaine vidéo."}], "wk": 1, "ph": 1}, {"n": 2, "th": "Mindset", "ti": "Ton vrai pourquoi", "du": 4, "b": [{"k": "acc", "t": "Dans quelques semaines, tu auras mangé ton quatrième repas de la journée sans faim, et tu te demanderas pourquoi tu fais tout ça. Ce jour-là, il te faudra une vraie raison."}, {"k": "pt", "t": "« Je veux être plus musclé », c’est la réponse de surface. Creuse : pour quoi faire ? Être plus solide sur tes barres ? Ne plus te sentir maigre dans tes t-shirts ? Te blesser moins ?"}, {"k": "pt", "t": "Une raison qui te touche tient plus longtemps qu’un chiffre sur la balance."}, {"k": "pt", "t": "Moi, je voulais être robuste. Pas juste avoir l’air fort : être capable d’encaisser les séances, les années, et rester en forme pour mes enfants."}, {"k": "pt", "t": "Écris-la. On la relira ensemble quand ce sera dur."}, {"k": "cue", "t": "Dis en une phrase ton propre pourquoi, comme dans tes notes : être robuste et solide."}, {"k": "defi", "t": "Écris ton pourquoi en deux ou trois phrases, mets-le en fond d’écran et dis-le à ton coach au bilan de départ."}, {"k": "fin", "t": "Le jour où tu n’auras pas envie de manger ou de t’entraîner, relis-le. Il est fait pour ce jour-là."}], "wk": 1, "ph": 1}, {"n": 3, "th": "Nutrition", "ti": "Ton bilan de départ", "du": 4, "b": [{"k": "acc", "t": "Pour savoir si tu prends du muscle ou du gras, la balance ne suffit pas. Il faut une photo précise du départ. C’est le rôle de ton premier InBody."}, {"k": "pt", "t": "L’InBody mesure ton poids, ta masse musculaire, ta masse grasse et leur répartition. On le refait en semaines 5, 10 et 16, dans les mêmes conditions."}, {"k": "pt", "t": "Les mêmes conditions, c’est : le matin, à jeun, après être passé aux toilettes, sans séance juste avant. Sinon les chiffres bougent pour rien."}, {"k": "pt", "t": "Ton coach prend aussi tes photos de face, de profil et de dos. Elles montrent ce que les chiffres ne disent pas."}, {"k": "pt", "t": "Le bon point de départ pour une prise de muscle, c’est une masse grasse raisonnable. Si tu pars déjà avec beaucoup de gras, ton coach pourra te proposer de commencer par une phase plus courte pour affiner."}, {"k": "defi", "t": "Prends rendez-vous pour ton InBody de départ et tes photos, et viens à jeun."}, {"k": "fin", "t": "Ce premier bilan, c’est ta ligne de départ. Tout ce qu’on fera ensuite se mesurera par rapport à lui."}], "wk": 1, "ph": 1}, {"n": 4, "th": "Nutrition", "ti": "Calculer tes besoins", "du": 5, "b": [{"k": "acc", "t": "Manger plus, d’accord. Mais plus que quoi ? Avant d’ajouter quoi que ce soit, il faut savoir combien tu dépenses vraiment."}, {"k": "pt", "t": "Ton corps dépense de l’énergie même au repos : c’est ton métabolisme de base. Ton InBody en donne une estimation."}, {"k": "pt", "t": "On le multiplie par ton niveau d’activité. Pour quelqu’un qui s’entraîne 3 à 5 fois par semaine et qui bouge un peu dans la journée, c’est souvent autour de 1,5 à 1,7."}, {"k": "pt", "t": "Exemple : un métabolisme de base de 1 700 kcal, avec un coefficient de 1,6, donne environ 2 700 kcal par jour pour rester stable."}, {"k": "pt", "t": "Pour prendre du muscle sans trop de gras, on vise 200 à 300 kcal au-dessus de ce chiffre. Pas 1 000. Un petit surplus, tenu longtemps."}, {"k": "pt", "t": "Ces calculs sont des estimations. Ce qui compte, c’est ce que ta balance et tes performances diront dans deux ou trois semaines. On ajustera."}, {"k": "defi", "t": "Avec ton coach, note ton chiffre de départ : ta dépense estimée, et ta cible avec le surplus."}, {"k": "fin", "t": "Un chiffre de départ, pas une vérité. Ton corps te dira vite s’il faut corriger."}], "wk": 2, "ph": 1}, {"n": 5, "th": "Entraînement", "ti": "Tes performances guident ta prise de muscle", "du": 4, "b": [{"k": "acc", "t": "Tu peux prendre deux kilos en un mois. La vraie question, c’est : est-ce que tu soulèves plus lourd qu’il y a un mois ?"}, {"k": "pt", "t": "Si ton poids monte mais que tes charges stagnent, tu prends surtout du gras."}, {"k": "pt", "t": "Si tes charges montent, que tu récupères bien et que ton poids bouge doucement, tu es sur la bonne route."}, {"k": "pt", "t": "C’est pour ça qu’on va suivre tes records dans l’appli autant que ton poids. Chaque PR compte, même 2 kg."}, {"k": "pt", "t": "Tant que tu n’as pas un très bon niveau technique sur un mouvement, tu peux encore progresser dessus. Profites-en."}, {"k": "defi", "t": "Regarde tes PR dans l’appli sur le back squat, le deadlift et le strict press (ou les mouvements que tu fais le plus). Note-les : ce sont tes repères de départ."}, {"k": "fin", "t": "La balance dit combien tu pèses. La barre dit ce que tu es devenu."}], "wk": 2, "ph": 1}, {"n": 6, "th": "Mindset", "ti": "La patience : 500 grammes par mois", "du": 4, "b": [{"k": "acc", "t": "Sur les réseaux, tu vois des transformations en 8 semaines. Dans la vraie vie, le muscle se gagne lentement. Et c’est une bonne nouvelle."}, {"k": "pt", "t": "Un bon rythme, c’est 500 g à 1 kg par mois. Quelqu’un de débutant peut aller un peu plus vite au début, quelqu’un d’avancé plus lentement."}, {"k": "pt", "t": "Si tu prends 1 kg le premier mois et que tu es toujours au même poids le mois suivant, tout va bien : ton corps consolide."}, {"k": "pt", "t": "Vouloir aller trop vite, c’est prendre du gras qu’il faudra perdre ensuite. Tu perds des semaines, pas du temps gagné."}, {"k": "pt", "t": "16 semaines, c’est assez pour voir la différence sur ton InBody et tes photos. Pas pour devenir un autre. On construit pour des années."}, {"k": "defi", "t": "Écris ton objectif de poids pour la semaine 16 avec ton coach : ton poids de départ plus 2 à 4 kg maximum."}, {"k": "fin", "t": "Le muscle ne se presse pas. Il se construit, semaine après semaine."}], "wk": 2, "ph": 1}, {"n": 7, "th": "Nutrition", "ti": "Les protéines en prise de muscle", "du": 5, "b": [{"k": "acc", "t": "Les protéines, c’est le matériau. Sans elles, ton entraînement abîme le muscle sans pouvoir le reconstruire plus fort."}, {"k": "pt", "t": "En prise de muscle, un bon repère est entre 1,6 et 2,2 g par kilo de poids de corps et par jour. Pour 75 kg, ça fait 120 à 165 g."}, {"k": "pt", "t": "Plus que le total, c’est la répartition qui compte : 3 à 5 prises dans la journée, avec à chaque fois l’équivalent d’une à deux paumes de main."}, {"k": "pt", "t": "Les moments clés : le petit déjeuner, souvent trop léger, et le repas ou la collation après ton entraînement."}, {"k": "pt", "t": "Les vrais aliments d’abord : œufs, viande, poisson, skyr, fromage blanc, légumineuses. Ils calent et ils te nourrissent mieux qu’une poudre."}, {"k": "pt", "t": "La whey, c’est pratique quand tu manques de temps ou que tu n’arrives pas au total. Un dépannage, pas la base."}, {"k": "cue", "t": "Montre ta paume face caméra pour la portion de protéines."}, {"k": "defi", "t": "Une vraie source de protéines à chaque repas et à chaque collation cette semaine, petit déjeuner compris."}, {"k": "fin", "t": "Tu t’entraînes pour construire. Les protéines, c’est ce avec quoi tu construis."}], "wk": 3, "ph": 1}, {"n": 8, "th": "Nutrition", "ti": "Les glucides, ton carburant", "du": 5, "b": [{"k": "acc", "t": "Beaucoup de gens qui veulent prendre du muscle ont peur des glucides. C’est pourtant eux qui te donnent l’énergie pour t’entraîner fort."}, {"k": "pt", "t": "Les glucides remplissent tes réserves d’énergie. Réserves pleines, séances plus intenses, et plus de stimulation pour le muscle."}, {"k": "pt", "t": "En prise de muscle, c’est souvent le curseur qu’on monte en premier : riz, pâtes, pommes de terre, pain, flocons d’avoine, fruits."}, {"k": "pt", "t": "Place-les surtout autour de ton entraînement : au repas d’avant, et au repas d’après."}, {"k": "pt", "t": "Privilégie les féculents complets et les fruits au quotidien. Les produits sucrés restent possibles, en petite quantité."}, {"k": "pt", "t": "Si tu as du mal à manger beaucoup, les glucides liquides aident : lait, jus, smoothie. On en reparle dans une vidéo dédiée."}, {"k": "defi", "t": "Ajoute une portion de féculents au repas qui précède ton entraînement, tous les jours d’entraînement cette semaine."}, {"k": "fin", "t": "Pas de carburant, pas de séance. Pas de séance, pas de muscle."}], "wk": 3, "ph": 1}, {"n": 9, "th": "Entraînement", "ti": "Tes mouvements de référence", "du": 4, "b": [{"k": "acc", "t": "Pour savoir si tu progresses, il faut des repères fixes. On va en choisir trois."}, {"k": "pt", "t": "Prends trois mouvements que tu fais souvent : par exemple un squat, un tirage du sol (deadlift) et un développé (strict press ou développé couché)."}, {"k": "pt", "t": "Note ton meilleur résultat sur chacun : une charge sur 3 ou 5 répétitions, c’est plus sûr qu’un maximum."}, {"k": "pt", "t": "Tu les retesteras en semaines 8 et 16. Si la charge monte, ta prise de muscle fonctionne."}, {"k": "pt", "t": "Pas besoin de tester tous les jours. Laisse le travail faire effet entre deux tests."}, {"k": "defi", "t": "Choisis tes trois mouvements avec ton coach et note ton score de départ dans l’appli."}, {"k": "fin", "t": "Trois chiffres, trois repères. Dans 16 semaines, ils raconteront ton programme mieux que n’importe quel discours."}], "wk": 3, "ph": 1}, {"n": 10, "th": "Nutrition", "ti": "Les bonnes graisses", "du": 4, "b": [{"k": "acc", "t": "Les graisses ont mauvaise réputation. En prise de muscle, elles sont pourtant utiles, à condition de bien les choisir et de ne pas en abuser."}, {"k": "pt", "t": "Elles servent à fabriquer tes hormones et à absorber certaines vitamines. On ne les supprime jamais."}, {"k": "pt", "t": "Un repère simple : autour de 1 g par kilo de poids de corps et par jour. Pour 75 kg, 75 g environ."}, {"k": "pt", "t": "Elles sont très caloriques : 9 kcal par gramme, contre 4 pour les protéines et les glucides. Une poignée d’oléagineux, c’est vite 200 kcal. Pratique quand tu as du mal à manger assez."}, {"k": "pt", "t": "Les bonnes sources : huile d’olive ou de colza, oléagineux (amandes, noix, noix de cajou), avocat, poissons gras, œufs."}, {"k": "pt", "t": "En cuisson, huile d’olive. En assaisonnement, huile d’olive, de colza ou de lin."}, {"k": "defi", "t": "Ajoute une poignée d’oléagineux à une collation par jour cette semaine."}, {"k": "fin", "t": "Peu de volume, beaucoup d’énergie : les bonnes graisses sont tes alliées quand l’assiette devient difficile à finir."}], "wk": 4, "ph": 1}, {"n": 11, "th": "Nutrition", "ti": "Ta première montée", "du": 5, "b": [{"k": "acc", "t": "Ça y est, on augmente. Et on le fait comme on monte une barre : par petits paliers."}, {"k": "pt", "t": "Première semaine : 200 à 300 kcal de plus par jour. Le plus simple : 20 à 40 g de glucides en plus à chaque repas principal. Une demi-assiette de riz, une tranche de pain, une banane."}, {"k": "pt", "t": "La semaine suivante, si tout va bien, tu ajoutes un peu de protéines aux repas principaux : 20 à 50 g de viande ou de poisson en plus."}, {"k": "pt", "t": "Puis les collations, avec un peu de bonnes graisses."}, {"k": "pt", "t": "Ne monte jamais de plus de 40 g de glucides ou 20 g de graisses d’un coup. Sinon, impossible de savoir ce qui a marché."}, {"k": "pt", "t": "Ton métabolisme, c’est comme un feu dans une cheminée. Si tu mets trop de bois d’un coup, tu l’étouffes. On alimente petit à petit."}, {"k": "defi", "t": "Ajoute 20 à 40 g de glucides à chaque repas principal cette semaine, rien d’autre. Note ton poids dans ton feedback."}, {"k": "fin", "t": "Un palier à la fois. C’est comme ça qu’on monte sans tout faire tomber."}], "wk": 4, "ph": 1}, {"n": 12, "th": "Mindset", "ti": "Manger, c’est aussi un entraînement", "du": 4, "b": [{"k": "acc", "t": "Pour beaucoup de gens, le plus dur en prise de muscle, ce n’est pas la séance. C’est de finir son assiette quand on n’a plus faim."}, {"k": "pt", "t": "Ton appétit s’habitue. Les premières semaines, manger plus paraît énorme. Au bout de quelques semaines, ça devient normal."}, {"k": "pt", "t": "Traite tes repas comme tes séances : tu les planifies, tu les fais, même sans envie."}, {"k": "pt", "t": "Des horaires réguliers aident ton corps à avoir faim au bon moment. Moi, je mangeais toujours aux mêmes heures, 4 à 5 fois par jour."}, {"k": "pt", "t": "Si un repas ne passe pas, pas de drame : tu le rattrapes en partie avec une collation plus tard."}, {"k": "defi", "t": "Fixe tes horaires de repas et de collations pour la semaine, et tiens-les au moins 5 jours sur 7."}, {"k": "fin", "t": "Le muscle se gagne à la box et à table. Les deux demandent de la régularité."}], "wk": 4, "ph": 1}, {"n": 13, "th": "Nutrition", "ti": "Manger plus quand tu n’as pas faim", "du": 5, "b": [{"k": "acc", "t": "Tu as augmenté tes portions et ton estomac commence à protester. Voici mes astuces pour faire passer plus, sans te forcer à chaque bouchée."}, {"k": "pt", "t": "Fractionne : 4 à 5 repas plutôt que 3 gros. Une collation en milieu de matinée, une autre l’après-midi."}, {"k": "pt", "t": "Liquéfie : un smoothie avec lait, banane, flocons d’avoine et beurre de cacahuète, c’est facilement 600 kcal qui se boivent en deux minutes."}, {"k": "pt", "t": "Choisis des aliments denses : oléagineux, fruits secs, huile d’olive sur les légumes, fromage."}, {"k": "pt", "t": "Mange un peu plus vite que d’habitude, et mange en compagnie : on reste plus longtemps à table."}, {"k": "pt", "t": "Garde les légumes, mais ne commence pas le repas par une énorme salade qui te remplit avant le reste."}, {"k": "cue", "t": "Montre les ingrédients de ton smoothie maison, ou décris-le."}, {"k": "defi", "t": "Teste un smoothie maison en collation au moins 3 fois cette semaine."}, {"k": "fin", "t": "Tu n’as pas besoin d’avoir faim pour bien manger. Tu as besoin d’astuces."}], "wk": 5, "ph": 2}, {"n": 14, "th": "Nutrition", "ti": "Lire ton InBody : muscle ou gras ?", "du": 5, "b": [{"k": "acc", "t": "Semaine 5 : ton deuxième InBody. On va apprendre à le lire, parce que le poids seul peut te faire croire n’importe quoi."}, {"k": "pt", "t": "Regarde trois chiffres : ton poids, ta masse musculaire et ta masse grasse. C’est leur évolution qui compte, pas un chiffre isolé."}, {"k": "pt", "t": "Un bon repère : sur ce que tu prends, environ deux tiers de muscle pour un tiers de gras. Prendre zéro gras, c’est presque impossible en prise de muscle."}, {"k": "pt", "t": "Si ta masse grasse monte beaucoup plus vite que ton muscle, ton surplus est trop gros : on le réduit."}, {"k": "pt", "t": "Si rien ne bouge, ton surplus est trop petit : on remonte d’un palier."}, {"k": "pt", "t": "Une petite variation d’un bilan à l’autre peut venir de l’eau. On regarde la tendance sur plusieurs bilans."}, {"k": "defi", "t": "Fais ton InBody de la semaine 5 dans les mêmes conditions que le premier, et regarde-le avec ton coach."}, {"k": "fin", "t": "L’InBody ne juge pas. Il te dit où tu en es, pour qu’on ajuste au bon endroit."}], "wk": 5, "ph": 2}, {"n": 15, "th": "Nutrition", "ti": "La règle des +40 g", "du": 5, "b": [{"k": "acc", "t": "Voici la règle que j’utilise pour ajuster une prise de muscle. Elle tient en trois situations."}, {"k": "pt", "t": "Ton poids ne bouge pas depuis une semaine, mais tes performances montent et tu n’es pas fatigué : tu continues comme ça."}, {"k": "pt", "t": "Ton poids ne bouge pas et tu te sens fatigué, ou tes charges stagnent : tu ajoutes 40 g de glucides par jour."}, {"k": "pt", "t": "Tu as pris 1 kg ou plus en une semaine : tu redescends de moitié, et tu restes plusieurs semaines à ce niveau pour laisser ton corps consolider."}, {"k": "pt", "t": "Tu ajustes une seule chose à la fois, et tu attends une semaine avant de juger."}, {"k": "pt", "t": "Pèse-toi une fois par semaine, le matin à jeun, le même jour. Pas tous les jours, sinon tu vas courir après l’eau."}, {"k": "defi", "t": "Applique la règle à la fin de cette semaine avec ton poids du feedback, et écris ta décision à ton coach."}, {"k": "fin", "t": "Trois situations, une décision. Tu n’as plus besoin de deviner."}], "wk": 6, "ph": 2}, {"n": 16, "th": "Mindset", "ti": "Quand la balance ne bouge pas", "du": 4, "b": [{"k": "acc", "t": "Tu manges plus, tu t’entraînes, et la balance affiche le même chiffre depuis dix jours. C’est frustrant. C’est aussi très courant."}, {"k": "pt", "t": "Le poids varie d’un à deux kilos d’un jour à l’autre selon l’eau, le sel, le transit. Une semaine ne veut rien dire."}, {"k": "pt", "t": "Regarde tes autres repères : tes charges, tes photos, tes mensurations, ton énergie."}, {"k": "pt", "t": "Souvent, on croit manger plus qu’on ne mange. Le semainier de quelques jours remet les choses à plat."}, {"k": "pt", "t": "Et si c’est vraiment bloqué, on ajuste d’un palier. Pas besoin de tout changer."}, {"k": "defi", "t": "Remplis ton semainier pendant 3 jours cette semaine, pour vérifier ce que tu manges vraiment."}, {"k": "fin", "t": "Un plateau, ce n’est pas un échec. C’est une information."}], "wk": 6, "ph": 2}, {"n": 17, "th": "Nutrition", "ti": "Avant, pendant, après l’entraînement", "du": 5, "b": [{"k": "acc", "t": "Ce que tu manges autour de ta séance ne fait pas tout. Mais bien placé, ça t’aide à t’entraîner plus fort et à mieux récupérer."}, {"k": "pt", "t": "Avant : un repas complet 2 à 3 h avant, ou une collation avec des glucides et un peu de protéines 1 h avant. Laisse 2 h après un gros repas, 1 h après une collation."}, {"k": "pt", "t": "Pendant : pour une séance de moins d’une heure, de l’eau suffit. Au-delà, ou si tu t’entraînes deux fois par jour, une boisson avec 30 à 50 g de glucides aide à garder de l’énergie."}, {"k": "pt", "t": "Après : un repas ou une collation avec des protéines et des glucides dans les heures qui suivent. Pas besoin de courir au shaker dans les 30 secondes."}, {"k": "pt", "t": "Le matin et après l’entraînement, tu peux mettre un peu plus de protéines que dans tes autres repas."}, {"k": "defi", "t": "Prépare ta collation d’avant séance et ton repas d’après pour chaque entraînement de la semaine."}, {"k": "fin", "t": "Une séance se prépare dans l’assiette, et se termine dans l’assiette."}], "wk": 7, "ph": 2}, {"n": 18, "th": "Entraînement", "ti": "Récupérer pour grandir", "du": 5, "b": [{"k": "acc", "t": "Le muscle ne grandit pas pendant ta séance. Il grandit pendant que tu récupères. Et ta première récup, c’est ta nuit."}, {"k": "pt", "t": "7 à 9 h de sommeil. C’est la nuit que ton corps répare et construit."}, {"k": "pt", "t": "Quand tu dors mal, tu récupères moins bien, tu as moins d’énergie en séance, et ta prise de muscle ralentit."}, {"k": "pt", "t": "Même heure de coucher le plus souvent possible, caféine coupée après le début d’après-midi, chambre fraîche et sombre."}, {"k": "pt", "t": "Garde au moins un à deux jours de repos par semaine. Plus de séances ne veut pas dire plus de muscle si tu ne récupères pas."}, {"k": "pt", "t": "Le stress compte aussi. Cinq minutes de respiration calme le soir, après l’entraînement, aident à redescendre."}, {"k": "defi", "t": "Même heure de coucher au moins 5 soirs cette semaine, et note ta note de sommeil dans ton feedback."}, {"k": "fin", "t": "Tu t’entraînes pour abîmer. Tu dors pour construire."}], "wk": 7, "ph": 2}, {"n": 19, "th": "Nutrition", "ti": "Petit déjeuner et collations qui comptent", "du": 5, "b": [{"k": "acc", "t": "En prise de muscle, tes repas secondaires font souvent la différence. C’est là qu’on trouve les calories qui manquent."}, {"k": "pt", "t": "Le petit déjeuner est souvent trop léger. Mets-y des protéines : œufs, skyr, fromage blanc. Ajoute des glucides si tu t’entraînes le matin."}, {"k": "pt", "t": "Exemples : des œufs avec du pain complet et un fruit. Ou du skyr avec des flocons d’avoine, des fruits rouges et une poignée d’amandes."}, {"k": "pt", "t": "Les collations : une source de protéines et une source de glucides ou de bonnes graisses. Skyr et banane, fromage blanc et flocons, pain et jambon."}, {"k": "pt", "t": "Prépare-les à l’avance, dans ton sac ou au boulot. Une collation qui n’est pas prête, c’est une collation sautée."}, {"k": "pt", "t": "Ajoute des légumes quand tu peux, même en collation : quelques tomates cerises, des crudités."}, {"k": "defi", "t": "Une collation prête à l’avance chaque jour de la semaine."}, {"k": "fin", "t": "Trois repas bien faits, c’est bien. Deux collations en plus, c’est ce qui fait la prise de muscle."}], "wk": 8, "ph": 2}, {"n": 20, "th": "Mindset", "ti": "Ton entourage et les repas de famille", "du": 4, "b": [{"k": "acc", "t": "« Encore ? Tu manges tout le temps ! » En prise de muscle, tu vas l’entendre. Autant s’y préparer."}, {"k": "pt", "t": "Explique simplement ce que tu fais et pourquoi. Les gens respectent un projet qu’ils comprennent."}, {"k": "pt", "t": "Tu n’as pas besoin d’un repas à part : tu augmentes ta portion de féculents et de protéines, et tu ajoutes une collation."}, {"k": "pt", "t": "Embarque quelqu’un : ton conjoint pour les courses, un partenaire d’entraînement qui suit le même objectif."}, {"k": "pt", "t": "Et ton coach est là : si c’est compliqué à la maison, dis-le dans ton feedback."}, {"k": "defi", "t": "Explique ton objectif à une personne de ton entourage cette semaine, et demande-lui un coup de main concret."}, {"k": "fin", "t": "Seul, tu tiens quelques semaines. Bien entouré, tu tiens jusqu’au bout."}], "wk": 8, "ph": 2}, {"n": 21, "th": "Nutrition", "ti": "Smoothies et gainers maison", "du": 4, "b": [{"k": "acc", "t": "Les gainers du commerce sont souvent pleins de sucre et chers. Tu peux faire mieux dans ton mixeur, en deux minutes."}, {"k": "pt", "t": "La base : un liquide (lait, boisson végétale ou eau de coco), une source de protéines (skyr, fromage blanc ou whey), des glucides (banane, flocons d’avoine, fruits rouges) et une bonne graisse (beurre de cacahuète, amandes, noix)."}, {"k": "pt", "t": "Exemple : 300 ml de lait, une banane, 40 g de flocons, une cuillère de beurre de cacahuète et 150 g de skyr. Environ 650 kcal et 40 g de protéines."}, {"k": "pt", "t": "Bois-le en collation, pas à la place d’un repas."}, {"k": "pt", "t": "Tu peux préparer la base la veille et mixer le matin."}, {"k": "cue", "t": "Montre ou décris le smoothie que tu prends toi-même."}, {"k": "defi", "t": "Prépare ta recette de smoothie perso et bois-la au moins 3 fois cette semaine."}, {"k": "fin", "t": "Un mixeur, quatre ingrédients, deux minutes. Tu n’as plus d’excuse pour rater une collation."}], "wk": 9, "ph": 3}, {"n": 22, "th": "Entraînement", "ti": "Progresser en force : la surcharge progressive", "du": 5, "b": [{"k": "acc", "t": "Manger plus ne suffit pas. Pour que ton corps construise, il faut lui donner une raison : un entraînement qui devient un peu plus dur, semaine après semaine."}, {"k": "pt", "t": "La surcharge progressive, c’est faire un peu plus que la dernière fois : un peu plus lourd, une répétition de plus, une série de plus, ou la même chose avec une meilleure technique."}, {"k": "pt", "t": "Note tes charges dans ton carnet d’entraînement de l’appli. Sans trace, tu ne sais pas si tu progresses."}, {"k": "pt", "t": "Ne force pas sur une technique qui se dégrade. Une répétition propre vaut mieux qu’une répétition lourde et mal faite."}, {"k": "pt", "t": "Ta programmation à la box est pensée pour ça. Dis à ton coach que tu es en prise de muscle : il pourra t’orienter sur les charges."}, {"k": "defi", "t": "Note tes charges à chaque séance de force cette semaine dans ton carnet de l’appli."}, {"k": "fin", "t": "Ton assiette fournit les briques. Ta barre dit à ton corps où les poser."}], "wk": 9, "ph": 3}, {"n": 23, "th": "Nutrition", "ti": "Bilan semaine 10 : ajuster ton plan", "du": 5, "b": [{"k": "acc", "t": "Dix semaines. Troisième InBody. C’est le moment de regarder le chemin parcouru et de régler la fin du programme."}, {"k": "pt", "t": "Compare avec tes deux premiers bilans : poids, muscle, gras. La tendance compte plus que le dernier chiffre."}, {"k": "pt", "t": "Ton muscle monte et ton gras reste raisonnable : on garde le cap."}, {"k": "pt", "t": "Ton gras monte trop vite : on réduit un peu le surplus pour les dernières semaines."}, {"k": "pt", "t": "Rien ne bouge : on remonte d’un palier, et on vérifie ton sommeil et ta régularité."}, {"k": "pt", "t": "Regarde aussi tes mouvements de référence : si tes charges montent, c’est la meilleure preuve que ça marche."}, {"k": "defi", "t": "Fais ton InBody de la semaine 10 et décide avec ton coach du réglage pour les 6 dernières semaines."}, {"k": "fin", "t": "Un bon plan s’ajuste. Celui-là aussi."}], "wk": 10, "ph": 3}, {"n": 24, "th": "Mindset", "ti": "Accepter de prendre un peu de gras", "du": 4, "b": [{"k": "acc", "t": "Tu te regardes dans le miroir et tu te trouves un peu moins sec qu’avant. Si ça te fait peur, c’est normal. Et c’est prévu."}, {"k": "pt", "t": "Prendre du muscle sans un gramme de gras, c’est presque impossible. Un peu de gras fait partie du jeu."}, {"k": "pt", "t": "L’important, c’est la proportion : environ deux tiers de muscle pour un tiers de gras, et rester dans une zone où tu te sens bien."}, {"k": "pt", "t": "Ce petit gras se perd facilement à la fin, avec une courte phase de stabilisation ou d’affinage."}, {"k": "pt", "t": "Ce qui compte, c’est ce que tu gardes : le muscle et la force."}, {"k": "defi", "t": "Compare tes photos de départ et d’aujourd’hui avec ton coach, en regardant tes épaules, ton dos et tes jambes, pas seulement ton ventre."}, {"k": "fin", "t": "Un peu de gras aujourd’hui, du muscle pour des années. Le deal est bon."}], "wk": 10, "ph": 3}, {"n": 25, "th": "Nutrition", "ti": "Repas types et préparation du dimanche", "du": 5, "b": [{"k": "acc", "t": "Tu sais maintenant quoi manger. Le problème, c’est d’avoir le temps de le préparer. La solution tient en une heure le dimanche."}, {"k": "pt", "t": "Cuisine les bases en grande quantité : une protéine (poulet, œufs durs, lentilles), un féculent (riz, pâtes complètes, pommes de terre), des légumes vapeur ou rôtis."}, {"k": "pt", "t": "Range-les dans des boîtes séparées. En semaine, tu assembles en cinq minutes."}, {"k": "pt", "t": "Crée tes repas types : deux petits déjeuners, trois déjeuners, deux dîners que tu connais par cœur. Tu n’as plus à réfléchir."}, {"k": "pt", "t": "Garde un placard de secours : thon, maquereau, sardines, œufs, riz, légumes surgelés, flocons d’avoine, chocolat noir."}, {"k": "pt", "t": "Rédige rapidement tes repas de la semaine et fais tes courses en une fois."}, {"k": "cue", "t": "Raconte comment tu t’organises toi-même le dimanche."}, {"k": "defi", "t": "Prépare au moins 4 repas d’avance ce dimanche."}, {"k": "fin", "t": "Ce qui est prêt dans le frigo, tu le manges. Ce qui ne l’est pas, tu le sautes."}], "wk": 11, "ph": 3}, {"n": 26, "th": "Nutrition", "ti": "Manger en déplacement", "du": 5, "b": [{"k": "acc", "t": "Une semaine de déplacement, et tout peut partir en vrille. Sauf si tu pars avec un plan."}, {"k": "pt", "t": "Emporte l’essentiel : une glacière ou une lunch box, des boîtes, des couverts réutilisables, un shaker et tes doses de protéines."}, {"k": "pt", "t": "Prévois des aliments qui se conservent : oléagineux, fruits secs, barres de protéines, œufs durs (dans leur coquille, ils tiennent plusieurs jours)."}, {"k": "pt", "t": "Si tu peux, prends une chambre avec un frigo, et repère à l’avance les supermarchés et restaurants autour de toi."}, {"k": "pt", "t": "Au restaurant : une vraie source de protéines, des féculents, des légumes. C’est possible presque partout."}, {"k": "pt", "t": "Et si ça se passe mal un jour, tu reprends le lendemain, sans rien rattraper."}, {"k": "defi", "t": "Prépare ta liste de déplacement idéale et garde-la dans ton téléphone."}, {"k": "fin", "t": "En déplacement, ce n’est pas la volonté qui te sauve. C’est ce que tu as mis dans ton sac."}], "wk": 11, "ph": 3}, {"n": 27, "th": "Nutrition", "ti": "Les compléments utiles, et les autres", "du": 5, "b": [{"k": "acc", "t": "Les rayons de compléments sont pleins de promesses. En prise de muscle, très peu de produits font vraiment une différence. Je te fais le tri."}, {"k": "pt", "t": "La créatine monohydrate : c’est le complément le plus étudié pour la force et la prise de muscle. 3 à 5 g par jour, tous les jours, à n’importe quel moment. Elle fait un peu monter le poids, parce qu’elle fait entrer de l’eau dans le muscle : c’est normal."}, {"k": "pt", "t": "La whey : de l’aliment en poudre, pratique pour atteindre tes protéines. Pas obligatoire."}, {"k": "pt", "t": "Oméga 3 si tu manges peu de poisson gras, et vitamine D en hiver : vois-le avec ton médecin."}, {"k": "pt", "t": "Le reste (gainers du commerce, brûleurs, boosters) : ton argent sera mieux dans ton frigo."}, {"k": "pt", "t": "Si tu as un traitement ou un problème de santé, demande l’avis de ton médecin ou de ton pharmacien avant de prendre quoi que ce soit."}, {"k": "defi", "t": "Fais le point sur tes compléments avec ton coach, et garde seulement ceux qui te servent vraiment."}, {"k": "fin", "t": "Les compléments complètent. Ton assiette, ton entraînement et ton sommeil font le travail."}], "wk": 12, "ph": 3}, {"n": 28, "th": "Mindset", "ti": "Tenir quand la motivation baisse", "du": 4, "b": [{"k": "acc", "t": "Trois mois que tu manges plus et que tu t’entraînes dur. L’enthousiasme du début est peut-être retombé. C’est normal. C’est l’organisation qui prend le relais."}, {"k": "pt", "t": "Ne compte pas sur l’envie du jour : tes repas et tes séances sont planifiés, comme des rendez-vous."}, {"k": "pt", "t": "Rends le bon choix facile : collations prêtes, sac de sport fait la veille, courses faites."}, {"k": "pt", "t": "Les jours sans envie, fais la version minimum : tes repas principaux, une collation, une séance même courte."}, {"k": "pt", "t": "Regarde tes chiffres : tes charges et ton InBody de la semaine 10. Tu as déjà fait beaucoup de chemin."}, {"k": "defi", "t": "Cale tes séances et tes courses de la semaine dans ton agenda dès dimanche soir."}, {"k": "fin", "t": "La motivation te fait démarrer. L’organisation te fait finir."}], "wk": 12, "ph": 3}, {"n": 29, "th": "Nutrition", "ti": "Gérer un écart sans tout casser", "du": 4, "b": [{"k": "acc", "t": "Un repas de fête, un week-end où rien ne s’est passé comme prévu. En prise de muscle, un écart ne ruine rien. C’est la suite qui compte."}, {"k": "pt", "t": "Un repas moins bon sur une semaine, c’est une petite partie de tes repas. Sur 16 semaines, ça ne pèse presque rien."}, {"k": "pt", "t": "Le lendemain, tu reprends ton plan normalement. Pas de jeûne, pas de séance punitive."}, {"k": "pt", "t": "Repère ce qui a fait déraper : la fatigue, l’organisation, une situation sociale ? Et prévois ton plan B pour la prochaine fois."}, {"k": "pt", "t": "La règle qui marche : ne jamais rater deux fois de suite."}, {"k": "defi", "t": "Écris ton plan B pour un repas raté et pour une séance ratée, et garde-les dans ton téléphone."}, {"k": "fin", "t": "Rater une fois, c’est la vie. Reprendre tout de suite, c’est ce qui fait la différence."}], "wk": 13, "ph": 4}, {"n": 30, "th": "Entraînement", "ti": "Cardio et prise de muscle", "du": 4, "b": [{"k": "acc", "t": "Beaucoup de gens arrêtent tout cardio pendant une prise de muscle, de peur de perdre leurs gains. C’est une erreur."}, {"k": "pt", "t": "Le cardio entretient ton cœur, ta récupération et ta capacité à enchaîner les séances. Tu en as besoin, en prise de muscle comme ailleurs."}, {"k": "pt", "t": "Garde le même programme sportif quelle que soit la période : tes WODs, tes séances de force, un peu de cardio."}, {"k": "pt", "t": "Si tu fais beaucoup de cardio, il faut simplement manger un peu plus pour compenser."}, {"k": "pt", "t": "Ce qui freine la prise de muscle, ce n’est pas le cardio. C’est le manque de nourriture ou de sommeil."}, {"k": "defi", "t": "Garde au moins une séance avec du cardio cette semaine, et ajoute une collation ce jour-là."}, {"k": "fin", "t": "Fort et en forme. Pas l’un ou l’autre."}], "wk": 13, "ph": 4}, {"n": 31, "th": "Nutrition", "ti": "Alcool, resto, soirées", "du": 5, "b": [{"k": "acc", "t": "Tu ne vas pas arrêter de vivre pendant ta prise de muscle. Le but, c’est d’y aller avec un plan."}, {"k": "pt", "t": "L’alcool abîme ton sommeil et ta récupération. Et c’est la nuit que ton muscle se construit. C’est la vraie raison de le limiter."}, {"k": "pt", "t": "Fixe ton nombre de verres avant de partir, et alterne avec de l’eau."}, {"k": "pt", "t": "Au resto, c’est plutôt facile en prise de muscle : une vraie source de protéines, des féculents, et tu te fais plaisir."}, {"k": "pt", "t": "Ne saute pas de repas dans la journée pour « garder de la place ». Tu perdrais des protéines et de l’énergie."}, {"k": "pt", "t": "Le lendemain, tu reprends normalement."}, {"k": "defi", "t": "Avant ta prochaine sortie, décide ton nombre de verres. Après, note si tu as tenu ton plan."}, {"k": "fin", "t": "Profite de la soirée. Décide juste avant d’y aller, pas une fois sur place."}], "wk": 14, "ph": 4}, {"n": 32, "th": "Mindset", "ti": "Te comparer à toi-même", "du": 4, "b": [{"k": "acc", "t": "Tu regardes les autres à la box, sur les réseaux, et tu te trouves petit. Arrête de te comparer à eux. Compare-toi à toi."}, {"k": "pt", "t": "Les gens que tu regardes n’ont ni ton âge, ni ton historique, ni ta génétique, ni ta vie."}, {"k": "pt", "t": "Ton seul adversaire, c’est toi il y a trois mois. Tes photos, ton InBody et tes charges de départ sont là pour ça."}, {"k": "pt", "t": "Chaque PR compte, même 2 kg. Chaque séance tenue compte."}, {"k": "pt", "t": "Regarde aussi ce qui ne se voit pas : tu récupères mieux, tu encaisses plus, tu te blesses moins."}, {"k": "defi", "t": "Retente un de tes trois mouvements de référence et compare avec ton score de la semaine 3."}, {"k": "fin", "t": "Regarde les autres pour t’inspirer. Regarde ton historique pour progresser."}], "wk": 14, "ph": 4}, {"n": 33, "th": "Nutrition", "ti": "Stabiliser pour garder tes résultats", "du": 5, "b": [{"k": "acc", "t": "Dans deux semaines, la prise de muscle se termine. Et comme pour une sèche, on n’arrête pas d’un coup. On stabilise."}, {"k": "pt", "t": "Le but maintenant : garder le muscle gagné sans reprendre de gras. On revient doucement vers ta nouvelle dépense, qui a augmenté avec ton poids."}, {"k": "pt", "t": "Tu retires progressivement une partie du surplus, par petits paliers, comme à la montée."}, {"k": "pt", "t": "Garde tes protéines hautes, tes horaires réguliers et tes séances de force."}, {"k": "pt", "t": "Reste stable au moins 4 à 6 semaines avant de repartir sur un nouvel objectif. Ton corps a besoin de temps pour fixer tes résultats."}, {"k": "pt", "t": "Continue de te peser une fois par semaine et de faire un InBody régulièrement, pour garder le contrôle."}, {"k": "defi", "t": "Avec ton coach, fixe ton apport de stabilisation pour les semaines qui suivent le programme."}, {"k": "fin", "t": "Prendre du muscle, c’est bien. Le garder, c’est mieux."}], "wk": 15, "ph": 4}, {"n": 34, "th": "Entraînement", "ti": "Garder ta force après le programme", "du": 4, "b": [{"k": "acc", "t": "Tu as gagné du muscle et de la force. La bonne nouvelle : ça se garde bien plus facilement que ça ne se gagne."}, {"k": "pt", "t": "Deux à trois séances de force par semaine suffisent à garder ce que tu as construit."}, {"k": "pt", "t": "Une semaine ou deux sans t’entraîner, pour des vacances ou une blessure, ne te fait pas perdre ton muscle. Tu reprends, tout simplement."}, {"k": "pt", "t": "Continue de noter tes charges dans ton carnet : c’est ton meilleur repère."}, {"k": "pt", "t": "Fixe-toi un nouvel objectif de performance pour les prochains mois : un PR, une compétition, un mouvement à maîtriser."}, {"k": "defi", "t": "Écris ton prochain objectif de performance et partage-le avec ton coach."}, {"k": "fin", "t": "Tu as construit. Maintenant, tu entretiens et tu vises plus haut."}], "wk": 15, "ph": 4}, {"n": 35, "th": "Nutrition", "ti": "Ton plan pour la suite", "du": 5, "b": [{"k": "acc", "t": "Dernière semaine. Dernier InBody. On compare, et surtout on décide ce que tu gardes."}, {"k": "pt", "t": "Compare ton bilan de départ et celui d’aujourd’hui : muscle gagné, gras, poids. Et tes trois mouvements de référence."}, {"k": "pt", "t": "Choisis tes trois règles pour la suite. Exemples : des protéines à chaque repas, des horaires réguliers, une collation prête chaque jour."}, {"k": "pt", "t": "Pour la suite, tu peux alterner : une phase de prise de muscle, une phase de stabilisation, parfois une courte phase d’affinage. Jamais plus de 4 à 5 mois d’affilée en prise de muscle."}, {"k": "pt", "t": "Ton coach reste là pour la suite. Parle-lui de ton prochain objectif."}, {"k": "defi", "t": "Fais ton InBody final et écris tes trois règles personnelles pour les mois qui viennent."}, {"k": "fin", "t": "Le programme s’arrête. Tes habitudes, elles, continuent."}], "wk": 16, "ph": 4}, {"n": 36, "th": "Mindset", "ti": "Regarde le chemin parcouru", "du": 4, "b": [{"k": "acc", "t": "16 semaines. Tu as mangé quand tu n’avais pas faim, tu t’es entraîné quand tu n’avais pas envie, et tu as tenu. Prends deux minutes pour le mesurer."}, {"k": "pt", "t": "Regarde ta photo de départ et celle d’aujourd’hui."}, {"k": "pt", "t": "Regarde tes charges de départ et celles d’aujourd’hui."}, {"k": "pt", "t": "Relis ton pourquoi de la semaine 1. Est-ce qu’il est toujours vrai ? Est-ce qu’il a changé ?"}, {"k": "pt", "t": "Tu es devenu quelqu’un qui sait nourrir son entraînement. Ça, personne ne te l’enlèvera."}, {"k": "defi", "t": "Écris trois choses que tu as apprises pendant ce programme, et envoie-les à ton coach."}, {"k": "fin", "t": "Bravo pour ton parcours. CrossFit Samarobriva, ça change la vie."}], "wk": 16, "ph": 4}];
+const $=i=>document.getElementById(i);
+const ls={get(k,d){try{const v=localStorage.getItem('cfsbStudioPm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cfsbStudioPm.'+k,JSON.stringify(v))}catch(e){}}};
+let up=new Set(),sb=null,tok=null;
+let done=ls.get('done',{}),speed=ls.get('speed',40),fs=ls.get('fs',30),textOnly=ls.get('textOnly',false);
+
+const PH=['','Phase 1 · <span>Poser les bases (semaines 1 à 4)</span>','Phase 2 · <span>Monter en charge (semaines 5 à 8)</span>','Phase 3 · <span>Tenir la progression (semaines 9 à 12)</span>','Phase 4 · <span>Consolider (semaines 13 à 16)</span>'];
+const isEL=v=>v.n>100,wkOf=v=>v.wk||1,numOf=v=>v.re?'↺':isEL(v)?v.o:v.n,nxt=v=>{const w=V[V.indexOf(v)+1];return w&&w.ph===v.ph?w:null};let FIN=new Set();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function drawHome(){
+  let h='';
+  [0,1,2,3,4].forEach(p=>{
+    if(!V.some(v=>v.ph===p))return;h+=`<h2>${PH[p]}</h2>`;
+    V.filter(v=>v.ph===p).forEach(v=>{
+      const c=(v.th==='Mindset'?'m':v.th==='Entraînement'?'m':'n')+(up.has(v.n)?' done up':done[v.n]?' done':'');
+      h+=`<button class="v ${c}" data-n="${v.n}"><span class="num">${numOf(v)}</span><span class="vt"><b>${esc(v.ti)}</b><small><em>${v.th}</em> · semaine ${wkOf(v)} · ${v.du} min${(()=>{const k=TK.filter(t=>t.n===v.n).length;return k?` · ${k} prise${k>1?'s':''}`:''})()}${FIN.has(v.n)?' · <em style="color:var(--ok)">🎬 montée</em>':''}</small></span><span class="st">✓</span></button>`;
+    });
+  });
+  $('list').innerHTML=h;
+  const k=V.filter(v=>done[v.n]||up.has(v.n)).length;
+  $('pdone').textContent=k;$('ptot').textContent=V.length;$('pbar').style.width=(k/V.length*100)+'%';
+  const left=V.filter(v=>!done[v.n]&&!up.has(v.n)).reduce((a,v)=>a+v.du,0);
+  $('pmin').textContent=left?`≈ ${left} min de texte restantes`:'Tout est tourné';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)openEd(+b.dataset.n)});
+const KL={acc:'Texte',pt:'Point clé',cue:'À faire (non lu)',defi:'Défi de la semaine',fin:'Fin'};
+let edN=0;
+function autoH(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+async function openEd(n){edN=n;$('edst').textContent='';$('edst').style.color='';drawEdTakes(n);
+  cloudLoad(n).then(j=>{if(!j||edN!==n)return;const E=ls.get('edits',{}),cur=JSON.stringify(E[n]||null);if(cur!==JSON.stringify(j.texte)){E[n]=j.texte;ls.set('edits',E);if($('ed').classList.contains('on'))openEdFill(n,true)}});openEdFill(n)}
+function openEdFill(n,keep){const v=V.find(x=>x.n===n),B=blocks(v);$('edk').textContent=`${v.re?"Extrait à retourner":"Vidéo "+numOf(v)} · ${v.th}`;$('edt').textContent=v.ti;
+  $('edl').innerHTML=B.map((b,i)=>`<div class="edb"><label class="${b.k==='defi'?'d':b.k==='cue'?'c':''}">${KL[b.k]||b.k}</label><textarea data-i="${i}" rows="2" class="${b.t!==v.b[i].t?'mod':''}">${esc(b.t)}</textarea></div>`).join('');
+  if(!keep){$('ed').classList.add('on');document.body.style.overflow='hidden'}$('edl').querySelectorAll('textarea').forEach(autoH)}
+const txtPath=n=>`muscle/text/v${pad(n)}.json`;
+async function cloudLoad(n){try{const r=await fetch(pubUrl(txtPath(n))+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.texte)?j:null}catch(e){return null}}
+async function cloudSave(n,T){if(!sb)return'hors ligne';const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)return'pas connecté en admin';
+  const body=new Blob([JSON.stringify({texte:T,at:new Date().toISOString()})],{type:'video/mp4'});
+  try{const r=await fetch(window.CFSB_CONFIG.url+'/storage/v1/object/studio/'+txtPath(n),{method:'POST',headers:{Authorization:'Bearer '+tk,apikey:window.CFSB_CONFIG.key,'x-upsert':'true','Content-Type':'video/mp4'},body});if(!r.ok)return'erreur '+r.status}catch(e){return'connexion'}return null}
+async function cloudDel(n){if(!sb)return;try{await sb.storage.from('studio').remove([txtPath(n)])}catch(e){}}
+function saveEd(){const v=V.find(x=>x.n===edN),E=ls.get('edits',{});const T=[...$('edl').querySelectorAll('textarea')].map(t=>t.value.trim());
+  if(T.every((t,i)=>t===v.b[i].t))delete E[edN];else E[edN]=T;ls.set('edits',E)}
+$('edl').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;autoH(t);const v=V.find(x=>x.n===edN);t.classList.toggle('mod',t.value.trim()!==v.b[+t.dataset.i].t)});
+$('edx').onclick=()=>{saveEd();$('ed').classList.remove('on');document.body.style.overflow=''};
+$('edr').onclick=async()=>{if(!confirm('Revenir au texte d\'origine pour cette vidéo ? Ta version enregistrée sera effacée.'))return;const E=ls.get('edits',{});delete E[edN];ls.set('edits',E);await cloudDel(edN);openEd(edN);$('edst').textContent='Texte d\'origine remis'};
+$('edsv').onclick=async()=>{saveEd();const E=ls.get('edits',{})[edN];const st=$('edst');if(!E){await cloudDel(edN);st.textContent='Texte d\'origine conservé ✓';return}st.textContent='Enregistrement…';const er=await cloudSave(edN,E);st.style.color=er?'#ff8a8a':'';st.textContent=er?'Gardé sur ce téléphone seulement ('+er+')':'Texte enregistré ✓ — c\'est lui qui défilera au tournage'};
+$('edgo').onclick=()=>{saveEd();const E=ls.get('edits',{})[edN];if(E)cloudSave(edN,E);$('ed').classList.remove('on');openStudio(edN)};
+if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('pwa').style.display='block';
+
+let cur=null,stream=null,off=0,playing=false,last=0,raf=0,rec=null,chunks=[],t0=0,tick=0,blob=null,lock=null;
+const st=$('studio'),tx=$('tx'),tp=$('tp');
+
+function blocks(v){const E=ls.get('edits',{})[v.n];return v.b.map((b,i)=>E&&typeof E[i]==='string'?Object.assign({},b,{t:E[i]}):b)}
+function buildText(v){
+  let h=`<div class="ttl">${v.re?"Extrait à retourner":"Vidéo "+numOf(v)} · ${v.th} · ${esc(v.ti)}</div>`;
+  blocks(v).forEach(b=>{
+    if(b.k==='acc')h+=`<p>${esc(b.t)}</p>`;
+    else if(b.k==='pt')h+=`<p class="pt">${esc(b.t)}</p>`;
+    else if(b.k==='cue')h+=`<p class="cue">${esc(b.t)}</p>`;
+    else if(b.k==='defi')h+=`<span class="lab d">Défi de la semaine</span><p>${esc(b.t)}</p>`;
+    else if(b.k==='fin')h+=`<p>${esc(b.t)}</p>`;
+  });
+  h+=`<div class="end">Fin du texte · appuie sur le bouton rouge pour couper</div>`;
+  tx.innerHTML=h;
+}
+function setOff(o){off=Math.max(0,Math.min(o,tx.scrollHeight-40));tx.style.transform=`translateY(${-off}px)`}
+function applyUI(){
+  document.documentElement.style.setProperty('--fs',fs+'px');
+  $('sv').textContent=speed;
+  st.classList.toggle('nocam',textOnly||!stream);
+  $('mode').innerHTML=textOnly?'Voir la<br>caméra':'Texte<br>seul';
+  st.classList.toggle('ispaused',!playing&&off>0&&!rec);
+}
+function loop(t){
+  if(!playing){raf=0;return}
+  const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+  setOff(off+speed*dt*(fs/30));
+  if(off>=tx.scrollHeight-tp.clientHeight*0.5&&!rec){playing=false;applyUI()}
+  raf=requestAnimationFrame(loop);
+}
+function play(on){playing=on;last=0;if(on&&!raf)raf=requestAnimationFrame(loop);applyUI()}
+
+async function startCam(){
+  if(stream)return true;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
+    $('cam').srcObject=stream;await $('cam').play().catch(()=>{});
+    return true;
+  }catch(e){
+    msg('Caméra indisponible ici. Ouvre cette page dans Safari et autorise la caméra et le micro, ou utilise le mode texte seul avec un deuxième appareil qui filme.');
+    return false;
+  }
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').srcObject=null}
+function msg(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.h);msg.h=setTimeout(()=>m.classList.remove('on'),6000)}
+async function wake(on){try{if(on&&'wakeLock' in navigator)lock=await navigator.wakeLock.request('screen');else if(lock){await lock.release();lock=null}}catch(e){}}
+
+async function openStudio(n){
+  cur=V.find(v=>v.n===n);buildText(cur);setOff(0);play(false);
+  st.classList.add('on');document.body.style.overflow='hidden';
+  wake(true);
+  if(!textOnly)await startCam();
+  applyUI();
+}
+function closeStudio(){if(rec)return;play(false);stopCam();wake(false);st.classList.remove('on');document.body.style.overflow='';drawHome()}
+
+function countdown(){return new Promise(r=>{const c=$('cd');let k=3;c.textContent=k;c.classList.add('on');const iv=setInterval(()=>{k--;if(k<=0){clearInterval(iv);c.classList.remove('on');r()}else c.textContent=k},800)})}
+function pickType(){const L=['video/mp4;codecs=avc1.64001F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];if(!window.MediaRecorder)return null;for(const t of L)if(MediaRecorder.isTypeSupported(t))return t;return ''}
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+async function startRec(){
+  if(textOnly){textOnly=false;ls.set('textOnly',false)}
+  if(!(await startCam())){applyUI();return}
+  applyUI();
+  const type=pickType();
+  if(type===null){msg("Ce navigateur ne sait pas enregistrer la vidéo. Mets à jour iOS ou ouvre la page dans Safari.");return}
+  play(false);setOff(0);
+  await countdown();
+  chunks=[];
+  try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:4000000}:{videoBitsPerSecond:4000000})}catch(e){rec=new MediaRecorder(stream)}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=showReview;
+  rec.start(1000);t0=Date.now();st.classList.add('recording');
+  $('rec').textContent='00:00';tick=setInterval(()=>$('rec').textContent=mm((Date.now()-t0)/1000),500);
+  setTimeout(()=>{if(rec)play(true)},1200);
+}
+function stopRec(){if(!rec)return;clearInterval(tick);play(false);try{rec.stop()}catch(e){showReview()}st.classList.remove('recording')}
+function showReview(){
+  const type=(rec&&rec.mimeType)||'video/mp4';rec=null;
+  blob=new Blob(chunks,{type});
+  const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(blob);
+  $('rt').textContent=`Vidéo ${numOf(cur)} · prise terminée`;
+  $('rinfo').textContent=`${mm((Date.now()-t0)/1000)} · ${(blob.size/1048576).toFixed(0)} Mo · ${type.includes('mp4')?'MP4':'WebM'}`;
+  $('next').style.display=nxt(cur)?'':'none';
+  $('rev').classList.add('on');applyUI();
+}
+function fname(){const slug=cur.ti.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `CFSB-${String(cur.n).padStart(2,'0')}-${cur.th}-${slug}.${blob.name?(blob.name.split('.').pop()||'mp4').toLowerCase():blob.type.includes('mp4')?'mp4':'webm'}`}
+async function save(){
+  if(!blob)return;
+  const f=new File([blob],fname(),{type:blob.type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});markDone();return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();markDone();
+}
+function markDone(){done[cur.n]=true;ls.set('done',done);$('save').textContent='Gardée sur le téléphone ✓'}
+const pad=n=>String(n).padStart(2,'0');
+async function initSb(){
+  try{const cfg=window.CFSB_CONFIG||{};if(!window.supabase||!cfg.url)throw 0;
+    sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cfsb-auth'}});
+    const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
+    await drawAcct();if(!tok)return;
+    await loadTakes();retryPending();
+  }catch(e){authMsg('Envoi vers l\'appli indisponible pour l\'instant : garde les prises sur le téléphone.')}
+}
+/* Prises envoyées : liste, lecture et re-téléchargement */
+let TK=[];
+const pubUrl=path=>window.CFSB_CONFIG.url.replace(/\/$/,'')+'/storage/v1/object/public/studio/'+path.split('/').map(encodeURIComponent).join('/');
+async function loadTakes(){
+  const {data:dirs,error}=await sb.storage.from('studio').list('muscle/raw',{limit:100});
+  if(error){authMsg('Impossible de lire les prises envoyées ('+esc(error.message)+').');return}
+  const L=[];await Promise.all((dirs||[]).map(async d=>{const m=/^v(\d+)$/.exec(d.name);if(!m)return;const {data:f}=await sb.storage.from('studio').list('muscle/raw/'+d.name,{limit:100,sortBy:{column:'created_at',order:'desc'}});(f||[]).filter(x=>x.id).forEach(x=>L.push({n:+m[1],path:'muscle/raw/'+d.name+'/'+x.name,at:x.created_at,size:(x.metadata&&x.metadata.size)||0}))}));
+  try{const {data:fl}=await sb.storage.from('studio').list('muscle/final',{limit:200});FIN=new Set((fl||[]).map(f=>{const m=/^v(\d+)\.mp4$/.exec(f.name);return m?+m[1]:0}).filter(Boolean))}catch(e){}
+  L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));TK=L;up=new Set(L.map(x=>x.n));
+  if(!L.length&&(!dirs||!dirs.length)){const {data:r}=await sb.rpc('my_role');if(r&&r!=='admin')authMsg('Tu es connecté avec un compte <b>'+esc(r)+'</b> : seul un compte admin peut envoyer et voir les prises. Connecte-toi à l\'appli avec ton compte admin.')}
+  drawHome();drawTakes()}
+function drawTakes(){const o=$('takes');if(!o)return;const P=pendList();
+  if(!TK.length&&!P.length){o.innerHTML='';return}
+  const fd=s=>{try{return new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+  if(!P.length){o.innerHTML='';return}
+  o.innerHTML=`<h2>Prises à envoyer</h2>`+
+   P.map(p=>`<div class="tk"><span class="vt"><b>Vidéo ${p.n} · pas encore envoyée</b><small class="pend">Gardée sur ce téléphone · ${(p.size/1048576).toFixed(0)} Mo</small></span><button data-retry="${p.k}">Envoyer</button></div>`).join('')+
+   ''}
+function tkRow(t,withVid){const v=V.find(x=>x.n===t.n);const fd=s=>{try{return new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+  return`${withVid?`<video src="${pubUrl(t.path)}#t=0.5" controls playsinline preload="metadata" data-dur="${esc(t.path)}"></video>`:''}<div class="tk"><span class="vt"><b>${withVid?'Prise du '+fd(t.at):'Vidéo '+t.n+' · '+esc(v?v.ti:'')}</b><small><span data-durl="${esc(t.path)}"></span>${withVid?'':fd(t.at)+' · '}${(t.size/1048576).toFixed(0)} Mo</small></span>${withVid?'':`<a href="${pubUrl(t.path)}" target="_blank" rel="noopener">Voir</a>`}<a href="${pubUrl(t.path)}?download=${encodeURIComponent('CFSB-'+pad(t.n)+'-'+t.path.split('/').pop())}">Télécharger</a><button class="del" data-del="${esc(t.path)}">Supprimer</button></div>`}
+async function drawFinal(n){const o=$('edfin');o.innerHTML='';const u=pubUrl(`muscle/final/v${pad(n)}.mp4`);try{const r=await fetch(u+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});if(!r.ok||edN!==n)return}catch(e){return}
+  o.innerHTML=`<div class="edh" style="margin:0 0 6px;color:var(--ok)"><b>🎬 Vidéo montée</b></div><video src="${u}?v=${Date.now()}#t=0.5" controls playsinline preload="metadata"></video><div class="tk"><span class="vt"><b>Montage final</b><small>Sous-titres, musique et récap inclus</small></span><a href="${u}?download=${encodeURIComponent('CFSB-'+pad(n)+'-montage.mp4')}">Télécharger</a><button class="del" data-del="muscle/final/v${pad(n)}.mp4" data-fin="${n}">Supprimer</button></div>`}
+document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v.dataset||!v.dataset.dur||!isFinite(v.duration))return;document.querySelectorAll('[data-durl]').forEach(x=>{if(x.dataset.durl===v.dataset.dur)x.textContent=mm(v.duration)+' · '})},true);
+function drawEdTakes(n){drawFinal(n);const L=TK.filter(t=>t.n===n);$('edtk').innerHTML=L.length?`<div class="edh" style="margin:0 0 6px"><b>${L.length>1?L.length+' prises déjà tournées':'Prise déjà tournée'}</b>${L.length>1?' · seule la plus récente est montée':''}</div>`+L.map(t=>tkRow(t,true)).join(''):''}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-del]');if(!b)return;if(!confirm(b.dataset.fin?'Supprimer définitivement la vidéo montée ? Elle ne pourra pas être récupérée.':'Supprimer définitivement cette prise ? Elle ne pourra pas être récupérée.'))return;b.disabled=true;b.textContent='Suppression…';
+  const {error}=await sb.storage.from('studio').remove([b.dataset.del]);if(error){b.disabled=false;b.textContent='Supprimer';msg('Suppression impossible : '+error.message);alert('Suppression impossible : '+error.message);return}
+  if(b.dataset.fin){FIN.delete(+b.dataset.fin);$('edfin').innerHTML='';drawHome();return}
+  TK=TK.filter(t=>t.path!==b.dataset.del);up=new Set(TK.map(x=>x.n));drawTakes();drawHome();if($('ed').classList.contains('on'))drawEdTakes(edN)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-retry]');if(b){b.disabled=true;b.textContent='Envoi…';retryOne(b.dataset.retry).then(()=>loadTakes())}});
+/* Copie de secours sur le téléphone (IndexedDB) tant que l'envoi n'est pas vérifié */
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('cfsbStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(mode,fn){const db=await IDB();return new Promise((res,rej)=>{const t=db.transaction('takes',mode),st=t.objectStore('takes');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+let PEND=ls.get('pend',[]);const pendList=()=>PEND;
+async function keepLocal(n,b){const k='t'+Date.now();try{await idb('readwrite',s=>s.put(b,k));PEND=PEND.concat({k,n,size:b.size,type:b.type});ls.set('pend',PEND)}catch(e){return null}return k}
+async function dropLocal(k){try{await idb('readwrite',s=>s.delete(k))}catch(e){}PEND=PEND.filter(p=>p.k!==k);ls.set('pend',PEND)}
+async function retryOne(k){const p=PEND.find(x=>x.k===k);if(!p)return;let b=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(!b){await dropLocal(k);return}const er=await upload(p.n,b,null);if(!er)await dropLocal(k)}
+async function retryPending(){for(const p of PEND.slice())await retryOne(p.k);if(PEND.length)drawTakes()}
+/* Compte connecté : voir lequel, en changer, se connecter ici par code mail */
+async function drawAcct(step,mail){const o=$('acct');$('auth').style.display='none';
+  const {data}=await sb.auth.getSession();const s=data&&data.session;tok=s&&s.access_token;
+  if(s&&!step){let r='';try{r=(await sb.rpc('my_role')).data||''}catch(e){}
+    o.innerHTML=`<span class="vt"><b>${esc(s.user.email)}</b><small>${r==='admin'?'Compte admin · les prises partent dans l\'appli':'Compte '+esc(r||'membre')+' · il faut un compte admin pour envoyer et voir les prises'}</small></span><button id="lo">Changer de compte</button>`;
+    $('lo').onclick=async()=>{await sb.auth.signOut();TK=[];up=new Set();drawTakes();drawHome();drawAcct()};return}
+  if(step==='code'){o.innerHTML=`<form id="lf"><span class="vt" style="flex-basis:100%"><b>Code envoyé à ${esc(mail)}</b><small>Recopie le code reçu par mail</small></span><input id="lc" inputmode="numeric" autocomplete="one-time-code" placeholder="Code"><button>Valider</button><button type="button" id="lb">Retour</button></form>`;
+    $('lb').onclick=()=>drawAcct();
+    $('lf').onsubmit=async e=>{e.preventDefault();const t=$('lc').value.trim();if(!t)return;const {error}=await sb.auth.verifyOtp({email:mail,token:t,type:'email'});if(error){msg('Code refusé : '+error.message);return}await drawAcct();await loadTakes();retryPending()};return}
+  o.innerHTML=`<form id="lf"><span class="vt" style="flex-basis:100%"><b>Connecte-toi avec ton compte admin</b><small>Tu reçois un code par mail</small></span><input id="lm" type="email" autocomplete="email" placeholder="Adresse mail"><button>Recevoir le code</button></form>`;
+  $('lf').onsubmit=async e=>{e.preventDefault();const m=$('lm').value.trim();if(!m)return;const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false}});if(error){msg('Envoi du code impossible : '+error.message);return}drawAcct('code',m)}}
+function authMsg(h){const a=$('auth');a.innerHTML=h;a.style.display='block'}
+async function upload(n,b,ui){
+  if(!sb)return'envoi indisponible';
+  const {data}=await sb.auth.getSession();tok=data&&data.session&&data.session.access_token;
+  if(!tok)return'pas connecté : ouvre l\'appli CFSB dans Safari avec ton compte admin';
+  const ext=b.name?(b.name.split('.').pop()||'mp4').toLowerCase():b.type.includes('mp4')?'mp4':'webm',ts=new Date().toISOString().replace(/[:.]/g,'-');
+  const path=`muscle/raw/v${pad(n)}/${ts}.${ext}`,cfg=window.CFSB_CONFIG;
+  const er=await new Promise(res=>{const x=new XMLHttpRequest();
+    x.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/studio/'+path.split('/').map(encodeURIComponent).join('/'));
+    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',cfg.key);x.setRequestHeader('x-upsert','true');try{const E=ls.get('edits',{})[n];if(E)x.setRequestHeader('x-metadata',btoa(unescape(encodeURIComponent(JSON.stringify({texte:E})))))}catch(e){}x.setRequestHeader('Content-Type',/webm/.test(b.type)?'video/webm':/quicktime/.test(b.type)?'video/quicktime':'video/mp4');
+    if(ui)x.upload.onprogress=e=>{if(e.lengthComputable)ui(e.loaded/e.total)};
+    x.onload=()=>{if(x.status>=200&&x.status<300)res(null);else{let m='erreur '+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}res(m)}};
+    x.onerror=()=>res('connexion interrompue');x.send(b)});
+  if(er)return er;
+  // Vérification : le fichier doit être lisible en ligne, à la bonne taille
+  for(let k=0;k<3;k++){try{const r=await fetch(pubUrl(path)+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});const L=+r.headers.get('content-length')||0;if(r.ok&&(!L||Math.abs(L-b.size)<1024))return null}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+  return'le fichier n\'est pas arrivé en entier';
+}
+async function send(){
+  if(!blob||send.busy)return;send.busy=true;
+  const b=blob,n=cur.n,bt=$('send'),pb=$('upb'),bar=pb.firstElementChild;bt.disabled=true;bt.textContent='Envoi…';pb.style.display='block';bar.style.width='0';
+  const k=await keepLocal(n,b);
+  const er=await upload(n,b,p=>{bar.style.width=(p*100)+'%';bt.textContent=`Envoi… ${Math.round(p*100)} %`});
+  send.busy=false;bt.disabled=false;
+  if(er){bt.textContent='Réessayer l\'envoi';alertBox('Envoi impossible : '+er+'. La prise reste gardée sur ce téléphone : elle repartira toute seule à la prochaine ouverture du studio, ou depuis « Prises à envoyer » en haut du studio.');drawTakes();return}
+  if(k)await dropLocal(k);
+  up.add(n);bt.textContent='Envoyée pour le montage ✓';bar.style.width='100%';loadTakes();
+}
+function alertBox(t){$('rinfo').textContent=t}
+function closeReview(){if(send.busy)msg('Envoi en cours : il continue en arrière-plan, garde le studio ouvert jusqu\'à la fin.');$('rev').classList.remove('on');$('rv').pause();$('save').textContent='Garder sur le téléphone';$('send').textContent='Envoyer pour le montage';$('upb').style.display='none'}
+
+$('go').onclick=()=>rec?stopRec():startRec();
+$('x').onclick=closeStudio;
+$('rehearse').onclick=()=>{if(off>=tx.scrollHeight-tp.clientHeight*0.5)setOff(0);play(!playing)};
+$('restart').onclick=()=>{play(false);setOff(0);applyUI()};
+$('mode').onclick=async()=>{textOnly=!textOnly;ls.set('textOnly',textOnly);if(textOnly)stopCam();else await startCam();applyUI()};
+$('sm').onclick=()=>{speed=Math.max(10,speed-5);ls.set('speed',speed);applyUI()};
+$('sp').onclick=()=>{speed=Math.min(140,speed+5);ls.set('speed',speed);applyUI()};
+$('fm').onclick=()=>{const r=off/fs;fs=Math.max(18,fs-2);ls.set('fs',fs);applyUI();setOff(r*fs)};
+$('fp').onclick=()=>{const r=off/fs;fs=Math.min(56,fs+2);ls.set('fs',fs);applyUI();setOff(r*fs)};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>200*1048576){msg('Fichier trop lourd ('+Math.round(f.size/1048576)+' Mo, 200 Mo max). Filme en 1080p 30 i/s, format Haute efficacité.');return}
+  play(false);blob=f;t0=Date.now();const rv=$('rv');if(rv.src)URL.revokeObjectURL(rv.src);rv.src=URL.createObjectURL(f);
+  $('rt').textContent=`Vidéo ${numOf(cur)} · prise importée`;$('rinfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(0)} Mo`;$('next').style.display=nxt(cur)?'':'none';$('rev').classList.add('on')};
+$('save').onclick=save;
+$('send').onclick=send;
+$('again').onclick=()=>{closeReview();setOff(0);applyUI()};
+const finish=()=>{closeReview();closeStudio()};
+$('rclose').onclick=finish;$('done').onclick=finish;
+$('next').onclick=()=>{closeReview();const w=nxt(cur);if(!w)return;buildText(w);cur=w;setOff(0);applyUI()};
+
+let ty=null,toff=0,moved=false;
+tp.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;toff=off;moved=false},{passive:true});
+tp.addEventListener('touchmove',e=>{if(ty==null)return;const d=ty-e.touches[0].clientY;if(Math.abs(d)>6){moved=true;if(playing&&!rec)play(false);setOff(toff+d)}},{passive:true});
+tp.addEventListener('touchend',()=>{if(!moved)play(!playing);ty=null});
+tp.addEventListener('click',e=>{if(!('ontouchstart' in window))play(!playing)});
+tp.addEventListener('wheel',e=>{setOff(off+e.deltaY)},{passive:true});
+document.addEventListener('keydown',e=>{if(!st.classList.contains('on'))return;if(e.key===' '){e.preventDefault();play(!playing)}if(e.key==='ArrowUp')setOff(off-40);if(e.key==='ArrowDown')setOff(off+40)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopRec()});
+
+drawHome();initSb();
+}
+</script>
+</body>
+</html>
