@@ -81,11 +81,19 @@ begin
       '— SMS À ENVOYER (remplace [prénom]) —' || E'\n' || sms || E'\n\n' ||
       '— LIENS —' || E'\n' ||
       'Page de présentation : ' || page || E'\n' ||
-      'Paiement mensuel (8,99 €/mois) : ' || lm || E'\n' ||
-      'Paiement annuel (69 €/an) : ' || la || E'\n' ||
-      'Paiement à vie (159 €) : ' || lv || E'\n\n' ||
+      'Paiement mensuel (7,99 €/mois) : ' || lm || E'\n' ||
+      'Paiement annuel (79 €/an) : ' || la || E'\n' ||
+      'Paiement à vie (169 €) : ' || lv || E'\n\n' ||
       'Après le paiement : dans l''appli, ouvre la fiche de la personne › Accès programmes mobilité › +1 mois, +1 an ou À vie.'));
 end $$;
 revoke execute on function public.mob_trial_digest() from public, anon, authenticated;
 select cron.unschedule(jobid) from cron.job where jobname = 'cfsb-mob-essai';
 select cron.schedule('cfsb-mob-essai', '0 7 * * 1', $$select public.mob_trial_digest()$$);  -- 8 h l'hiver, 9 h l'été (UTC)
+
+-- Liens (page + Stripe CrossFit Samarobriva), lus par le mail du lundi
+insert into public.docs (col, id, owner, data) values ('cfg', 'mobpay', null, jsonb_build_object(
+  'page', 'https://app.crossfit-samarobriva.fr/mobilite',
+  'm', 'https://buy.stripe.com/cNi9ATe1GcPRgacgMLgIo0r',
+  'a', 'https://buy.stripe.com/28E28rbTy9DF2jm9kjgIo0s',
+  'v', 'https://buy.stripe.com/eVq5kDaPu8zB6zC0NNgIo0t'))
+on conflict (col, id) do update set data = excluded.data;
