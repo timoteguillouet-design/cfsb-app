@@ -4368,9 +4368,10 @@ let MOBBOX={"achille-au-mur--d":[0.196,0.261,0.584,0.888],"achille-au-mur--g":[0
 function mbFsFit(){if(!MBFS){mbBigFit();return}const v=MBFS.o.querySelector('video.mbown');if(!v)return;mbFitIn(v,MBFS.o.querySelector('.mbfsv'),!MBFS.rot&&MBFS.fill!==false)}
 function mbBigFit(){const v=document.querySelector('#mbv video.mbown');if(v)mbFitIn(v,v.parentNode,!!mbBig)}
 function mbFitIn(v,box,on){const st=v.style,clr=()=>['position','left','top','width','height','objectFit','maxWidth','maxHeight','transition'].forEach(k=>st[k]='');
- if(!on||!box){clr();return}const m=(v.dataset.src||'').match(/\/mob\/([^/?]+)\.mp4/),b=m&&MOBBOX[m[1]];const Wc=box.clientWidth,Hc=box.clientHeight,A=(v.videoWidth&&v.videoHeight)?v.videoWidth/v.videoHeight:16/9;
+ const fsb=box&&box.classList&&box.classList.contains('mbfsv');if(fsb){box.style.height='';box.style.top=''}if(!on||!box){clr();return}const m=(v.dataset.src||'').match(/\/mob\/([^/?]+)\.mp4/),b=m&&MOBBOX[m[1]];const Wc=box.clientWidth;let Hc=box.clientHeight;const A=(v.videoWidth&&v.videoHeight)?v.videoWidth/v.videoHeight:16/9;
  let x0=.3,y0=0,x1=.7,y1=1;if(b){const mx=.06,my=.05;x0=Math.max(0,b[0]-mx);x1=Math.min(1,b[2]+mx);y0=Math.max(0,b[1]-my);y1=Math.min(1,b[3]+my)}
  let Hv=Hc,Wv=Hc*A;if((x1-x0)*Wv>Wc){Wv=Wc/(x1-x0);Hv=Wv/A}if((y1-y0)*Hv>Hc){Hv=Hc/(y1-y0);Wv=Hv*A}if(Wv<Wc){Wv=Wc;Hv=Wv/A}
+ if(fsb&&Hv<Hc-1){box.style.height=Hv+'px';box.style.top=`calc(env(safe-area-inset-top) + ${Math.round((Hc-Hv)/2)}px)`;Hc=Hv}else if(!fsb&&Hv<Hc){Hv=Hc;Wv=Hv*A}
  const cl=(z,a,b2)=>a<=b2?Math.min(b2,Math.max(a,z)):(a+b2)/2;const L=cl(Wc/2-(x0+x1)/2*Wv,Wc-Wv,0),T=cl(Hc/2-(y0+y1)/2*Hv,Hc-Hv,0);
  Object.assign(st,{position:'absolute',left:L+'px',top:T+'px',width:Wv+'px',height:Hv+'px',objectFit:'fill',maxWidth:'none',maxHeight:'none',transition:'none'})}
 function mbFsLay(){if(!MBFS)return;const w=MBFS.o.querySelector('.mbfsw'),p=!MBFS.rot;w.style.width=p?'100vw':'100vh';w.style.height=p?'100vh':'100vw';w.style.transform=`translate(-50%,-50%) rotate(${MBFS.rot}deg)`;MBFS.o.classList.toggle('port',p);MBFS.o.classList.toggle('fill',p&&MBFS.fill!==false);const b=MBFS.o.querySelector('[data-mbfsfit]');mbFsFit()}
