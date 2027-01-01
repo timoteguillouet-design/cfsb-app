@@ -4355,7 +4355,7 @@ let MPF={per:3,dur:15};
 const STMOB='https://mkagwnfouqjkyutteuwg.supabase.co/storage/v1/object/public/studio/mob/';let MOWN={};
 try{fetch(STMOB+'index.json?t='+Math.floor(Date.now()/3e5),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{MOWN=j&&typeof j==='object'?j:{};try{MB&&mbDraw()}catch(e){}}).catch(()=>{})}catch(e){}
 function ownVid(n,sd){if(!n||!MOWN)return'';const b=stuSlug(n),k=sd==='d'?[b+'--d',b+'--g',b]:sd==='g'?[b+'--g',b+'--d',b]:[b,b+'--g',b+'--d'];for(const s of k)if(MOWN[s])return STMOB+s+'.mp4?v='+MOWN[s];return''}
-function ownEmb(n,auto,key){const u=key&&MOWN&&MOWN[key]?STMOB+key+'.mp4?v='+MOWN[key]:ownVid(n);if(!u)return'';const p=xThumb(n);return`<div class="ytv"><video class="ownv" src="${u}" muted playsinline webkit-playsinline loop disableremoteplayback ${auto?'autoplay preload="auto"':'preload="none"'}${p?` poster="${p}"`:''} style="width:100%;height:100%;display:block;object-fit:contain;background:#000"></video></div>`}
+function ownEmb(n,auto,key){const u=key&&MOWN&&MOWN[key]?STMOB+key+'.mp4?v='+MOWN[key]:ownVid(n);if(!u)return'';return`<div class="ytv"><video class="ownv" src="${u}" muted playsinline webkit-playsinline loop disableremoteplayback ${auto?'autoplay preload="auto"':'preload="none"'} style="width:100%;height:100%;display:block;object-fit:contain;background:#000"></video></div>`}
 function mbOwnV(){return document.querySelector('#mbfs video.mbown')||document.querySelector('#mbv video.mbown')}
 /* Plein écran paysage : en tournant le téléphone (capteur d'orientation) ou avec le bouton ⛶ sur la vidéo */
 let MBFS=null,MBOR=null;
