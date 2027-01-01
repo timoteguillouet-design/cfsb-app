@@ -28,12 +28,12 @@ h2{font-size:clamp(38px,5vw,60px)}
 .btn{display:inline-flex;flex-direction:column;align-items:flex-start;padding:16px 26px;border-radius:14px;background:#e0251b;color:#fff;text-decoration:none;transition:transform .15s}
 .btn:hover{transform:translateY(-2px)}
 .b1{font-size:18px;font-weight:800}.b2{font-size:13px;font-weight:600;opacity:.85}
-.ghostl{color:#fff;font-weight:700;font-size:17px;text-underline-offset:4px}
-.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:36px}
-.card{padding:26px;border-radius:20px;background:#f2f5fb}
+.ghostl{color:#fff;font-weight:700;font-size:17px;text-decoration:none;border-bottom:0}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:36px}
+.card{padding:28px;border-radius:22px;background:#fff;border:1px solid #e6ebf5;box-shadow:0 18px 40px -28px rgba(12,22,48,.35);transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:0 24px 48px -26px rgba(12,22,48,.45)}.card h3{margin:0 0 8px}
 .card h3{margin:14px 0 0;font-size:20px;line-height:1.3}
 .card p{margin:8px 0 0;font-size:16px;line-height:1.6;color:#56627a}
-.ico{width:48px;height:48px;border-radius:14px;background:#0c1630;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#1b2a5c,#0c1630);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -10px rgba(12,22,48,.7);margin-bottom:18px}.ico svg{stroke:#ff5a5f}
 .tag{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .free{background:#dff5ec;color:#0f7a5a}.paid{background:#fde7e5;color:#c01f16}
 .step{display:flex;gap:20px;padding:26px 0;border-bottom:1px solid #e2e7f1}
@@ -65,6 +65,7 @@ details p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#56627a}
 .stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .stores a{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;background:#fff;color:#0c1630;font-weight:800;text-decoration:none}
 @media(max-width:700px){.w{padding:64px 20px}}
+.stores a.sbadge{background:#000;color:#fff;border:1px solid #a6a6a6;border-radius:12px;padding:9px 20px 9px 14px;gap:10px;min-width:200px;font-weight:400;justify-content:flex-start}.sbadge span{display:flex;flex-direction:column;line-height:1.05;text-align:left}.sbadge small{font-size:11px;letter-spacing:.02em}.sbadge b{font-size:23px;font-weight:600;letter-spacing:-.01em;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif}
 </style>
 </head>
 <body>
@@ -112,12 +113,12 @@ details p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#56627a}
 <p class="k">Dans l’appli</p>
 <h2>Ce que tu as entre les mains</h2>
 <div class="grid">
-<div class="card"><div class="ico">🎯</div><h3>Le test de mobilité</h3><p>11 mouvements guidés en vidéo, un score par zone et ta progression test après test.</p><span class="tag free">Gratuit</span></div>
-<div class="card"><div class="ico">🎥</div><h3>300 exercices filmés</h3><p>Chaque exercice montré par Timoté à la box, avec les consignes, les erreurs à éviter et les deux côtés quand il le faut.</p><span class="tag free">Gratuit</span></div>
-<div class="card"><div class="ico">🏠</div><h3>Séances du quotidien</h3><p>8, 15 ou 22 minutes, avec le matériel que tu as sous la main. Même sans rien.</p><span class="tag paid">Formule complète</span></div>
-<div class="card"><div class="ico">⚡</div><h3>Activation et récupération</h3><p>Un échauffement ciblé avant ta séance, des étirements après. Le pré-WOD s’adapte même au WOD du jour.</p><span class="tag paid">Formule complète</span></div>
-<div class="card"><div class="ico">📈</div><h3>Ton programme sur 4 semaines</h3><p>Construit à partir de ton test, il travaille en priorité ta zone la plus raide jusqu’au test suivant.</p><span class="tag paid">Formule complète</span></div>
-<div class="card"><div class="ico">⏱️</div><h3>Tu n’as qu’à suivre</h3><p>Vidéo plein écran, minuteur, changement de côté annoncé. La vidéo continue en petit si tu changes d’appli.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></div><h3>Le test de mobilité</h3><p>11 mouvements guidés en vidéo, un score par zone et ta progression test après test.</p><span class="tag free">Gratuit</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></div><h3>300 exercices filmés</h3><p>Chaque exercice montré par Timoté à la box, avec les consignes, les erreurs à éviter et les deux côtés quand il le faut.</p><span class="tag free">Gratuit</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></div><h3>Séances du quotidien</h3><p>8, 15 ou 22 minutes, avec le matériel que tu as sous la main. Même sans rien.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg></div><h3>Activation et récupération</h3><p>Un échauffement ciblé avant ta séance, des étirements après. Le pré-WOD s’adapte même au WOD du jour.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="m5 16 4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg></div><h3>Ton programme sur 4 semaines</h3><p>Construit à partir de ton test, il travaille en priorité ta zone la plus raide jusqu’au test suivant.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/><path d="m18.5 6.5 1.5-1.5"/></svg></div><h3>Tu n’as qu’à suivre</h3><p>Vidéo plein écran, minuteur, changement de côté annoncé. La vidéo continue en petit si tu changes d’appli.</p><span class="tag paid">Formule complète</span></div>
 </div>
 </div>
 </section>
@@ -171,8 +172,8 @@ details p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#56627a}
 <h2>Télécharge l’appli et fais ton test</h2>
 <p class="lead mute" style="margin-left:auto;margin-right:auto">Le test est gratuit. Tes 7 jours offerts démarrent juste après.</p>
 <div class="stores" style="justify-content:center">
-<a href="https://apps.apple.com/fr/app/id6845016466"> App Store</a>
-<a href="https://play.google.com/store/apps/details?id=fr.crossfitsamarobriva.app">▶ Google Play</a>
+<a class="sbadge" href="https://apps.apple.com/fr/app/id6845016466" aria-label="Télécharger dans l’App Store"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Télécharger dans l’</small><b>App Store</b></span></a>
+<a class="sbadge" href="https://play.google.com/store/apps/details?id=fr.crossfitsamarobriva.app" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.4 12l-9.8 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2z"/><path fill="#FBBC04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1.1.6 1.1 1.8 0 2.4z"/><path fill="#EA4335" d="M13.4 12 3.6 22.2c.4.2.9.2 1.4-.1l11.8-6.7z"/><path fill="#4285F4" d="M13.4 12 16.8 8.6 5 1.9c-.5-.3-1-.3-1.4-.1z"/></svg><span><small>DISPONIBLE SUR</small><b>Google Play</b></span></a>
 </div>
 </div>
 </section>
