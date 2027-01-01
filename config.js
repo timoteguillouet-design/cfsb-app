@@ -4,6 +4,6 @@ window.CFSB_CONFIG = {
   key: 'sb_publishable_jq_QMyV5-bTI2KMAUkADhg_E1_CnjCN',
   // Clé publique des notifications push (la clé privée reste dans Vercel)
   // Compte de démonstration pour les vérificateurs Apple / Google : false = désactivé (voir store/compte-verificateur.md)
-  review: false,
+  review: true,
   vapid: 'BBhbojXkULwm6YeFb2HHEzARvnoQsf1YIp_ubVTKZ_MEQtauHARvwGo5RE8RxqJ_WK3_3c1ZLY92pMWPF0U-8fA'
 };

@@ -59,3 +59,25 @@ workflows:
           export RUNNER_TEMP="$CM_BUILD_DIR/tmp"
           python3 native/ios/ci_sign.py cleanup || true
           rm -rf "$HOME/.appstoreconnect"
+
+  ios-submit:
+    name: Soumettre a Apple
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      groups:
+        - cfsb_asc
+      vars:
+        ASC_KEY_ID: A4BV2UNF49
+        ASC_ISSUER_ID: aa85588d-bd60-44d9-8d6c-1ee51a83c0ed
+        SUBMIT_VERSION: "1.2.0"
+        SUBMIT_BUILD: "105"
+        SUBMIT_NOTES: "Nouveau : les vidéos de mobilité passent en mini-fenêtre quand tu quittes l'appli pendant une séance, et le téléphone vibre à chaque bip."
+    scripts:
+      - name: Soumission
+        script: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          pip3 install -q --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install -q pyjwt cryptography
+          python3 native/ios/asc_submit.py "$SUBMIT_VERSION" "$SUBMIT_BUILD" "$SUBMIT_NOTES"
+          rm -rf "$HOME/.appstoreconnect"
