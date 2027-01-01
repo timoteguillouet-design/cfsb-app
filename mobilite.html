@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobilité · Appli CrossFit Samarobriva</title>
+<meta name="description" content="300 exercices de mobilité filmés à la box, un test pour trouver tes points faibles et des séances qui s'adaptent à tes résultats. 7 jours offerts après ton test.">
+<meta property="og:title" content="La mobilité de l'appli CFSB">
+<meta property="og:description" content="Fais ton test de mobilité et profite de 7 jours offerts pour travailler tes points faibles.">
+<meta property="og:image" content="https://app.crossfit-samarobriva.fr/mob/og-mobilite.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0c1630;background:#fff;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%}
+a{color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:96px 24px}
+.k{margin:0;font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#e0251b}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;margin:12px 0 0;line-height:1;text-transform:uppercase}
+h2{font-size:clamp(38px,5vw,60px)}
+.dark{background:#0c1630;color:#fff}
+.dark .mute{color:#b9c4dc}
+.mute{color:#56627a}
+.lead{margin:18px 0 0;font-size:18px;line-height:1.6;max-width:640px}
+.btn{display:inline-flex;flex-direction:column;align-items:flex-start;padding:16px 26px;border-radius:14px;background:#e0251b;color:#fff;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.b1{font-size:18px;font-weight:800}.b2{font-size:13px;font-weight:600;opacity:.85}
+.ghostl{color:#fff;font-weight:700;font-size:17px;text-underline-offset:4px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:36px}
+.card{padding:26px;border-radius:20px;background:#f2f5fb}
+.card h3{margin:14px 0 0;font-size:20px;line-height:1.3}
+.card p{margin:8px 0 0;font-size:16px;line-height:1.6;color:#56627a}
+.ico{width:48px;height:48px;border-radius:14px;background:#0c1630;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tag{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.free{background:#dff5ec;color:#0f7a5a}.paid{background:#fde7e5;color:#c01f16}
+.step{display:flex;gap:20px;padding:26px 0;border-bottom:1px solid #e2e7f1}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:#e0251b;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',Impact,sans-serif;font-size:28px}
+.step h3{margin:2px 0 0;font-size:22px}.step p{margin:6px 0 0;font-size:16px;line-height:1.6;color:#56627a}
+.phone{max-width:340px;margin:0 auto;border-radius:40px;padding:10px;background:#050a18;box-shadow:0 30px 60px -20px rgba(5,10,24,.7)}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:32px;background:#000;object-fit:cover}
+.prices{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:36px}
+.pc{position:relative;display:flex;flex-direction:column;padding:30px;border-radius:22px;background:#162448;border:1px solid #26386a}
+.pc.best{background:#fff;color:#0c1630;border:3px solid #e0251b}
+.pc .pn{margin:0;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#b9c4dc}.pc.best .pn{color:#e0251b}
+.pc .pp{margin:10px 0 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:64px;line-height:1}
+.pc .pp small{font-family:Inter,sans-serif;font-size:18px;font-weight:700}
+.pc .pd{margin:10px 0 22px;font-size:15px;line-height:1.5;color:#b9c4dc;flex:1}.pc.best .pd{color:#56627a}
+.pc a{display:block;text-align:center;padding:15px;border-radius:12px;background:#e0251b;color:#fff;font-weight:800;text-decoration:none}
+.pc:not(.best) a{background:#fff;color:#0c1630}
+.ribbon{position:absolute;top:-14px;left:30px;padding:5px 12px;border-radius:99px;background:#e0251b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin-top:30px;font-size:16px}
+th,td{padding:14px 10px;border-bottom:1px solid #e2e7f1;text-align:left}
+th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#56627a}
+td.c{text-align:center;width:120px;font-weight:800}
+.y{color:#0f7a5a}.n{color:#b3bccc}
+details{padding:20px 24px;border-radius:16px;background:#f2f5fb}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:18px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary span{color:#e0251b;font-size:24px;line-height:1;transition:transform .2s}
+details[open] summary span{transform:rotate(45deg)}
+details p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#56627a}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.stores a{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;background:#fff;color:#0c1630;font-weight:800;text-decoration:none}
+@media(max-width:700px){.w{padding:64px 20px}}
+</style>
+</head>
+<body>
+
+<header class="dark" style="position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-6%;top:18%;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(224,37,27,.32),rgba(224,37,27,0) 68%)"></div>
+<div class="w" style="position:relative;padding-top:28px;padding-bottom:80px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<img src="/logo-cfsb-blanc.png" alt="CrossFit Samarobriva" style="width:64px;height:70px;object-fit:contain">
+<a href="#prix" style="padding:10px 18px;border:1px solid rgba(255,255,255,.35);border-radius:12px;color:#fff;text-decoration:none;font-weight:700;font-size:15px">Tarifs</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:48px;margin-top:40px">
+<div style="flex:1 1 460px;min-width:0">
+<p class="k">Appli CFSB · Mobilité</p>
+<h1 style="font-size:clamp(54px,8vw,104px)">Ta mobilité, travaillée avec ton coach.</h1>
+<p class="lead mute">300 exercices filmés à la box, un test pour trouver tes points faibles et des séances qui s’adaptent à tes résultats. Après ton test, tu as 7 jours offerts pour tout essayer.</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:32px">
+<a class="btn" href="#appli"><span class="b1">Je fais mon test</span><span class="b2">Gratuit, dans l’appli CFSB</span></a>
+<a class="ghostl" href="#prix">Dès 7,99 € par mois</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:36px;font-size:15px;font-weight:600;color:#ffb4ae">
+<span>🎥 300 exercices filmés</span><span>🎯 Test de mobilité offert</span><span>🎁 7 jours offerts</span>
+</div>
+</div>
+<div style="flex:0 1 340px;margin:0 auto">
+<div class="phone"><video src="/mob/presentation.mp4" poster="/mob/presentation.jpg" controls playsinline preload="metadata"></video></div>
+<p class="mute" style="text-align:center;margin:14px 0 0;font-size:14px;font-weight:600">Tout ce que tu trouves dans l’appli, en 40 secondes</p>
+</div>
+</div>
+</div>
+</header>
+
+<section class="w">
+<p class="k">Comment ça marche</p>
+<h2>Trois étapes, et c’est parti</h2>
+<div style="max-width:760px;margin-top:20px">
+<div class="step"><span class="num">1</span><div><h3>Tu fais ton test de mobilité</h3><p>11 mouvements, environ 12 minutes. L’appli te donne un score zone par zone : chevilles, hanches, ischios, épaules, dos, poignets. Tu sais enfin où tu coinces.</p></div></div>
+<div class="step"><span class="num">2</span><div><h3>Tu as 7 jours offerts</h3><p>Toutes les séances et tous les programmes s’ouvrent pendant une semaine, calés sur tes points faibles. Tu vois tout de suite ce que ça change.</p></div></div>
+<div class="step" style="border-bottom:0"><span class="num">3</span><div><h3>Tu continues si tu veux</h3><p>Le test et la bibliothèque restent gratuits. Pour garder les séances et les programmes, tu choisis la formule au mois, à l’année ou à vie.</p></div></div>
+</div>
+</section>
+
+<section style="background:#f7f9fd">
+<div class="w">
+<p class="k">Dans l’appli</p>
+<h2>Ce que tu as entre les mains</h2>
+<div class="grid">
+<div class="card"><div class="ico">🎯</div><h3>Le test de mobilité</h3><p>11 mouvements guidés en vidéo, un score par zone et ta progression test après test.</p><span class="tag free">Gratuit</span></div>
+<div class="card"><div class="ico">🎥</div><h3>300 exercices filmés</h3><p>Chaque exercice montré par Timoté à la box, avec les consignes, les erreurs à éviter et les deux côtés quand il le faut.</p><span class="tag free">Gratuit</span></div>
+<div class="card"><div class="ico">🏠</div><h3>Séances du quotidien</h3><p>8, 15 ou 22 minutes, avec le matériel que tu as sous la main. Même sans rien.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico">⚡</div><h3>Activation et récupération</h3><p>Un échauffement ciblé avant ta séance, des étirements après. Le pré-WOD s’adapte même au WOD du jour.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico">📈</div><h3>Ton programme sur 4 semaines</h3><p>Construit à partir de ton test, il travaille en priorité ta zone la plus raide jusqu’au test suivant.</p><span class="tag paid">Formule complète</span></div>
+<div class="card"><div class="ico">⏱️</div><h3>Tu n’as qu’à suivre</h3><p>Vidéo plein écran, minuteur, changement de côté annoncé. La vidéo continue en petit si tu changes d’appli.</p><span class="tag paid">Formule complète</span></div>
+</div>
+</div>
+</section>
+
+<section class="w">
+<p class="k">Gratuit ou complet</p>
+<h2>Ce qui est inclus</h2>
+<table>
+<thead><tr><th></th><th style="text-align:center">Gratuit</th><th style="text-align:center">Complet</th></tr></thead>
+<tbody>
+<tr><td>Test de mobilité et score par zone</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Bibliothèque de 300 exercices filmés</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Séances quotidien, activation, récupération</td><td class="c n">7 jours</td><td class="c y">✓</td></tr>
+<tr><td>Programme personnalisé sur 4 semaines</td><td class="c n">7 jours</td><td class="c y">✓</td></tr>
+<tr><td>Séances par zone du corps</td><td class="c n">7 jours</td><td class="c y">✓</td></tr>
+<tr><td>Rappel quotidien et badges</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="prix" class="dark">
+<div class="w">
+<p class="k">Tarifs</p>
+<h2>Choisis ta formule</h2>
+<p class="lead mute">Tes 7 jours offerts sont terminés et tu veux continuer ? Paie en ligne, la box active ton accès dans la journée et te prévient par SMS.</p>
+<div class="prices">
+<div class="pc"><p class="pn">Au mois</p><p class="pp">7,99 € <small>/ mois</small></p><p class="pd">Sans engagement. Tu arrêtes quand tu veux.</p><a href="https://buy.stripe.com/cNi9ATe1GcPRgacgMLgIo0r">Je prends le mois</a></div>
+<div class="pc best"><span class="ribbon">Le plus avantageux</span><p class="pn">À l’année</p><p class="pp">79 € <small>/ an</small></p><p class="pd">Soit 6,58 € par mois : plus de 2 mois offerts par rapport au mensuel.</p><a href="https://buy.stripe.com/28E28rbTy9DF2jm9kjgIo0s">Je prends l’année</a></div>
+<div class="pc"><p class="pn">À vie</p><p class="pp">169 €</p><p class="pd">Un seul paiement, l’accès pour toujours, nouvelles séances comprises.</p><a href="https://buy.stripe.com/eVq5kDaPu8zB6zC0NNgIo0t">Je prends l’accès à vie</a></div>
+</div>
+<p class="mute" style="margin:22px 0 0;font-size:14px">Paiement sécurisé par Stripe. Prix TTC. <a href="/mobilite-cgv" style="color:#ffb4ae">Conditions de vente</a>.</p>
+</div>
+</section>
+
+<section class="w" style="max-width:860px">
+<p class="k">Questions</p>
+<h2>Tu te demandes peut-être</h2>
+<div style="display:grid;gap:12px;margin-top:28px">
+<details><summary>Faut-il être adhérent à la box ?<span>+</span></summary><p>Non. L’appli est ouverte à tout le monde : tu crées ton compte, tu fais ton test et tu profites de tes 7 jours offerts.</p></details>
+<details><summary>Combien de temps dure une séance ?<span>+</span></summary><p>Tu choisis : 8, 15 ou 22 minutes. Une séance courte tous les jours donne plus de résultats qu’une longue de temps en temps.</p></details>
+<details><summary>J’ai besoin de matériel ?<span>+</span></summary><p>Non. Tu coches ce que tu as (élastique, bâton, balle, rouleau, box…) et la séance n’utilise que ça. Sans matériel, ça marche aussi.</p></details>
+<details><summary>Comment j’arrête l’abonnement ?<span>+</span></summary><p>Écris à la box par mail ou par SMS : l’abonnement s’arrête à la fin de la période déjà payée, sans frais.</p></details>
+<details><summary>Sur quel téléphone ?<span>+</span></summary><p>iPhone, Android, et aussi dans ton navigateur sur ordinateur ou tablette. Ton compte est le même partout.</p></details>
+<details><summary>Je me suis fait mal, je peux quand même ?<span>+</span></summary><p>Les étirements se font sans douleur : une tension agréable, jamais une douleur vive. En cas de blessure ou de douleur qui dure, demande d’abord l’avis d’un médecin ou d’un kiné.</p></details>
+</div>
+</section>
+
+<section id="appli" class="dark">
+<div class="w" style="text-align:center">
+<p class="k">Prêt ?</p>
+<h2>Télécharge l’appli et fais ton test</h2>
+<p class="lead mute" style="margin-left:auto;margin-right:auto">Le test est gratuit. Tes 7 jours offerts démarrent juste après.</p>
+<div class="stores" style="justify-content:center">
+<a href="https://apps.apple.com/fr/app/id6845016466"> App Store</a>
+<a href="https://play.google.com/store/apps/details?id=fr.crossfitsamarobriva.app">▶ Google Play</a>
+<a href="https://app.crossfit-samarobriva.fr">🌐 Version web</a>
+</div>
+</div>
+</section>
+
+<footer style="background:#070d1f">
+<div style="max-width:1180px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;font-size:14px;color:#8d99b5">
+<span style="display:inline-flex;align-items:center;gap:12px"><img src="/logo-cfsb-blanc.png" alt="" style="width:34px;height:37px;object-fit:contain">CrossFit Samarobriva · ZA Le Capron, route de Taisnil, 80480 Saleux</span>
+<span><a href="/mentions-legales" style="color:#ffb4ae">Mentions légales</a> · <a href="/mobilite-cgv" style="color:#ffb4ae">CGV</a> · <a href="/confidentialite" style="color:#ffb4ae">Confidentialité</a></span>
+</div>
+</footer>
+</body>
+</html>
