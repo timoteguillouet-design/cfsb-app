@@ -55,13 +55,13 @@ begin
   lv := coalesce(cfg->>'v', '(lien à vie à créer)');
 
   with m as (
-    select data->>'prenom' p, data->>'nom' nm, coalesce(nullif(data->>'tel', ''), 'pas de téléphone') tel,
+    select data->>'prenom' p, data->>'nom' nm, coalesce(nullif(regexp_replace(data->>'tel', '[^0-9+]', '', 'g'), ''), 'pas de téléphone') tel,
            (data->>'mobTrial')::date + 7 f, data->>'mobPaid' paid, data->>'role' r
       from public.docs where col = 'members' and coalesce(data->>'off', '') = '' and coalesce(data->>'oc', '') in ('', 'false') )
   select
-    string_agg(case when f > t and coalesce(paid, '') = '' then format('• %s %s · %s · fin le %s', p, nm, tel, to_char(f, 'DD/MM')) end, E'\n' order by f),
-    string_agg(case when f <= t and f > t - 35 and (paid is null or (paid <> 'vie' and paid::date < t)) then format('• %s %s · %s · terminé le %s', p, nm, tel, to_char(f, 'DD/MM')) end, E'\n' order by f desc),
-    string_agg(case when paid is not null and paid <> 'vie' and paid::date >= t and paid::date < t + 8 then format('• %s %s · %s · payé jusqu''au %s', p, nm, tel, to_char(paid::date, 'DD/MM')) end, E'\n' order by paid),
+    string_agg(case when f > t and coalesce(paid, '') = '' then format('%s;%s', p, tel) end, E'\n' order by f),
+    string_agg(case when f <= t and f > t - 35 and (paid is null or (paid <> 'vie' and paid::date < t)) then format('%s;%s', p, tel) end, E'\n' order by f desc),
+    string_agg(case when paid is not null and paid <> 'vie' and paid::date >= t and paid::date < t + 8 then format('%s;%s', p, tel) end, E'\n' order by paid),
     count(*) filter (where f > t - 35 and coalesce(r, '') not in ('coach', 'admin'))
   into enc, fin, abo, n
   from m where f is not null or paid is not null;
@@ -72,12 +72,12 @@ begin
       || 'Pour continuer à travailler tes points faibles avec toutes les séances et les programmes, c''est par ici : '
       || page || E'\nÀ bientôt à la box ! Timoté';
 
-  insert into public.docs (col, id, owner, data) values ('mail', 'mobessai' || extract(epoch from now())::bigint, null,
-    jsonb_build_object('subject', '[App CFSB] Mobilité : personnes à relancer cette semaine',
+  insert into public.docs (col, id, owner, data) values ('mail', 'mobessai' || extract(epoch from now())::bigint, '712376d4-94cb-444d-a9d9-a5d8e0d3c0c3',
+    jsonb_build_object('to', 'timote.guillouet@gmail.com', 'toName', 'Timoté Guillouet', 'subject', '[App CFSB] Mobilité : personnes à relancer cette semaine',
       'body',
-      'ESSAIS TERMINÉS, À RELANCER PAR SMS' || E'\n' || coalesce(fin, 'Personne cette semaine.') || E'\n\n' ||
-      'ESSAIS EN COURS (à relancer le jour de la fin)' || E'\n' || coalesce(enc, 'Personne.') || E'\n\n' ||
-      'ABONNEMENTS QUI SE TERMINENT DANS LES 7 JOURS' || E'\n' || coalesce(abo, 'Aucun.') || E'\n\n' ||
+      'ESSAIS TERMINÉS, À RELANCER PAR SMS (Prénom;Numéro)' || E'\n' || coalesce(fin, 'Personne cette semaine.') || E'\n\n' ||
+      'ESSAIS EN COURS, FIN DANS LES 7 JOURS (Prénom;Numéro)' || E'\n' || coalesce(enc, 'Personne.') || E'\n\n' ||
+      'ABONNEMENTS QUI SE TERMINENT DANS LES 7 JOURS (Prénom;Numéro)' || E'\n' || coalesce(abo, 'Aucun.') || E'\n\n' ||
       '— SMS À ENVOYER (remplace [prénom]) —' || E'\n' || sms || E'\n\n' ||
       '— LIENS —' || E'\n' ||
       'Page de présentation : ' || page || E'\n' ||
@@ -97,3 +97,12 @@ insert into public.docs (col, id, owner, data) values ('cfg', 'mobpay', null, js
   'a', 'https://buy.stripe.com/28E28rbTy9DF2jm9kjgIo0s',
   'v', 'https://buy.stripe.com/eVq5kDaPu8zB6zC0NNgIo0t'))
 on conflict (col, id) do update set data = excluded.data;
+
+-- Mail unique à Timoté (perso) avec les liens, envoyé le 01/01/2027
+insert into public.docs (col, id, owner, data) values ('mail', 'moblinks' || extract(epoch from now())::bigint, '712376d4-94cb-444d-a9d9-a5d8e0d3c0c3',
+  jsonb_build_object('to', 'timote.guillouet@gmail.com', 'toName', 'Timoté Guillouet', 'subject', 'Mobilité CFSB : page et liens de paiement',
+  'body', 'Page de présentation : https://app.crossfit-samarobriva.fr/mobilite' || E'\n\n' ||
+          'Au mois (7,99 €/mois) : https://buy.stripe.com/cNi9ATe1GcPRgacgMLgIo0r' || E'\n' ||
+          'À l''année (79 €/an) : https://buy.stripe.com/28E28rbTy9DF2jm9kjgIo0s' || E'\n' ||
+          'À vie (169 €) : https://buy.stripe.com/eVq5kDaPu8zB6zC0NNgIo0t' || E'\n\n' ||
+          'Après un paiement : fiche de la personne dans l''appli › Accès programmes mobilité › +1 mois, +1 an ou À vie.'));
