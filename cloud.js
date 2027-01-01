@@ -642,6 +642,15 @@
   CL.stList = async () => {
     const out = [];
     let ok = true;
+    // Voie rapide : fonction SQL st_dirs() (supabase/studio-prises.sql), moins d'une seconde.
+    try {
+      const { data, error } = await sb.rpc('st_dirs');
+      if (!error && Array.isArray(data) && data.length) {
+        data.forEach(x => out.push(typeof x === 'string' ? x : x.st_dirs));
+        try { localStorage.setItem(STK, JSON.stringify(out)); } catch (e) {}
+        return out;
+      }
+    } catch (e) {}
     for (let off = 0; off < 5000; off += 100) {
       let r = null;
       for (let k = 0; k < 3; k++) {
