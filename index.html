@@ -4402,7 +4402,7 @@ function mbStart(P,title,onDone){if(!mobAcc()){const u=sessUser();toast(u&&u.mob
  MBH=false;P=(P||[]).map(x=>x&&x.sw&&x.sp==null?{...x,sw:x.sw-5,sp:10}:x);MB={P,title,onDone,od:onDone&&onDone.od,sv:0,nb:0,got:0,wk:0,i:0,ph:'tr',t:0,last:Date.now(),run:true,ls:null,done:false};mbKeep();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>MB&&(MB.lock=l)).catch(()=>{})}catch(e){}
  render();scrollTo(0,0);clearInterval(mbTick);mbTick=setInterval(mbStep,100)}
 /* iPhone : mini-fenêtre automatique. Le lecteur natif joue la vidéo de l'exercice en cours et suit le programme de la séance, même appli en arrière-plan */
-const NPIP=(()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='ios'&&Capacitor.registerPlugin?Capacitor.registerPlugin('CfsbPip'):null}catch(e){return null}})();
+const NPIP=(()=>{try{const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.CfsbPip)return null;if(C.getPlatform&&C.getPlatform()!=='ios')return null;return C.Plugins.CfsbPip}catch(e){return null}})();
 let NPIPK='';
 function natPlan(force){if(!NPIP)return;if(!MB||!MB.run||MB.done||!mbVid){if(NPIPK){NPIPK='';NPIP.clear().catch(()=>{})}return}
  const P=MB.P,now=Date.now(),L=[];let t0=-MB.t;
