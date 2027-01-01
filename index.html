@@ -5179,7 +5179,7 @@ function stuOpen(mode){if(!S.isAdmin||!window.CL||!CL.stChan){toast('Studio rés
  STU={mode,o,ch:null,L:stuList(),done:new Set(),cam:null,rec:false,t0:0,i:0,q:0,last:0,wl:null};
  try{STU.i=Math.min(STU.L.length-1,Math.max(0,+(localStorage.getItem('cfsb-stu-i')||0)))}catch(e){}
  STU.ch=CL.stChan(stuMsg);stuWake();
- if(mode==='cam')stuCamUI();else if(mode==='tab'){stuTabUI();CL.stList().then(d=>{if(d&&STU){d.forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI()}})}else stuPick();
+ if(mode==='cam')stuCamUI();else if(mode==='tab'){stuTabUI();(CL.stCache?CL.stCache():[]).forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI();CL.stList().then(d=>{if(d&&STU){d.forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI()}})}else stuPick();
  STU.hb=setInterval(stuBeat,2000)}
 function stuClose(){if(!STU)return;clearInterval(STU.hb);clearInterval(STU.tk);try{STU.pc&&STU.pc.close()}catch(e){}try{STU.ch&&STU.ch.close()}catch(e){}try{STU.mr&&STU.mr.state!=='inactive'&&STU.mr.stop()}catch(e){}try{STU.stream&&STU.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{STU.wl&&STU.wl.release()}catch(e){}STU.o.remove();document.documentElement.classList.remove('stuon');dispatchEvent(new Event('resize'));STU=null}
 async function stuWake(){try{if(navigator.wakeLock&&STU)STU.wl=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -5192,7 +5192,7 @@ function stuMsg(m){if(!STU)return;
   else if(m.t==='rtc-want')stuRtcOffer();else if(m.t==='snap-on'){STU.snapAt=Date.now();stuSnapOn()}else if(m.t==='rtc-answer'&&STU.pc){STU.pc.setRemoteDescription(m.sdp).catch(()=>{})}
   else if(m.t==='go'){STU.cur={s:m.s,n:m.n};stuRecStart()}else if(m.t==='stop')stuRecStop(false);else if(m.t==='cancel')stuRecStop(true)}
  else if(STU.mode==='tab'){if(m.t==='cam'){const was=STU.cam;STU.cam={...m,at:Date.now()};if(!was||was.rec!==m.rec||was.q!==m.q||was.err!==m.err)stuTabUI()}
-  else if(m.t==='rtc-offer')stuRtcAnswer(m.sdp);else if(m.t==='rtc-st')stuRtcSt(m.s);else if(m.t==='snap'&&!STU.live){const b=STU.o.querySelector('.stlive');if(b){let im=b.querySelector('img.stsnap');if(!im){im=document.createElement('img');im.className='stsnap';b.appendChild(im)}im.src=m.d}}else if(m.t==='saved'){STU.done.add(m.s);stuTabUI()}else if(m.t==='camerr'){STU.camErr=m.e;stuTabUI()}}}
+  else if(m.t==='rtc-offer')stuRtcAnswer(m.sdp);else if(m.t==='rtc-st')stuRtcSt(m.s);else if(m.t==='snap'&&!STU.live){const b=STU.o.querySelector('.stlive');if(b){let im=b.querySelector('img.stsnap');if(!im){im=document.createElement('img');im.className='stsnap';b.appendChild(im)}im.src=m.d}}else if(m.t==='saved'){STU.done.add(m.s);if(CL.stCacheAdd)CL.stCacheAdd([m.s]);stuTabUI()}else if(m.t==='camerr'){STU.camErr=m.e;stuTabUI()}}}
 /* ---- Tablette ---- */
 function stuGo(d){if(!STU)return;STU.i=Math.min(STU.L.length-1,Math.max(0,STU.i+d));try{localStorage.setItem('cfsb-stu-i',STU.i)}catch(e){}stuBeat();stuTabUI()}
 function stuMain(){if(!STU||STU.mode!=='tab')return;if(!STU.cam){toast('Téléphone pas connecté : ouvre le Studio en mode caméra');return}if(STU.cam.err&&!STU.rec){toast('Caméra du téléphone : '+STU.cam.err);return}
@@ -5289,7 +5289,7 @@ async function stuQueue(){if(!STU||STU.busy)return;STU.busy=true;try{for(;;){if(
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-stufs]');if(f){const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()}catch(x){}return}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-stm],[data-stx],[data-stgo],[data-stb],[data-stn],[data-stlist],[data-stback],[data-stj],[data-stcam],[data-stuopen]');if(!t)return;
  if(t.dataset.stuopen!==undefined){stuOpen(t.dataset.stuopen||'pick');return}if(!STU)return;
- if(t.dataset.stm){const m=t.dataset.stm;STU.mode=m;if(m==='cam')stuCamUI();else{stuTabUI();CL.stList().then(d=>{if(d&&STU){d.forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI()}})}}
+ if(t.dataset.stm){const m=t.dataset.stm;STU.mode=m;if(m==='cam')stuCamUI();else{stuTabUI();(CL.stCache?CL.stCache():[]).forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI();CL.stList().then(d=>{if(d&&STU){d.forEach(x=>{STU.done.add(x);if(/--g$/.test(x))STU.done.add(x.slice(0,-3))});stuTabUI()}})}}
  else if(t.dataset.stx!==undefined)stuClose();else if(t.dataset.stgo!==undefined)stuMain();else if(t.dataset.stb!==undefined)stuBack();else if(t.dataset.stn!==undefined)stuGo(1);
  else if(t.dataset.stlist!==undefined)stuListUI();else if(t.dataset.stback!==undefined)stuTabUI();else if(t.dataset.stj!==undefined){STU.i=+t.dataset.stj;try{localStorage.setItem('cfsb-stu-i',STU.i)}catch(e){}stuTabUI()}
  else if(t.dataset.stcam!==undefined)stuCamStart()});

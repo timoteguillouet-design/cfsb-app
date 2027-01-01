@@ -634,12 +634,33 @@
     return null;
   }
   CL.stDel = async path => { const { error } = await sb.storage.from('studio').remove([path]); if (error) { console.warn('stDel', error); return error.message || 'erreur'; } return null; };
+  // Liste des prises : le listing complet du dossier raw peut expirer côté Supabase.
+  // On pagine (100 par page, 3 essais), on garde une copie locale et, en secours, on lit mob/raws.json.
+  const STK = 'cfsb-stu-done';
+  CL.stCache = () => { try { return JSON.parse(localStorage.getItem(STK) || '[]'); } catch (e) { return []; } };
+  CL.stCacheAdd = (arr) => { try { const c = new Set(CL.stCache()); arr.forEach(x => c.add(x)); localStorage.setItem(STK, JSON.stringify([...c])); } catch (e) {} };
   CL.stList = async () => {
     const out = [];
-    const { data: dirs, error } = await sb.storage.from('studio').list('raw', { limit: 1000 });
-    if (error || !dirs) return null;
-    dirs.forEach(d => { if (!d.id) out.push(d.name); });
-    return out;
+    let ok = true;
+    for (let off = 0; off < 5000; off += 100) {
+      let r = null;
+      for (let k = 0; k < 3; k++) {
+        r = await sb.storage.from('studio').list('raw', { limit: 100, offset: off, sortBy: { column: 'name', order: 'asc' } });
+        if (!r.error) break;
+      }
+      if (!r || r.error || !r.data) { ok = false; break; }
+      r.data.forEach(d => { if (!d.id) out.push(d.name); });
+      if (r.data.length < 100) break;
+    }
+    if (!ok) {
+      try {
+        const j = await fetch(cfg.url + '/storage/v1/object/public/studio/mob/raws.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+        Object.keys(j.raws || {}).forEach(x => out.push(x));
+      } catch (e) {}
+    }
+    const all = [...new Set(out.concat(CL.stCache()))];
+    if (ok) { try { localStorage.setItem(STK, JSON.stringify(out)); } catch (e) {} } else CL.stCacheAdd(out);
+    return all.length ? all : null;
   };
   CL.stTakes = async (slug) => {
     const { data, error } = await sb.storage.from('studio').list('raw/' + slug, { limit: 50, sortBy: { column: 'created_at', order: 'desc' } });
