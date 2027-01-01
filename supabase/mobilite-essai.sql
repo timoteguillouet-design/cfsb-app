@@ -21,7 +21,7 @@ begin
       end if;
     end if;
     if new.col = 'members' and not public.is_admin() and not rpc then
-      foreach k in array array['role', 'off', 'offAt', 'cfsbOk', 'mobPaid'] loop
+      foreach k in array array['role', 'off', 'offAt', 'cfsbOk', 'mobPaid', 'mobPlan', 'mobSince'] loop
         if old.data ? k then new.data := jsonb_set(new.data, array[k], old.data->k);
         else new.data := new.data - k; end if;
       end loop;
@@ -32,7 +32,7 @@ begin
       else new.data := new.data - 'coach'; end if;
     end if;
   elsif new.col = 'members' and not public.is_admin() and not rpc then
-    new.data := new.data - 'off' - 'offAt' - 'cfsbOk' - 'mobPaid';
+    new.data := new.data - 'off' - 'offAt' - 'cfsbOk' - 'mobPaid' - 'mobPlan' - 'mobSince';
   end if;
   if new.col = 'members' then
     new.data := new.data - 'email';               -- jamais d'email visible des autres membres
