@@ -3,11 +3,9 @@
 # Secrets à créer (Settings › Secrets and variables › Actions) :
 #   ASC_KEY_P8 (contenu complet du fichier .p8 de la clé App Store Connect « GitHub CFSB »)
 name: Appli iPhone
+# Lancement manuel seulement : les builds passent par Codemagic (GitHub ne trouve pas de Mac).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['native/**', '.github/workflows/ios.yml']
 jobs:
   ios:
     runs-on: macos-15
