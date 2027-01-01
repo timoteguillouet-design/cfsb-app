@@ -57,7 +57,7 @@ begin
   with m as (
     select data->>'prenom' p, data->>'nom' nm, coalesce(nullif(data->>'tel', ''), 'pas de téléphone') tel,
            (data->>'mobTrial')::date + 7 f, data->>'mobPaid' paid, data->>'role' r
-      from public.docs where col = 'members' and coalesce(data->>'off', '') = '' )
+      from public.docs where col = 'members' and coalesce(data->>'off', '') = '' and coalesce(data->>'oc', '') in ('', 'false') )
   select
     string_agg(case when f > t and coalesce(paid, '') = '' then format('• %s %s · %s · fin le %s', p, nm, tel, to_char(f, 'DD/MM')) end, E'\n' order by f),
     string_agg(case when f <= t and f > t - 35 and (paid is null or (paid <> 'vie' and paid::date < t)) then format('• %s %s · %s · terminé le %s', p, nm, tel, to_char(f, 'DD/MM')) end, E'\n' order by f desc),
