@@ -6,8 +6,8 @@ module.exports = async (req, res) => {
   if (!q) { res.status(400).json({ error: 'q manquant' }); return; }
   try {
     // sp=EgIYAQ%3D%3D : vidéos de moins de 4 minutes
-    const url = 'https://www.youtube.com/results?hl=fr&gl=FR&sp=EgIYAQ%253D%253D&search_query=' + encodeURIComponent(q);
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8', Cookie: 'CONSENT=YES+1' } });
+    const url = 'https://www.youtube.com/results?hl=en&gl=US&sp=EgIYAQ%253D%253D&search_query=' + encodeURIComponent(q);
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } });
     const html = await r.text();
     const out = [];
     const re = /"videoRenderer":\{"videoId":"([\w-]{11})"[\s\S]{0,1500}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;
