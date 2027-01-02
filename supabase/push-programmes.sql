@@ -23,3 +23,14 @@ revoke execute on function public.push_on_pg() from public, anon, authenticated;
 drop trigger if exists docs_push_pg on public.docs;
 create trigger docs_push_pg after insert or update on public.docs
 for each row when (new.col = 'cfg' and new.id = 'owp') execute function public.push_on_pg();
+
+-- Ventes « Skills » (docs cfg/sks) : lisibles et modifiables par Timoté seul
+drop policy if exists docs_read_sks on public.docs;
+drop policy if exists docs_ins_sks on public.docs;
+drop policy if exists docs_upd_sks on public.docs;
+create policy docs_read_sks on public.docs as restrictive for select to authenticated
+  using (public.is_boss() or not (col = 'cfg' and id = 'sks'));
+create policy docs_ins_sks on public.docs as restrictive for insert to authenticated
+  with check (public.is_boss() or not (col = 'cfg' and id = 'sks'));
+create policy docs_upd_sks on public.docs as restrictive for update to authenticated
+  using (public.is_boss() or not (col = 'cfg' and id = 'sks'));
