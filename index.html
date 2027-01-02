@@ -7688,7 +7688,7 @@ const YTF={};function ytFind(q,cb){if(!q)return;try{const c=localStorage.getItem
 /* Essai demandé par Timoté le 02/01 : 3 vidéos haltéro maison sur la séance du jour (à retirer ensuite) */
 const TVDEMO_TEST={'2027-01-02':['Power Snatch','Push Jerk','Squat Clean']};
 function tvDemoList(D){if(D&&TVDEMO_TEST[D.d])return TVDEMO_TEST[D.d].map(n=>({n,id:null,q:'',v:'/halt/mv-'+stuSlug(n)+'.mp4'}));const t=String(D&&D.wod&&D.wod.t||'');if(!t||typeof MVL==='undefined')return[];let hs=null;try{hs=new Set((typeof STUHALT!=='undefined'?STUHALT:[]).map(x=>'mv-'+stuSlug(x[1])))}catch(e){hs=new Set()}
- return wodMoves(t).map(x=>{const sl='mv-'+stuSlug(x.k);if(!x.id&&x.q)try{const c=localStorage.getItem('ytf:'+x.q);if(c)x.id=c}catch(e){}return hs.has(sl)?{n:x.n,id:null,q:'',v:'/halt/'+sl+'.mp4'}:{n:x.n,id:x.id,q:x.q||'',v:''}})}
+ return wodMoves(t).map(x=>{const sl='mv-'+stuSlug(x.k);return hs.has(sl)?{n:x.n,id:null,q:'',v:'/halt/'+sl+'.mp4'}:null}).filter(Boolean)}
 function tvDemo(D,live){const L=tvDemoList(D);if(!L.length)return'';
  return`<section class="tvc tvdemo" data-tvdemo="${esc(JSON.stringify(L))}" data-live="1"><div class="tvch"><span class="tvrib">Démos du WOD</span><span class="tvdmc">1/${L.length}</span></div><div class="tvdmv">${live?'':tvDemoMedia(L[0],false)}</div><div class="tvdml">${L.map((x,i)=>`<span class="${i?'':'on'}">${esc(x.n)}</span>`).join('')}</div></section>`}
 function tvDemoMedia(x,live){if(!x.v&&!x.id&&x.q){const q=x.q;ytFind(q,id=>{x.id=id;document.querySelectorAll('.tvdmo[data-q]').forEach(m=>{if(m.dataset.q===q)m.innerHTML=tvDemoMedia(x,true)})});return'<div class="tvdmw">Recherche de la démo…</div>'}if(x.v)return`<video src="${esc(x.v)}" ${live?'autoplay':''} muted loop playsinline></video>`;if(!x.id)return'';return live?`<iframe src="https://www.youtube.com/embed/${x.id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${x.id}&playsinline=1&rel=0&modestbranding=1&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${typeof ytSt==='function'?ytSt(x.id):''}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>`:`<img src="https://i.ytimg.com/vi/${x.id}/hqdefault.jpg" alt="">`}
@@ -8734,8 +8734,8 @@ const STUGYMYT={"Hollow Hold": "4xRpGgttca8", "Arch Hold": "XwFG9ilcQys", "Hollo
 /* Studio « mouvements des WOD à tourner » : mouvements programmés qui ne sont pas dans notre répertoire (la TV montre une démo YouTube en attendant) */
 function stuListWQ(){const L=[],seen=new Set();let known=new Set();try{[...(typeof STUHALT!=='undefined'?STUHALT:[]),...(typeof STUGYM!=='undefined'?STUGYM:[])].forEach(x=>known.add('mv-'+stuSlug(x[1])))}catch(e){}
  for(let k=-90;k<=28;k++){const d=addD(TODAY,k);let D=null;try{D=tvDay(d)}catch(e){}if(!D||!D.wod)continue;
-  wodMoves(D.wod.t).filter(x=>x.miss).forEach(x=>{const s='mv-'+stuSlug(x.k);if(seen.has(s)||known.has(s))return;seen.add(s);let id=null;try{id=localStorage.getItem('ytf:'+x.q)}catch(e){}if(id)STUYT[x.n]=id;else ytFind(x.q,v=>{STUYT[x.n]=v});
-   L.push({e:{n:x.n,c:'Programmé le '+pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' (« '+D.title+' »). Pas encore dans notre répertoire : la TV montre une démo YouTube en attendant.',z:[]},s,q:'wq',yt:id})})}
+  wodMoves(D.wod.t).filter(x=>x.miss).forEach(x=>{const s='mv-'+stuSlug(x.k);if(seen.has(s)||known.has(s))return;seen.add(s);const id=null;
+   L.push({e:{n:x.n,c:'Programmé le '+pd(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' (« '+D.title+' »). Pas encore dans notre répertoire : à tourner pour l’afficher sur la TV.',z:[]},s,q:'wq',yt:id})})}
  return L}
 
 /* ===== Modules d'accompagnement (Timoté, 01/01/2027) =====
