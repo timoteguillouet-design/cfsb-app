@@ -1,0 +1,80 @@
+{
+ "worm deadlift": {
+  "id": "5QOCIGv9ek4",
+  "title": "Worm Deadlift (TFA)",
+  "q": "crossfit worm deadlift demo",
+  "d": "2027-01-02"
+ },
+ "worm squat": {
+  "id": "XEtLeiDRWlo",
+  "title": "Worm Squat - Demo",
+  "q": "crossfit worm squat demo",
+  "d": "2027-01-02"
+ },
+ "worm jerk": {
+  "id": "dBhHSp7dN6I",
+  "title": "Worm Clean and Jerk (TFA)",
+  "q": "crossfit worm jerk demo",
+  "d": "2027-01-02"
+ },
+ "double db hang clean": {
+  "id": "myc1taX-uBs",
+  "title": "The Dumbbell Hang Power Clean",
+  "q": "crossfit double db hang clean demo",
+  "d": "2027-01-06"
+ },
+ "shoulder-to-overhead": {
+  "id": "hz6e0vX5vYA",
+  "title": "Shoulder to Overhead by Anna Quost",
+  "q": "crossfit shoulder-to-overhead demo",
+  "d": "2027-01-11"
+ },
+ "double db step over": {
+  "id": "6leV5RSwIqo",
+  "title": "Dumbbell Box Step Over CrossFit Tutorial",
+  "q": "crossfit double db step over demo",
+  "d": "2027-01-11"
+ },
+ "lateral step down": {
+  "id": "EFJObAnV2ww",
+  "title": "Lateral Step Down",
+  "q": "crossfit lateral step down demo",
+  "d": "2027-01-11"
+ },
+ "double db rowing": {
+  "id": "5PoEksoJNaw",
+  "title": "Two Arm Dumbbell Row",
+  "q": "crossfit double db rowing demo",
+  "d": "2027-01-11"
+ },
+ "kb squat": {
+  "id": "6aLLiik02yU",
+  "title": "Goblet Squat - CrossFit Movement Library",
+  "q": "crossfit kettlebell goblet squat demo",
+  "d": "2027-01-12"
+ },
+ "v-ups": {
+  "id": "7UVgs18Y1P4",
+  "title": "The V-Up",
+  "q": "crossfit v-ups demo",
+  "d": "2027-01-13"
+ },
+ "db shoulder-to-overhead": {
+  "id": "AQ50ji32egc",
+  "title": "Movement Standards - Dumbbell Shoulder to Overhead",
+  "q": "crossfit db shoulder-to-overhead demo",
+  "d": "2027-01-16"
+ },
+ "db squat": {
+  "id": "meJSJEG_sT0",
+  "title": "Dumbbell Goblet Squat",
+  "q": "crossfit dumbbell goblet squat demo",
+  "d": "2027-01-16"
+ },
+ "burpee to target": {
+  "id": "7GZpMw42O8w",
+  "title": "Burpee to Target",
+  "q": "crossfit burpee to target demo",
+  "d": "2027-01-22"
+ }
+}
