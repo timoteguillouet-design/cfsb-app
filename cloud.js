@@ -14,7 +14,7 @@
     notifs: d => (d.by && d.by !== 'auto' ? d.by : null), sems: d => d.uid, inbody: d => d.uid, chal: d => d.uid, avap: d => d.uid, cnote: d => d.uid, events: null, partners: null
   };
   const MAP = { wods: null, prs: k => k, bw: k => k };
-  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone', 'ocp', 'owp'];
+  const CFG = ['links', 'aotm', 'pvVid', 'tpls', 'dmp', 'dmaPub', 'tvx', 'tvVid', 'tvPromo', 'tvEvOff', 'preq', 'pfDone', 'ocp', 'owp', 'sks'];
   // Collections gérées par l'appli (les autres, comme push / errs / mail, ne passent jamais par la synchro)
   const KNOWN = c => ARR[c] !== undefined || MAP[c] !== undefined || c === 'cfg';
   const PROT = { scores: ['com', 'bumps', 'clk'], seeks: ['asks'] };
