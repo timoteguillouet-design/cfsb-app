@@ -49,4 +49,34 @@ create policy docs_update_anc on public.docs as restrictive for update to authen
 create policy docs_delete_anc on public.docs as restrictive for delete to authenticated
   using (not public.is_anc() or (owner = auth.uid() and col not in ('scores', 'seeks', 'notifs')));
 
+-- Commentaires et « bravo » : refusés aux anciens membres
+create or replace function public.doc_patch(p_col text, p_id text, p_field text, p_add jsonb, p_remove jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d public.docs; me text := auth.uid()::text; arr jsonb; el jsonb; mine boolean;
+begin
+  if not public.is_member() then raise exception 'not_member'; end if;
+  if public.is_anc() then raise exception 'ancien_membre'; end if;
+  if not ((p_col = 'scores' and p_field in ('com','bumps')) or (p_col = 'seeks' and p_field = 'asks')) then
+    raise exception 'field_not_allowed';
+  end if;
+  select * into d from docs where col = p_col and id = p_id for update;
+  if not found then raise exception 'not_found'; end if;
+  arr := coalesce(d.data->p_field, '[]');
+  for el in select * from jsonb_array_elements(coalesce(p_remove, '[]')) loop
+    mine := (jsonb_typeof(el) = 'string' and el #>> '{}' = me) or (el->>'u' = me);
+    if mine or d.owner = auth.uid() or public.is_staff() then
+      arr := coalesce((select jsonb_agg(x) from jsonb_array_elements(arr) x where x <> el), '[]');
+    end if;
+  end loop;
+  for el in select * from jsonb_array_elements(coalesce(p_add, '[]')) loop
+    mine := (jsonb_typeof(el) = 'string' and el #>> '{}' = me) or (el->>'u' = me);
+    if (mine or public.is_staff()) and not arr @> jsonb_build_array(el) then
+      arr := arr || jsonb_build_array(el);
+    end if;
+  end loop;
+  perform set_config('cfsb.rpc', '1', true);
+  update docs set data = jsonb_set(data, array[p_field], arr) where col = p_col and id = p_id;
+  return arr;
+end $$;
+
 select 'ok' as anciens_blocage;
