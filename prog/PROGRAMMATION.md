@@ -37,3 +37,9 @@ Quand un même WOD a deux scores (ex. temps + reps), NE PAS créer de workout su
 - Le doc Cardio n'est pas exportable en PDF : lire la vue `/mobilebasic` dans le navigateur, extraire les lignes du tableau de la semaine dans `prog/cardio_data.json` (texte, gras entre `**`), adapter `dates` et le titre dans `prog/cardio_img.py`, puis `python3 prog/cardio_img.py` depuis la racine du dépôt.
 - Fichiers : `progimg/cardio-AAAA-MM-JJ.jpg`, liste dans la clé `cardio` de `progimg/index.json` (img_make.py la conserve).
 - Pour l'instant : semaine du 14 au 17 décembre uniquement (Timoté).
+
+## Démos vidéo de l'écran TV (depuis le 02/01/2027, demande de Timoté)
+- À chaque import ou relecture de la programmation, après `python3 prog/make.py` : lancer `python3 prog/demos.py` depuis la racine du dépôt (prérequis : playwright + chromium).
+- Le script lit les WODs à venir de `prog.json`, repère avec l'appli en ligne (`wodMoves`) les mouvements qui n'ont ni vidéo tournée chez nous ni démo CrossFit connue, cherche pour chacun une vidéo YouTube courte (`/api/ytfind`) et l'ajoute à `demos.json` (racine du dépôt). Les mouvements déjà présents ne sont pas recherchés à nouveau.
+- Commit + push de `demos.json` avec `prog.json`. Dans le résumé, lister les nouveaux mouvements et le titre de la vidéo trouvée, et signaler ceux sans résultat.
+- Ordre de priorité sur la TV : vidéo tournée au studio > démo CrossFit connue de l'appli > lien de `demos.json`. Les mouvements sans vidéo à nous s'ajoutent aussi tout seuls au studio « Tournage · Mouvements des WOD ».
