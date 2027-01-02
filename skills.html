@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFSB Skills Programming · programmes d'entraînement · CrossFit Samarobriva</title>
+<meta name="description" content="Des programmes de 4 à 8 semaines dans l'appli CFSB : kipping, butterfly, jerk, snatch, 10 km, dos, mobilité. 29 € le programme, 19 € en mobilité, ou 19 €/mois pour tout.">
+<meta property="og:title" content="CFSB Skills Programming">
+<meta property="og:description" content="Kipping, butterfly, jerk, snatch, 10 km, mobilité : des programmes guidés dans l'appli CFSB.">
+<meta property="og:image" content="https://app.crossfit-samarobriva.fr/f4l/tim-halteres.png">
+<link rel="icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f1b3d;background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}.w{max-width:1180px;margin:0 auto;padding:88px 22px}
+.k{margin:0;font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#e31b23}
+h1,h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:.95;margin:12px 0 0;letter-spacing:.005em}
+h2{font-size:clamp(36px,5vw,58px)}.lead{font-size:18px;line-height:1.6;color:#4a5570;max-width:660px;margin:16px 0 0}
+.dark{background:#0b1430;color:#fff}.dark .lead{color:#b9c4e4}
+header.hero{background:radial-gradient(1200px 600px at 85% 10%,#1d3a8a 0%,transparent 60%),#0b1430;color:#fff;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding-top:40px;padding-bottom:70px}
+.top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:22px 22px 0}.top img{width:44px;height:44px;border-radius:10px}.top b{font-family:'Barlow Condensed';font-size:20px;letter-spacing:.04em}.top a{margin-left:auto;font-size:14px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px}
+.hero h1{font-size:clamp(52px,8vw,104px)}.hero h1 span{color:#ff4a4a}
+.hero .lead{color:#c8d2ee}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.bt{display:inline-flex;align-items:center;gap:8px;padding:16px 24px;border-radius:14px;font-weight:800;text-decoration:none;font-size:16px}.bt.r{background:#e31b23;color:#fff;box-shadow:0 12px 30px -10px rgba(227,27,35,.8)}.bt.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.hero figure{margin:0;position:relative}.hero figure img{width:100%;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
+.stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}.stats div b{display:block;font-family:'Barlow Condensed';font-size:40px;line-height:1}.stats div small{font-size:13px;color:#9fb0d9}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}.st{background:#f2f4f8;border-radius:20px;padding:26px}.st em{font-style:normal;font-family:'Barlow Condensed';font-size:44px;color:#e31b23;line-height:1}.st h3{margin:10px 0 0;font-size:20px}.st p{margin:8px 0 0;line-height:1.6;color:#4a5570}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:34px}.ft{background:#15224a;border:1px solid #243566;border-radius:18px;padding:22px}.ft h3{margin:0;font-size:18px}.ft p{margin:6px 0 0;color:#b9c4e4;line-height:1.55}
+.tnav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #e6e9f1}.tnav div{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;gap:8px;overflow-x:auto}.tnav a{flex:none;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:#f2f4f8}
+.ths{margin-top:44px}.tht{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed';font-size:30px;text-transform:uppercase;margin:0}.tht i{width:6px;height:26px;border-radius:3px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:16px}
+.pc{border-radius:20px;border:1px solid #e3e7ef;padding:22px;display:flex;flex-direction:column;gap:2px;border-top:5px solid var(--c);background:#fff;box-shadow:0 20px 40px -34px rgba(15,27,61,.5)}
+.pch{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.pct{color:var(--c)}.pcd{color:#7a839b}
+.pc h3{font-family:'Barlow Condensed';font-size:32px;text-transform:uppercase;margin:10px 0 0;line-height:1}.pctag{margin:2px 0 8px!important;font-weight:700;color:#4a5570!important}
+.pc p{margin:6px 0 0;line-height:1.55;color:#34405e;font-size:15px}.pco{background:#f6f7fb;border-radius:12px;padding:10px 12px}.pceq{font-size:13.5px!important;color:#6b7590!important}.pcpre{font-size:13.5px!important;color:#6b7590!important}
+.pc details{margin-top:8px;font-size:14px}.pc summary{cursor:pointer;font-weight:800}.pc ul{margin:8px 0 0;padding-left:18px;line-height:1.6;color:#34405e}
+.pcb{margin-top:auto;padding-top:14px}.pcb{display:block;text-align:center;margin-top:16px;padding:14px;border-radius:12px;background:#0f1b3d;color:#fff;text-decoration:none;font-weight:800}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.pr{border-radius:22px;padding:28px;background:#15224a;border:1px solid #243566;display:flex;flex-direction:column}.pr.hi{background:#fff;color:#0f1b3d;border:0;box-shadow:0 0 0 3px #e31b23}
+.pr small{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#ff6b6b}.pr b{display:block;font-family:'Barlow Condensed';font-size:64px;line-height:1;margin-top:10px}.pr b span{font-size:22px}.pr p{line-height:1.55;color:#b9c4e4;margin:10px 0 18px}.pr.hi p{color:#4a5570}.pr .bt{margin-top:auto;justify-content:center}
+.me{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}.me img{width:100%;border-radius:24px;background:#f2f4f8}
+.faq details{border-bottom:1px solid #e3e7ef;padding:18px 0}.faq summary{cursor:pointer;font-weight:800;font-size:18px}.faq p{margin:10px 0 0;line-height:1.6;color:#4a5570}
+footer{background:#0b1430;color:#9fb0d9;font-size:14px}footer .w{padding:40px 22px;display:flex;gap:18px;flex-wrap:wrap}footer a{color:#fff}
+@media(max-width:860px){.hero .w,.me{grid-template-columns:1fr}.hero figure{max-width:320px;margin:0 auto}.steps,.price,.feat{grid-template-columns:1fr}.w{padding:64px 18px}}
+</style></head><body>
+<header class="hero"><div class="top"><img src="/icon-180.png" alt=""><b>CROSSFIT SAMAROBRIVA</b><a href="#prix">Les tarifs</a></div>
+<div class="w"><div><p class="k">CFSB Skills Programming</p><h1>Le mouvement qui te bloque, <span>on le débloque.</span></h1>
+<p class="lead">Kipping, butterfly, jerk, snatch, 10 km, mobilité : des programmes de 4 à 8 semaines dans l'appli CFSB, à faire en Open Gym. Chaque séance te dit quoi faire, combien de temps récupérer et sur quoi te concentrer.</p>
+<div class="cta"><a class="bt r" href="#programmes">Voir les 13 programmes</a><a class="bt g" href="#prix">Tout débloquer · 19 €/mois</a></div>
+<div class="stats"><div><b>13</b><small>programmes</small></div><div><b>4 à 8</b><small>semaines chacun</small></div><div><b>2 à 3</b><small>séances par semaine</small></div></div></div>
+<figure><img src="/f4l/tim-halteres.png" alt="Timoté, coach à CrossFit Samarobriva"></figure></div></header>
+
+<section><div class="w"><p class="k">Comment ça marche</p><h2>Trois étapes, et tu t'entraînes</h2>
+<div class="steps"><div class="st"><em>1</em><h3>Tu choisis ton programme</h3><p>Regarde l'objectif et les prérequis. Si tu coches les prérequis, tu es prêt.</p></div>
+<div class="st"><em>2</em><h3>Tu paies en ligne</h3><p>Paiement sécurisé par Stripe. Indique le nom du programme au moment du paiement.</p></div>
+<div class="st"><em>3</em><h3>On l'active dans la journée</h3><p>Tu reçois une notification. Ton programme t'attend dans l'onglet « Moi » de l'appli, avec ton calendrier de séances.</p></div></div></div></section>
+
+<section class="dark"><div class="w"><p class="k">Dans l'appli</p><h2>Tout est prévu pour chaque séance</h2>
+<div class="feat"><div class="ft"><h3>Une vidéo sur chaque mouvement</h3><p>Touche un exercice : la démo s'ouvre, avec le point technique à surveiller.</p></div>
+<div class="ft"><h3>Les temps de repos</h3><p>Chaque bloc indique combien récupérer. Plus besoin de deviner.</p></div>
+<div class="ft"><h3>Le timer intégré</h3><p>EMOM, AMRAP, intervalles : le timer se règle tout seul depuis la séance.</p></div>
+<div class="ft"><h3>Ton calendrier, à ton rythme</h3><p>Une séance tombe mal ? Tu la déplaces sur un autre jour.</p></div>
+<div class="ft"><h3>Tes scores et ta progression</h3><p>Tu notes ton résultat, tu vois ce qui a été fait et ce qui reste.</p></div>
+<div class="ft"><h3>La mobilité guidée</h3><p>Les programmes mobilité s'ouvrent dans le lecteur vidéo, avec un test au début et à la fin pour mesurer tes progrès.</p></div></div></div></section>
+
+<nav class="tnav" id="programmes"><div><a href="#t-gym">Gymnastique</a><a href="#t-halt">Haltérophilie</a><a href="#t-engine">Moteur</a><a href="#t-solid">Corps solide</a><a href="#t-mob">Mobilité</a></div></nav>
+<section><div class="w" style="padding-top:40px"><p class="k">Les programmes</p><h2>Choisis ton objectif</h2><div class="ths" id="t-gym"><h3 class="tht"><i style="background:#2a4bb8"></i>Gymnastique</h3><div class="pgrid"><article class="pc" style="--c:#2a4bb8">
+<div class="pch"><span class="pct">Gymnastique</span><span class="pcd">5 semaines · 3 séances/sem.</span></div>
+<h3>Kipping Lab</h3><p class="pctag">Kipping pull-up</p>
+<p>Apprends le kipping pull-up proprement : un balancier efficace, des épaules solides, puis des séries qui tiennent en WOD.</p>
+<p class="pco"><b>Objectif :</b> Enchaîner 10 kipping pull-ups propres, sans balancier « Tarzan ».</p>
+<details><summary>Prérequis</summary><ul><li>3 tractions strictes d&#x27;affilée, menton au-dessus de la barre</li><li>30&#x27;&#x27; de suspension active sans douleur aux épaules</li><li>30&#x27;&#x27; de hollow hold, bas du dos collé au sol</li><li>10 ring rows corps presque à l&#x27;horizontale</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre de traction, anneaux, élastique</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article><article class="pc" style="--c:#2a4bb8">
+<div class="pch"><span class="pct">Gymnastique</span><span class="pcd">5 semaines · 3 séances/sem.</span></div>
+<h3>Chest-to-Bar Builder</h3><p class="pctag">Chest-to-bar pull-up</p>
+<p>Passe du menton à la poitrine : tirer plus haut, garder le rythme du kipping, et toucher la barre à chaque rep.</p>
+<p class="pco"><b>Objectif :</b> Enchaîner 8 à 10 chest-to-bar propres.</p>
+<details><summary>Prérequis</summary><ul><li>5 kipping pull-ups d&#x27;affilée, propres</li><li>5 tractions strictes d&#x27;affilée</li><li>1 strict chest-to-bar, ou 3 tractions où la poitrine approche la barre</li><li>30&#x27;&#x27; de hollow hold</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre de traction, élastique, box</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article><article class="pc" style="--c:#2a4bb8">
+<div class="pch"><span class="pct">Gymnastique</span><span class="pcd">6 semaines · 3 séances/sem.</span></div>
+<h3>Butterfly Flow</h3><p class="pctag">Butterfly pull-up</p>
+<p>Le butterfly, c&#x27;est le mouvement le plus rapide en traction. On le construit étape par étape, du swing circulaire jusqu&#x27;aux séries en WOD.</p>
+<p class="pco"><b>Objectif :</b> Enchaîner 10 butterfly pull-ups.</p>
+<details><summary>Prérequis</summary><ul><li>8 kipping pull-ups d&#x27;affilée</li><li>5 tractions strictes d&#x27;affilée</li><li>10 scapular pull-ups contrôlées</li><li>Pas de douleur aux épaules ni aux coudes en suspension</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre de traction</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article><article class="pc" style="--c:#2a4bb8">
+<div class="pch"><span class="pct">Gymnastique</span><span class="pcd">5 semaines · 3 séances/sem.</span></div>
+<h3>Butterfly Chest-to-Bar</h3><p class="pctag">Chest-to-bar en butterfly</p>
+<p>Le niveau au-dessus : garder la vitesse du butterfly en touchant la barre avec la poitrine à chaque rep.</p>
+<p class="pco"><b>Objectif :</b> Enchaîner 8 à 10 chest-to-bar en butterfly.</p>
+<details><summary>Prérequis</summary><ul><li>10 butterfly pull-ups d&#x27;affilée</li><li>5 chest-to-bar en kipping d&#x27;affilée</li><li>3 strict chest-to-bar</li><li>5 tractions strictes d&#x27;affilée</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre de traction</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article></div></div><div class="ths" id="t-halt"><h3 class="tht"><i style="background:#c2181f"></i>Haltérophilie</h3><div class="pgrid"><article class="pc" style="--c:#c2181f">
+<div class="pch"><span class="pct">Haltérophilie</span><span class="pcd">6 semaines · 2 séances/sem.</span></div>
+<h3>Jerk Factory</h3><p class="pctag">Split jerk et push jerk</p>
+<p>Un jerk stable et explosif : un appel vertical, une poussée des jambes, et des pieds qui retombent toujours au même endroit.</p>
+<p class="pco"><b>Objectif :</b> Gagner en régularité et ajouter des kilos sur ton jerk.</p>
+<details><summary>Prérequis</summary><ul><li>Strict press : au moins 50 % de ton poids de corps</li><li>Front squat : au moins ton poids de corps</li><li>Bras verrouillés au-dessus de la tête sans cambrer (test « Bras au-dessus de la tête »)</li><li>Tu connais la technique du split jerk</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre, disques, rack, blocs si tu en as</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article><article class="pc" style="--c:#c2181f">
+<div class="pch"><span class="pct">Haltérophilie</span><span class="pcd">6 semaines · 2 séances/sem.</span></div>
+<h3>Snatch Avancé</h3><p class="pctag">Arraché, niveau avancé</p>
+<p>Pour ceux qui maîtrisent l&#x27;arraché et veulent monter en charge : complexes, positions, tirages lourds et réception solide.</p>
+<p class="pco"><b>Objectif :</b> Plus de régularité au-dessus de 80 % et un nouveau 1RM en fin de programme.</p>
+<details><summary>Prérequis</summary><ul><li>Overhead squat : 5 reps propres à 80 % de ton snatch</li><li>Back squat : au moins 1,25 fois ton poids de corps</li><li>Squat snatch technique, sans douleur aux épaules ni aux poignets</li><li>1RM snatch connu</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre, disques, blocs si tu en as</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article><article class="pc" style="--c:#c2181f">
+<div class="pch"><span class="pct">Haltérophilie</span><span class="pcd">6 semaines · 2 séances/sem.</span></div>
+<h3>Clean &amp; Jerk Avancé</h3><p class="pctag">Épaulé-jeté, niveau avancé</p>
+<p>Épaulé plus lourd, jerk plus sûr, et l&#x27;enchaînement des deux sous fatigue.</p>
+<p class="pco"><b>Objectif :</b> Un clean &amp; jerk plus régulier et un nouveau 1RM.</p>
+<details><summary>Prérequis</summary><ul><li>Front squat : au moins 1,2 fois ton poids de corps</li><li>Strict press : au moins 50 % de ton poids de corps</li><li>Squat clean et split jerk techniques</li><li>1RM clean &amp; jerk connu</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Barre, disques, rack</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article></div></div><div class="ths" id="t-engine"><h3 class="tht"><i style="background:#0f8a5f"></i>Moteur</h3><div class="pgrid"><article class="pc" style="--c:#0f8a5f">
+<div class="pch"><span class="pct">Moteur</span><span class="pcd">8 semaines · 3 séances/sem.</span></div>
+<h3>Objectif 10 km</h3><p class="pctag">Course à pied</p>
+<p>8 semaines pour courir 10 km, ou améliorer ton temps : une séance de fractionné, une séance au seuil, une sortie facile.</p>
+<p class="pco"><b>Objectif :</b> Courir 10 km, plus vite qu&#x27;au départ.</p>
+<details><summary>Prérequis</summary><ul><li>30 minutes de course sans t&#x27;arrêter</li><li>Pas de douleur aux genoux, tibias ou tendons d&#x27;Achille en courant</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Chaussures de course, montre ou téléphone</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article></div></div><div class="ths" id="t-solid"><h3 class="tht"><i style="background:#b36b12"></i>Corps solide</h3><div class="pgrid"><article class="pc" style="--c:#b36b12">
+<div class="pch"><span class="pct">Corps solide</span><span class="pcd">6 semaines · 2 séances/sem.</span></div>
+<h3>Dos Solide</h3><p class="pctag">Renforcement du bas du dos</p>
+<p>Un bas du dos plus solide et moins de gêne : gainage, fessiers, chaîne arrière, et des charges qui montent doucement.</p>
+<p class="pco"><b>Objectif :</b> Un dos qui tient mieux sur les soulevés, les squats et les journées assis.</p>
+<details><summary>Prérequis</summary><ul><li>Pas de douleur aiguë ni de douleur qui descend dans la jambe (sinon, avis d&#x27;un professionnel de santé d&#x27;abord)</li></ul></details>
+<p class="pceq"><b>Matériel :</b> Tapis, élastique, kettlebell, GHD si tu en as</p>
+<a class="pcb" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Prendre ce programme · 29 €</a>
+</article></div></div><div class="ths" id="t-mob"><h3 class="tht"><i style="background:#7a3fd1"></i>Mobilité</h3><div class="pgrid"><article class="pc" style="--c:#7a3fd1">
+<div class="pch"><span class="pct">Mobilité</span><span class="pcd">4 semaines · 3 séances/sem.</span></div>
+<h3>Overhead Libre</h3><p class="pctag">Mobilité des épaules</p>
+<p>Des bras qui montent droit au-dessus de la tête, sans cambrer : pour tes jerks, snatchs, HSPU et pull-ups.</p>
+<p class="pco"><b>Objectif :</b> Bras au-dessus de la tête sans compenser avec le dos.</p>
+<p class="pcpre">Pour tous, à faire en Open Gym ou chez toi, en fin de séance ou un jour de repos.</p>
+<p class="pceq"><b>Matériel :</b> Tapis, élastique, bâton, balle selon les séances</p>
+<a class="pcb" href="https://buy.stripe.com/3cI14n2iY6rt0befIHgIo0v" target="_blank" rel="noopener">Prendre ce programme · 19 €</a>
+</article><article class="pc" style="--c:#7a3fd1">
+<div class="pch"><span class="pct">Mobilité</span><span class="pcd">4 semaines · 3 séances/sem.</span></div>
+<h3>Squat Profond</h3><p class="pctag">Hanches et chevilles</p>
+<p>Descendre plus bas en squat, talons au sol et dos droit : pour tes squats, cleans, snatchs et wall balls.</p>
+<p class="pco"><b>Objectif :</b> Un squat profond confortable, talons au sol.</p>
+<p class="pcpre">Pour tous, à faire en Open Gym ou chez toi, en fin de séance ou un jour de repos.</p>
+<p class="pceq"><b>Matériel :</b> Tapis, élastique, bâton, balle selon les séances</p>
+<a class="pcb" href="https://buy.stripe.com/3cI14n2iY6rt0befIHgIo0v" target="_blank" rel="noopener">Prendre ce programme · 19 €</a>
+</article><article class="pc" style="--c:#7a3fd1">
+<div class="pch"><span class="pct">Mobilité</span><span class="pcd">4 semaines · 3 séances/sem.</span></div>
+<h3>Dos Libre</h3><p class="pctag">Dos et thoracique</p>
+<p>Un haut du dos qui tourne et s&#x27;ouvre, un bas du dos détendu : pour le front rack, l&#x27;overhead et ton confort au quotidien.</p>
+<p class="pco"><b>Objectif :</b> Une meilleure rotation et extension du haut du dos.</p>
+<p class="pcpre">Pour tous, à faire en Open Gym ou chez toi, en fin de séance ou un jour de repos.</p>
+<p class="pceq"><b>Matériel :</b> Tapis, élastique, bâton, balle selon les séances</p>
+<a class="pcb" href="https://buy.stripe.com/3cI14n2iY6rt0befIHgIo0v" target="_blank" rel="noopener">Prendre ce programme · 19 €</a>
+</article><article class="pc" style="--c:#7a3fd1">
+<div class="pch"><span class="pct">Mobilité</span><span class="pcd">4 semaines · 3 séances/sem.</span></div>
+<h3>Hanches Ouvertes</h3><p class="pctag">Mobilité des hanches</p>
+<p>Des hanches plus libres pour courir, squatter et soulever, et moins de tensions en bas du dos.</p>
+<p class="pco"><b>Objectif :</b> Plus d&#x27;amplitude en rotation et en ouverture de hanche.</p>
+<p class="pcpre">Pour tous, à faire en Open Gym ou chez toi, en fin de séance ou un jour de repos.</p>
+<p class="pceq"><b>Matériel :</b> Tapis, élastique, bâton, balle selon les séances</p>
+<a class="pcb" href="https://buy.stripe.com/3cI14n2iY6rt0befIHgIo0v" target="_blank" rel="noopener">Prendre ce programme · 19 €</a>
+</article></div></div>
+<p class="lead" style="margin-top:40px">D'autres programmes arrivent bientôt. Avec l'abonnement, tu y as accès dès leur sortie.</p></div></section>
+
+<section class="dark" id="prix"><div class="w"><p class="k">Tarifs</p><h2>Simple et sans surprise</h2>
+<div class="price"><div class="pr"><small>Un programme</small><b>29 €</b><p>Gymnastique, haltérophilie, course, renforcement. Un paiement, le programme de ton choix.</p><a class="bt r" href="https://buy.stripe.com/5kQ6oH6ze5np6zCeEDgIo0u" target="_blank" rel="noopener">Choisir · 29 €</a></div>
+<div class="pr"><small>Un programme mobilité</small><b>19 €</b><p>Épaules, hanches, squat ou dos : 4 semaines de mobilité guidée en vidéo.</p><a class="bt r" href="https://buy.stripe.com/3cI14n2iY6rt0befIHgIo0v" target="_blank" rel="noopener">Choisir · 19 €</a></div>
+<div class="pr hi"><small>Accès illimité</small><b>19 €<span>/mois</span></b><p>Tous les programmes, mobilité comprise, et les nouveaux dès leur sortie. Enchaîne-les comme tu veux.</p><a class="bt r" href="https://buy.stripe.com/7sY9AT1eU2bde24bsrgIo0w" target="_blank" rel="noopener">S'abonner · 19 €/mois</a></div></div></div></section>
+
+<section><div class="w me"><img src="/f4l/tim-bras-croises.png" alt="Timoté Guillouet"><div><p class="k">Qui a écrit ces programmes</p><h2>Timoté Guillouet</h2>
+<p class="lead">Coach depuis 2014, CrossFit Level 3, fondateur de CrossFit Samarobriva à Amiens. Ces programmes reprennent les progressions que j'utilise avec mes adhérents pour débloquer un mouvement, pas à pas, sans se blesser.</p></div></div></section>
+
+<section style="background:#f6f7fb"><div class="w faq"><p class="k">Questions</p><h2>Avant de te lancer</h2>
+<details><summary>Où je fais les séances ?</summary><p>En Open Gym à la box, ou dans ta salle si tu as le matériel indiqué sur le programme. Les programmes mobilité se font aussi chez toi.</p></details>
+<details><summary>Il me faut l'appli CFSB ?</summary><p>Oui : le programme, les vidéos, le timer et ton suivi sont dans l'appli. <a href="/telecharger.html">Télécharger l'appli</a>.</p></details>
+<details><summary>Quand mon programme est-il activé ?</summary><p>Dans la journée qui suit ton paiement. Tu reçois une notification quand c'est fait.</p></details>
+<details><summary>Je ne coche pas tous les prérequis, je fais comment ?</summary><p>Commence par le programme d'avant (par exemple Kipping Lab avant Butterfly Flow), ou demande à un coach à la box.</p></details>
+<details><summary>Je peux faire deux programmes en même temps ?</summary><p>Oui, si tu as le temps de récupérer. Un programme de gym et un programme de mobilité vont très bien ensemble.</p></details></div></section>
+<footer><div class="w"><span>CrossFit Samarobriva · Saleux (Amiens)</span><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité</a></div></footer>
+</body></html>
