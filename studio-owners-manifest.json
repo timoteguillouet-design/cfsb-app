@@ -1,0 +1,1 @@
+{"name": "Studio Owners", "short_name": "Studio Owners", "start_url": "/studio-owners", "scope": "/studio-owners", "display": "standalone", "orientation": "any", "background_color": "#14152a", "theme_color": "#14152a", "icons": [{"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"}]}

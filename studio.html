@@ -19,9 +19,10 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+@media (orientation:landscape){html.iosb #studio{top:64px}}</style>
 <script src="/supabase.js"></script>
 <script src="/config.js"></script>
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("iosb")</script>
 </head>
 <body>
 <style>
@@ -116,7 +117,7 @@ h2 span{color:var(--ink)}
 #studio.recording #side,#studio.recording #x{visibility:hidden}
 #cd{display:none;position:absolute;inset:0;place-items:center;font:800 160px 'Barlow Condensed';color:#fff;text-shadow:0 4px 30px #000;z-index:4;pointer-events:none}
 #cd.on{display:grid}
-#msg{display:none;position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#1e2038;border-radius:16px;padding:16px;font-size:15px;z-index:5;text-align:center}
+#msg{display:none;position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#1e2038;color:#fff;border:1px solid #3a3d66;border-radius:16px;padding:16px;font-size:15px;z-index:60;text-align:center;max-width:520px;margin:0 auto;box-shadow:0 10px 40px #000a}
 #msg.on{display:block}
 #rev{position:fixed;inset:0;background:#0b0c18f5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:10}
 #rev.on{display:flex}
@@ -167,7 +168,6 @@ h2 span{color:var(--ink)}
     <div class="grp" aria-label="Taille du texte"><button class="cb" id="fm">A−</button><button class="cb" id="fp">A+</button></div>
   </div>
   <div id="cd"></div>
-  <div id="msg"></div>
 </section>
 
 <section id="ed">
@@ -402,7 +402,7 @@ async function drawAcct(step,mail){const o=$('acct');$('auth').style.display='no
     $('lb').onclick=()=>drawAcct();
     $('lf').onsubmit=async e=>{e.preventDefault();const t=$('lc').value.trim();if(!t)return;const {error}=await sb.auth.verifyOtp({email:mail,token:t,type:'email'});if(error){msg('Code refusé : '+error.message);return}await drawAcct();await loadTakes();retryPending()};return}
   o.innerHTML=`<form id="lf"><span class="vt" style="flex-basis:100%"><b>Connecte-toi avec ton compte admin</b><small>Tu reçois un code par mail</small></span><input id="lm" type="email" autocomplete="email" placeholder="Adresse mail"><button>Recevoir le code</button></form>`;
-  $('lf').onsubmit=async e=>{e.preventDefault();const m=$('lm').value.trim();if(!m)return;const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false}});if(error){msg('Envoi du code impossible : '+error.message);return}drawAcct('code',m)}}
+  $('lf').onsubmit=async e=>{e.preventDefault();const m=$('lm').value.trim();if(!m)return;const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false}});if(error){msg(/signup|not allowed|not found|422/i.test(error.message+(error.status||''))?'Aucun compte admin avec cette adresse. Mets l’adresse de ton compte dans l’appli.':/rate|seconds|limit/i.test(error.message)?'Trop de codes demandés. Attends une minute puis réessaie.':'Envoi du code impossible : '+error.message);return}drawAcct('code',m)}}
 function authMsg(h){const a=$('auth');a.innerHTML=h;a.style.display='block'}
 async function upload(n,b,ui){
   if(!sb)return'envoi indisponible';
@@ -466,5 +466,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopRe
 drawHome();initSb();
 }
 </script>
+<div id="msg"></div>
 </body>
 </html>

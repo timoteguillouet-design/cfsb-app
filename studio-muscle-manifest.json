@@ -1,0 +1,1 @@
+{"name": "Studio Muscle", "short_name": "Studio Muscle", "start_url": "/studio-muscle", "scope": "/studio-muscle", "display": "standalone", "orientation": "any", "background_color": "#14152a", "theme_color": "#14152a", "icons": [{"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"}]}
